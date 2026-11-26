@@ -1,3 +1,25 @@
+ags (9.4.13)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* added unit-test ags_modular_synth_util_test.c
+	* added unit-test ags_raven_synth_util_test.c
+
+ags (9.4.12)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* changelog
+
+ags (9.4.11)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* updated user manual docbook XML with section of Abyss Synth
+	* added docs/images/ags_abyss_synth.png
+
+ags (9.4.10)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed wrong synth-osc-low-pass-sends in ags_abys_synth_refresh_port()
+
 ags (9.4.9)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
