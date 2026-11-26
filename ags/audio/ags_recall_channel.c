@@ -408,7 +408,7 @@ ags_recall_channel_dispose(GObject *gobject)
 
     recall_channel->destination = NULL;
 
-    g_object_unref(G_OBJECT(recall_channel->destination));
+    g_object_unref(G_OBJECT(tmp));
   }
 
   /* call parent */
@@ -441,7 +441,7 @@ ags_recall_channel_finalize(GObject *gobject)
 
     recall_channel->destination = NULL;
 
-    g_object_unref(G_OBJECT(recall_channel->destination));
+    g_object_unref(G_OBJECT(tmp));
   }
 
   /* call parent */
@@ -700,7 +700,7 @@ ags_recall_channel_duplicate(AgsRecall *recall,
 													recall_id,
 													n_params, parameter_name, value));
 
-  g_message("ags warning - ags_recall_channel_duplicate: you shouldn't do this %s", G_OBJECT_TYPE_NAME(recall));
+  g_warning("ags_recall_channel_duplicate: you shouldn't do this %s", G_OBJECT_TYPE_NAME(recall));
 
   return((AgsRecall *) copy_recall_channel);
 }
