@@ -1994,7 +1994,7 @@ ags_lv2_plugin_atom_sequence_append_midi(gpointer atom_sequence,
       }
 
       /* iterate */
-      tmp_aev = (uint8_t *) tmp_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
+      tmp_aev = (LV2_Atom_Event *) ((uint8_t *) tmp_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
     }
 
     if(skip){
@@ -2030,10 +2030,10 @@ ags_lv2_plugin_atom_sequence_append_midi(gpointer atom_sequence,
       new_events++;
       
       /* iterate */
-      iter_aev = (uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
+      iter_aev = (LV2_Atom_Event *) ((uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
 
       /* set last empty */
-      end_aev = (uint8_t *) end_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
+      end_aev = (LV2_Atom_Event *) ((uint8_t *) end_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
 
       end_aev->body.size = 0;
       end_aev->body.type = 0;
@@ -2111,7 +2111,7 @@ ags_lv2_plugin_atom_sequence_remove_midi(gpointer atom_sequence,
     }
 
     /* iterate */
-    iter_aev = (uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
+    iter_aev = (LV2_Atom_Event *) ((uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
   }
 
   /* remove midi */
@@ -2120,7 +2120,7 @@ ags_lv2_plugin_atom_sequence_remove_midi(gpointer atom_sequence,
       /* set empty */ 
       memmove((uint8_t *) iter_aev, (uint8_t *) iter_aev + sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size), ((uint8_t *) end_aev - (uint8_t *) iter_aev - sizeof(LV2_Atom_Event) - 8) * sizeof(uint8_t));
       
-      end_aev = ((uint8_t *) end_aev - sizeof(LV2_Atom_Event) - lv2_atom_pad_size(body_size));
+      end_aev = (LV2_Atom_Event *) ((uint8_t *) end_aev - sizeof(LV2_Atom_Event) - lv2_atom_pad_size(body_size));
     }else{
       end_aev = iter_aev;
     }

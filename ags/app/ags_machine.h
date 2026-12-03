@@ -205,7 +205,7 @@ struct _AgsMachine
   GtkWindow *midi_import_dialog;
   GtkWindow *wave_import_dialog;
 
-  GAction *machine_selector_add_by_uuid_action;
+  GSimpleAction *machine_selector_add_by_uuid_action;
 };
 
 struct _AgsMachineInputLine

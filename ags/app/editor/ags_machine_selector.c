@@ -592,7 +592,7 @@ ags_machine_selector_popup_insert_machine(AgsMachineSelector *machine_selector,
 				machine->uid);
   
   if((AGS_MACHINE_SELECTOR_SHOW_RADIO & (machine->flags)) != 0){
-    g_action_change_state(machine->machine_selector_add_by_uuid_action,
+    g_action_change_state(G_ACTION(machine->machine_selector_add_by_uuid_action),
 			  g_variant_new_boolean(TRUE));
   }
   
