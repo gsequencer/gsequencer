@@ -1,3 +1,9 @@
+ags (9.5.1)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* TODO:JK: improved note 256th support of synth utils 
+	* TODO:JK: added unit-test ags_chorus_util_test.c
+
 ags (9.5.0)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
