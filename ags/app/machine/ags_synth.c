@@ -31,6 +31,8 @@
 #include <ags/app/machine/ags_synth_input_line.h>
 #include <ags/app/machine/ags_oscillator.h>
 
+#include <ags/app/editor/ags_machine_selector_callbacks.h>
+
 #include <math.h>
 
 #include <ags/i18n.h>
@@ -143,7 +145,10 @@ ags_synth_init(AgsSynth *synth)
   AgsAudio *audio;
 
   AgsApplicationContext *application_context;
+
+  GSimpleAction *action;
   
+  gchar *action_name;
   gchar *machine_name;
 
   gint position;
@@ -177,12 +182,28 @@ ags_synth_init(AgsSynth *synth)
   composite_editor = (AgsCompositeEditor *) ags_ui_provider_get_composite_editor(AGS_UI_PROVIDER(application_context));
 
   position = g_list_length(window->machine);
+
+  action_name = g_strdup_printf("add-%s",
+				AGS_MACHINE(synth)->uid);
+  
+  action =
+    AGS_MACHINE(synth)->machine_selector_add_by_uuid_action = g_simple_action_new_stateful(action_name,
+											   NULL,
+											   g_variant_new_boolean(FALSE));
+  
+  g_signal_connect(action, "activate",
+		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), composite_editor->machine_selector);
+
+  g_action_map_add_action(G_ACTION_MAP(composite_editor->machine_selector->action_group),
+			  G_ACTION(action));
   
   ags_machine_selector_popup_insert_machine(composite_editor->machine_selector,
 					    position,
 					    (AgsMachine *) synth);
-  
+
+  /* common fields */
   audio = AGS_MACHINE(synth)->audio;
+  
   ags_audio_set_flags(audio, (AGS_AUDIO_ASYNC |
 			      AGS_AUDIO_OUTPUT_HAS_RECYCLING |
 			      AGS_AUDIO_INPUT_HAS_RECYCLING |

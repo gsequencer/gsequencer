@@ -30,6 +30,8 @@
 #include <ags/app/ags_effect_bulk.h>
 #include <ags/app/ags_bulk_member.h>
 
+#include <ags/app/editor/ags_machine_selector_callbacks.h>
+
 #include <ags/i18n.h>
 
 static void ags_lv2_bridge_class_init(AgsLv2BridgeClass *lv2_bridge);
@@ -308,7 +310,10 @@ ags_lv2_bridge_init(AgsLv2Bridge *lv2_bridge)
   AgsMachineCounter *machine_counter;
   
   AgsApplicationContext *application_context;
+
+  GSimpleAction *action;
   
+  gchar *action_name;
   gchar *machine_name;
 
   gint position;
@@ -342,11 +347,26 @@ ags_lv2_bridge_init(AgsLv2Bridge *lv2_bridge)
   composite_editor = (AgsCompositeEditor *) ags_ui_provider_get_composite_editor(AGS_UI_PROVIDER(application_context));
 
   position = g_list_length(window->machine);
+
+  action_name = g_strdup_printf("add-%s",
+				AGS_MACHINE(lv2_bridge)->uid);
+  
+  action =
+    AGS_MACHINE(lv2_bridge)->machine_selector_add_by_uuid_action = g_simple_action_new_stateful(action_name,
+												NULL,
+												g_variant_new_boolean(FALSE));
+  
+  g_signal_connect(action, "activate",
+		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), composite_editor->machine_selector);
+
+  g_action_map_add_action(G_ACTION_MAP(composite_editor->machine_selector->action_group),
+			  G_ACTION(action));
   
   ags_machine_selector_popup_insert_machine(composite_editor->machine_selector,
 					    position,
 					    (AgsMachine *) lv2_bridge);
 
+  /* lv2ui */
   if(ags_lv2_bridge_lv2ui_handle == NULL){
     ags_lv2_bridge_lv2ui_handle = g_hash_table_new_full(g_direct_hash, g_direct_equal,
 						      NULL,
@@ -359,7 +379,9 @@ ags_lv2_bridge_init(AgsLv2Bridge *lv2_bridge)
 						      NULL);
   }
 
+  /* common fields */
   audio = AGS_MACHINE(lv2_bridge)->audio;
+  
   ags_audio_set_flags(audio, (AGS_AUDIO_SYNC));
   g_object_set(audio,
 	       "min-audio-channels", 1,

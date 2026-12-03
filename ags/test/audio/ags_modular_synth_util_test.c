@@ -154,6 +154,10 @@ void ags_modular_synth_util_test_compute();
 #define AGS_MODULAR_SYNTH_UTIL_TEST_FORMAT (AGS_SOUNDCARD_SIGNED_16_BIT)
 #define AGS_MODULAR_SYNTH_UTIL_TEST_SAMPLERATE (44100)
 
+#define AGS_MODULAR_SYNTH_UTIL_TEST_FRAME_COUNT (3192)
+#define AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET (64)
+#define AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET_256TH (1024)
+
 /* The suite initialization function.
  * Opens the temporary file used by the tests.
  * Returns zero on success, non-zero otherwise.
@@ -1484,49 +1488,101 @@ ags_modular_synth_util_test_set_noise_sends()
 void
 ags_modular_synth_util_test_get_frame_count()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+
+  guint frame_count;
+
+  modular_synth_util.frame_count = AGS_MODULAR_SYNTH_UTIL_TEST_FRAME_COUNT;
+
+  frame_count = ags_modular_synth_util_get_frame_count(&modular_synth_util);
+
+  CU_ASSERT(frame_count == AGS_MODULAR_SYNTH_UTIL_TEST_FRAME_COUNT);
 }
 
 void
 ags_modular_synth_util_test_set_frame_count()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+
+  ags_modular_synth_util_set_frame_count(&modular_synth_util,
+					 AGS_MODULAR_SYNTH_UTIL_TEST_FRAME_COUNT);
+
+  CU_ASSERT(modular_synth_util.frame_count == AGS_MODULAR_SYNTH_UTIL_TEST_FRAME_COUNT);
 }
 
 void
 ags_modular_synth_util_test_get_offset()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+  
+  guint offset;
+
+  modular_synth_util.offset = AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET;
+
+  offset = ags_modular_synth_util_get_offset(&modular_synth_util);
+
+  CU_ASSERT(offset == AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET);
 }
 
 void
 ags_modular_synth_util_test_set_offset()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+
+  ags_modular_synth_util_set_offset(&modular_synth_util,
+				    AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET);
+
+  CU_ASSERT(modular_synth_util.offset == AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET);
 }
 
 void
 ags_modular_synth_util_test_get_note_256th_mode()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+  
+  gboolean note_256th_mode;
+
+  modular_synth_util.note_256th_mode = TRUE;
+
+  note_256th_mode = ags_modular_synth_util_get_note_256th_mode(&modular_synth_util);
+
+  CU_ASSERT(note_256th_mode == TRUE);
 }
 
 void
 ags_modular_synth_util_test_set_note_256th_mode()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+
+  ags_modular_synth_util_set_note_256th_mode(&modular_synth_util,
+					     TRUE);
+
+  CU_ASSERT(modular_synth_util.note_256th_mode == TRUE);
 }
 
 void
 ags_modular_synth_util_test_get_offset_256th()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+  
+  guint offset_256th;
+
+  modular_synth_util.offset_256th = AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET_256TH;
+
+  offset_256th = ags_modular_synth_util_get_offset_256th(&modular_synth_util);
+
+  CU_ASSERT(offset_256th == AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET_256TH);
 }
 
 void
 ags_modular_synth_util_test_set_offset_256th()
 {
-  //TODO:JK: implement me
+  AgsModularSynthUtil modular_synth_util = {0,};
+
+  ags_modular_synth_util_set_offset_256th(&modular_synth_util,
+					  AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET_256TH);
+
+  CU_ASSERT(modular_synth_util.offset_256th == AGS_MODULAR_SYNTH_UTIL_TEST_OFFSET_256TH);
 }
 
 void

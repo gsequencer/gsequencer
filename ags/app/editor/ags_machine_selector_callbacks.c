@@ -117,9 +117,13 @@ ags_machine_selector_add_by_uuid_callback(GAction *action, GVariant *parameter,
   variant = g_action_get_state(action);
 
   if(g_variant_get_boolean(variant)){
+    selected_machine->flags = (selected_machine->flags) & (~AGS_MACHINE_SELECTOR_SHOW_RADIO);
+    
     ags_machine_selector_remove_index(machine_selector,
 				      position);
   }else{
+    selected_machine->flags = (selected_machine->flags) | AGS_MACHINE_SELECTOR_SHOW_RADIO;
+    
     ags_machine_selector_insert_index(machine_selector,
 				      position,
 				      selected_machine);
