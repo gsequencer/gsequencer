@@ -596,6 +596,12 @@ ags_machine_selector_popup_insert_machine(AgsMachineSelector *machine_selector,
   action = g_simple_action_new_stateful(action_name,
 					NULL,
 					g_variant_new_boolean(FALSE));
+
+  if((AGS_MACHINE_SELECTOR_SHOW_RADIO & (machine->flags)) != 0){
+    g_action_change_state(action,
+			  g_variant_new_boolean(TRUE));
+  }
+  
   g_signal_connect(action, "activate",
 		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), machine_selector);
   g_action_map_add_action(G_ACTION_MAP(machine_selector->action_group),
@@ -613,7 +619,7 @@ ags_machine_selector_popup_insert_machine(AgsMachineSelector *machine_selector,
   g_menu_insert_item(machine_selector->add_index_menu,
 		     position,
 		     item);
-
+  
   add_index_item_count = machine_selector->add_index_item_count + 1;
 
   if(machine_selector->add_index_item == NULL){
@@ -707,7 +713,17 @@ ags_machine_selector_popup_refresh_machine(AgsMachineSelector *machine_selector)
   machine = 
     start_machine = ags_window_get_machine(window);
 
-  //TODO:JK: implement me
+  g_menu_remove_all(machine_selector->add_index_menu);
+
+  while(machine != NULL){
+    ags_machine_selector_popup_insert_machine(machine_selector,
+					      -1,
+					      machine->data);
+
+    machine = machine->next;
+  }
+
+  g_list_free(start_machine);
 }
 
 /**
@@ -729,8 +745,9 @@ ags_machine_selector_get_machine_radio_button(AgsMachineSelector *machine_select
 }
 
 /**
- * ags_machine_selector_add_machine_radio_button:
+ * ags_machine_selector_insert_machine_radio_button:
  * @machine_selector: the #AgsMachineSelector
+ * @position: the position
  * @machine_radio_button: the #AgsMachineRadioButton
  * 
  * Add @machine_radio_button to @machine_selector.
@@ -844,9 +861,10 @@ ags_machine_selector_refresh_machine_radio_button(AgsMachineSelector *machine_se
   AgsWindow *window;
 
   AgsApplicationContext *application_context;
-  
-  GList *start_machine, *machine;
 
+  GList *start_machine, *machine;
+  GList *start_radio_button, *radio_button;
+  
   g_return_if_fail(AGS_IS_MACHINE_SELECTOR(machine_selector));
 
   application_context = ags_application_context_get_instance();
@@ -856,7 +874,30 @@ ags_machine_selector_refresh_machine_radio_button(AgsMachineSelector *machine_se
   machine = 
     start_machine = ags_window_get_machine(window);
 
-  //TODO:JK: implement me
+  radio_button =
+    start_radio_button = ags_machine_selector_get_machine_radio_button(machine_selector);
+
+  while(radio_button != NULL){
+    ags_machine_selector_remove_machine_radio_button(machine_selector,
+						     radio_button->data);
+    
+    radio_button = radio_button->next;
+  }
+
+  g_list_free(start_radio_button);
+
+  /* add index */
+  while(machine != NULL){
+    if((AGS_MACHINE_SELECTOR_SHOW_RADIO & (AGS_MACHINE(machine->data)->flags)) != 0){
+      ags_machine_selector_insert_index(machine_selector,
+					-1,
+					machine->data);
+    }
+    
+    machine = machine->next;
+  }
+
+  g_list_free(start_machine);
 }
 
 void

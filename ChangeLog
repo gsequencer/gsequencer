@@ -3,6 +3,9 @@ ags (9.5.0)
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
 	* added unit-test ags_modular_synth_util_test.c
 	* added unit-test ags_raven_synth_util_test.c
+	* implemented  ags_machine_selector_popup_refresh_machine()
+	* implemented ags_machine_selector_refresh_machine_radio_button()
+	* improved composite editor's machine selector
 	* fixed ags_lv2_plugin_atom_sequence_append_midi()
 	* fixed ags_lv2_plugin_atom_sequence_remove_midi()
 
