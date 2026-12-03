@@ -686,6 +686,9 @@ ags_machine_init(AgsMachine *machine)
   g_action_map_add_action(G_ACTION_MAP(action_group),
 			  G_ACTION(action));
 
+  /* machine selector add by uuid action */
+  machine->machine_selector_add_by_uuid_action = NULL;
+  
   /* MIDI import */
   action = g_simple_action_new("midi_import",
 			       NULL);

@@ -24,6 +24,8 @@
 #include <ags/app/ags_window.h>
 #include <ags/app/ags_composite_editor.h>
 
+#include <ags/app/editor/ags_machine_selector_callbacks.h>
+
 static void ags_spectrometer_class_init(AgsSpectrometerClass *spectrometer);
 static void ags_spectrometer_connectable_interface_init(AgsConnectableInterface *connectable);
 static void ags_spectrometer_init(AgsSpectrometer *spectrometer);
@@ -153,6 +155,9 @@ ags_spectrometer_init(AgsSpectrometer *spectrometer)
   
   AgsPlot *fg_plot;
   
+  GSimpleAction *action;
+  
+  gchar *action_name;
   gchar *machine_name;
 
   gint position;
@@ -189,12 +194,28 @@ ags_spectrometer_init(AgsSpectrometer *spectrometer)
   composite_editor = (AgsCompositeEditor *) ags_ui_provider_get_composite_editor(AGS_UI_PROVIDER(application_context));
 
   position = g_list_length(window->machine);
+
+  action_name = g_strdup_printf("add-%s",
+				AGS_MACHINE(spectrometer)->uid);
+  
+  action =
+    AGS_MACHINE(spectrometer)->machine_selector_add_by_uuid_action = g_simple_action_new_stateful(action_name,
+												  NULL,
+												  g_variant_new_boolean(FALSE));
+  
+  g_signal_connect(action, "activate",
+		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), composite_editor->machine_selector);
+
+  g_action_map_add_action(G_ACTION_MAP(composite_editor->machine_selector->action_group),
+			  G_ACTION(action));
   
   ags_machine_selector_popup_insert_machine(composite_editor->machine_selector,
 					    position,
 					    (AgsMachine *) spectrometer);
-  
+
+  /* common fields */
   ags_audio_set_flags(AGS_MACHINE(spectrometer)->audio, (AGS_AUDIO_SYNC));
+  
   g_object_set(AGS_MACHINE(spectrometer)->audio,
 	       "min-audio-channels", 1,
 	       "min-output-pads", 1,

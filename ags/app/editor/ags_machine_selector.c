@@ -577,7 +577,6 @@ ags_machine_selector_popup_insert_machine(AgsMachineSelector *machine_selector,
 					  gint position,
 					  AgsMachine *machine)
 {
-  GSimpleAction *action;
   GMenuItem *item;
 
   gchar *action_name;
@@ -589,23 +588,13 @@ ags_machine_selector_popup_insert_machine(AgsMachineSelector *machine_selector,
   g_return_if_fail(AGS_IS_MACHINE_SELECTOR(machine_selector));
   g_return_if_fail(AGS_IS_MACHINE(machine));
 
-  //TODO:JK: improve me
   action_name = g_strdup_printf("add-%s",
 				machine->uid);
   
-  action = g_simple_action_new_stateful(action_name,
-					NULL,
-					g_variant_new_boolean(FALSE));
-
   if((AGS_MACHINE_SELECTOR_SHOW_RADIO & (machine->flags)) != 0){
-    g_action_change_state(action,
+    g_action_change_state(machine->machine_selector_add_by_uuid_action,
 			  g_variant_new_boolean(TRUE));
   }
-  
-  g_signal_connect(action, "activate",
-		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), machine_selector);
-  g_action_map_add_action(G_ACTION_MAP(machine_selector->action_group),
-			  G_ACTION(action));
   
   label = g_strdup_printf("%s - %s",
 			  G_OBJECT_TYPE_NAME(machine),
