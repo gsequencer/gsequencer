@@ -119,7 +119,8 @@ static AgsSequencerMidiVersion ags_core_audio_midiin_get_midi_version(AgsSequenc
  * @section_id:
  * @include: ags/audio/core-audio/ags_core_audio_midiin.h
  *
- * #AgsCoreAudioMidiin represents a sequencer and supports midi input.
+ * #AgsCoreAudioMidiin implements #AgsSequencer interface and supports
+ * midi input from your MIDI controller from Core MIDI on macOS.
  */
 
 enum{
