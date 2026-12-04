@@ -53,9 +53,9 @@ G_BEGIN_DECLS
       .destination = NULL,						\
       .destination_stride = 1,						\
       .pitch_mix_buffer = NULL,						\
-      .pitch_mix_buffer_max_length = AGS_CHORUS_UTIL_DEFAULT_PITCH_MIX_BUFFER_SIZE, \
+      .pitch_mix_max_buffer_length = AGS_CHORUS_UTIL_DEFAULT_PITCH_MIX_BUFFER_SIZE, \
       .pitch_mix_buffer_history = NULL,					\
-      .pitch_mix_buffer_history_max_length = AGS_CHORUS_UTIL_DEFAULT_HISTORY_BUFFER_LENGTH, \
+      .history_buffer_length = AGS_CHORUS_UTIL_DEFAULT_HISTORY_BUFFER_LENGTH, \
       .buffer_length = 0,						\
       .format = AGS_SOUNDCARD_DEFAULT_FORMAT,				\
       .samplerate = AGS_SOUNDCARD_DEFAULT_SAMPLERATE,			\
