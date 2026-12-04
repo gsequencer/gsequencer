@@ -38,12 +38,22 @@
   <itemizedlist mark="bullet">
     <listitem>
       <para>
-	AgsDevout ALSA and OSSv4 soundcard output.
+	AgsAlsaDevout ALSA soundcard output.
       </para>
     </listitem>
     <listitem>
       <para>
-	AgsDevin ALSA and OSSv4 soundcard input.
+	AgsAlsaDevin ALSA soundcard input.
+      </para>
+    </listitem>
+    <listitem>
+      <para>
+	AgsOssDevout OSSv4 soundcard output.
+      </para>
+    </listitem>
+    <listitem>
+      <para>
+	AgsOssDevin OSSv4 soundcard input.
       </para>
     </listitem>
     <listitem>
@@ -91,7 +101,12 @@
   <itemizedlist mark="bullet">
     <listitem>
       <para>
-	AgsMidiin ALSA and OSSv4 MIDI input.
+	AgsAlsaMidiin ALSA MIDI input.
+      </para>
+    </listitem>
+    <listitem>
+      <para>
+	AgsOssMidiin OSSv4 MIDI input.
       </para>
     </listitem>
     <listitem>
