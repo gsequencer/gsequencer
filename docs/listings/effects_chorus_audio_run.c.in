@@ -14,7 +14,7 @@
 #include <ags/libags-audio.h>
 
 chorus_audio_run = (AgsChorusAudioRun *) g_object_new(AGS_TYPE_CHORUS_AUDIO_RUN,
-						      "soundcard", soundcard,
+						      "output-soundcard", soundcard,
 						      "audio", audio,
 						      "recall-audio", chorus_audio,
 						      "recall-container", chorus_container,

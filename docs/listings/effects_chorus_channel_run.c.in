@@ -16,7 +16,7 @@
 AgsChorusChannelRun *chorus_channel_run;
 
 chorus_channel_run = (AgsChorusChannelRun *) g_object_new(AGS_TYPE_CHORUS_CHANNEL_RUN,
-							  "soundcard", soundcard,
+							  "output-soundcard", soundcard,
 							  "channel", channel
 							  "recall-channel", chorus_channel,
 							  "recall-container", chorus_container,

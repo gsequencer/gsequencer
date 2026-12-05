@@ -194,7 +194,7 @@
 	the recall outputs directly to a device.
       </para>
 
-      <mediaobject floatstyle="right">
+      <mediaobject>
 	<imageobject>
 	  <imagedata width="100%" scalefit="1" contentdepth="200%" fileref="../images/AGS_recall_lifecycle.png" format="PNG" />
 	</imageobject>

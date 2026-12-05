@@ -16,7 +16,7 @@
 AgsChorusAudio *chorus_audio;
 
 chorus_audio = (AgsChorusAudio *) g_object_new(AGS_TYPE_CHORUS_AUDIO,
-					       "soundcard", soundcard,
+					       "output-soundcard", soundcard,
 					       "audio", audio,
 					       "recall-container", chorus_container,
 					       NULL);

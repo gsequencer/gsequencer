@@ -16,7 +16,7 @@
 AgsChorusChannel *chorus_channel;
 
 chorus_channel = (AgsChorusChannel *) g_object_new(AGS_TYPE_CHORUS_CHANNEL,
-						   "soundcard", soundcard,
+						   "output-soundcard", soundcard,
 						   "channel", channel,
 						   "recall-container", chorus_container,
 						   "delay", (devout->frequency * (60 / devout->bpm) / 4),
