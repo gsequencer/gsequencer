@@ -304,10 +304,10 @@ CLEANFILES = \
 	docs/listings/audio_application_context.c \
 	docs/listings/complete_example.c \
 	docs/listings/config.c \
-	docs/listings/effects_echo_audio.c \
-	docs/listings/effects_echo_audio_run.c \
-	docs/listings/effects_echo_channel.c \
-	docs/listings/effects_echo_channel_run.c \
+	docs/listings/effects_chorus_audio.c \
+	docs/listings/effects_chorus_audio_run.c \
+	docs/listings/effects_chorus_channel.c \
+	docs/listings/effects_chorus_channel_run.c \
 	docs/listings/effects_recall_container.c \
 	docs/listings/file_property.c \
 	docs/listings/file_read.c \
@@ -535,10 +535,10 @@ devdoclistings = \
 	docs/listings/audio.c.in \
 	docs/listings/complete_example.c.in \
 	docs/listings/config.c.in \
-	docs/listings/effects_echo_audio.c.in \
-	docs/listings/effects_echo_audio_run.c.in \
-	docs/listings/effects_echo_channel.c.in \
-	docs/listings/effects_echo_channel_run.c.in \
+	docs/listings/effects_chorus_audio.c.in \
+	docs/listings/effects_chorus_audio_run.c.in \
+	docs/listings/effects_chorus_channel.c.in \
+	docs/listings/effects_chorus_channel_run.c.in \
 	docs/listings/effects_recall_container.c.in \
 	docs/listings/file_property.c.in \
 	docs/listings/file_read.c.in \
