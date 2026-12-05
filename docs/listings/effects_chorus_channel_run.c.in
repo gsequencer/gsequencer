@@ -1,0 +1,26 @@
+/* Copyright (C) 2005-2026 Joël Krähemann
+ * Permission is granted to copy, distribute and/or modify this document
+ * under the terms of the GNU Free Documentation License, Version 1.3
+ * or any later version published by the Free Software Foundation;
+ * with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+ * A copy of the license is included in the section entitled "GNU
+ * Free Documentation License".
+ */
+
+#include <glib.h>
+#include <glib-object.h>
+
+#include <ags/libags.h>
+#include <ags/libags-audio.h>
+
+AgsChorusChannelRun *chorus_channel_run;
+
+chorus_channel_run = (AgsChorusChannelRun *) g_object_new(AGS_TYPE_CHORUS_CHANNEL_RUN,
+							  "soundcard", soundcard,
+							  "channel", channel
+							  "recall-channel", chorus_channel,
+							  "recall-container", chorus_container,
+							  NULL);
+
+ags_recall_set_flags(chorus_channel_run,
+		     AGS_RECALL_TEMPLATE);

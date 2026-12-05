@@ -1,4 +1,4 @@
-/* Copyright (C) 2005-2018 Joël Krähemann
+/* Copyright (C) 2005-2026 Joël Krähemann
  * Permission is granted to copy, distribute and/or modify this document
  * under the terms of the GNU Free Documentation License, Version 1.3
  * or any later version published by the Free Software Foundation;
@@ -13,12 +13,17 @@
 #include <ags/libags.h>
 #include <ags/libags-audio.h>
 
-echo_audio_run = (AgsEchoAudioRun *) g_object_new(AGS_TYPE_ECHO_AUDIO_RUN,
-						  "soundcard", soundcard,
-                                                  "audio", audio,
-                                                  "recall-audio", echo_audio,
-                                                  "recall-container", echo_container,
-                                                  NULL);
+AgsChorusChannel *chorus_channel;
 
-ags_recall_set_flags(echo_audio_run,
+chorus_channel = (AgsChorusChannel *) g_object_new(AGS_TYPE_CHORUS_CHANNEL,
+						   "soundcard", soundcard,
+						   "channel", channel,
+						   "recall-container", chorus_container,
+						   "delay", (devout->frequency * (60 / devout->bpm) / 4),
+						   "repeat", 3,
+						   "fade", -0.25,
+						   "dry", 0.5,
+						   NULL);
+
+ags_recall_set_flags(chorus_channel,
 		     AGS_RECALL_TEMPLATE);

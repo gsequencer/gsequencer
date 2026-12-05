@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE chapter>
 
-<!-- Copyright (C) 2005-2018 Jo\u00EBl Kr\u00E4hemann -->
+<!-- Copyright (C) 2005-2026 Jo\u00EBl Kr\u00E4hemann -->
 <!-- Permission is granted to copy, distribute and/or modify this document -->
 <!-- under the terms of the GNU Free Documentation License, Version 1.3 -->
 <!-- or any later version published by the Free Software Foundation; -->
@@ -13,10 +13,27 @@
 	 xmlns:xi="http://www.w3.org/2001/XInclude" version="5.0">
   <title>Effects</title>
   <para>
-    You may directly inherit by &lt;ags/audio/ags_recall.h&gt; to do some wicked stuff.
-    But generally you should inherit by these subclasses of AgsRecall:
+    You may inherit by all these subclasses of AgsRecall in order to
+    implement your very own effect processor.
   </para>
 
+  <para>
+    <code>AgsRecallAudio</code> subtypes provide
+    <code>AgsPort</code> for <code>AgsAudio</code>.
+  </para>
+  
+  <para>
+    <code>AgsRecallChannel</code> subtypes provide
+    <code>AgsPort</code> for <code>AgsChannel</code>,
+    usually this is <code>AgsInput</code>.
+  </para>
+
+  <para>
+    <code>AgsRecallAudioRun</code>, <code>AgsRecallChannelRun</code>
+    and <code>AgsRecallAudioSignal</code> are used for audio
+    processing. 
+  </para>
+  
     <itemizedlist mark="bullet">
       <listitem>
 	<para>
@@ -82,8 +99,8 @@
       <para>
 	After you got an overview of the basic lifecycle of an effect it's time
 	to create an effect. In this guide we will cover instatiating an effect
-	by using the echo effect. In the following chapter we'll take a look
-	inside the echo effect.
+	by using the chorus effect. In the following chapter we'll take a look
+	inside the chorus effect.
       </para>
 
       <sect2>
@@ -110,9 +127,9 @@
 	</para>
 
 	<example>
-	  <title>Creating AgsEchoAudio</title>
+	  <title>Creating AgsChorusAudio</title>
 	  <programlisting language="C">
-<xi:include href="../listings/effects_echo_audio.c" parse="text" />
+<xi:include href="../listings/effects_chorus_audio.c" parse="text" />
 	  </programlisting>
 	</example>
 
@@ -126,9 +143,9 @@
 	</para>
 
 	<example>
-	  <title>Creating AgsEchoChannel</title>
+	  <title>Creating AgsChorusChannel</title>
 	  <programlisting language="C">
-<xi:include href="../listings/effects_echo_channel.c" parse="text" />
+<xi:include href="../listings/effects_chorus_channel.c" parse="text" />
 	  </programlisting>
 	</example>
 
@@ -143,9 +160,9 @@
 	</para>
 
 	<example>
-	  <title>Creating AgsEchoAudioRun</title>
+	  <title>Creating AgsChorusAudioRun</title>
 	  <programlisting language="C">
-<xi:include href="../listings/effects_echo_audio_run.c" parse="text" />
+<xi:include href="../listings/effects_chorus_audio_run.c" parse="text" />
 	  </programlisting>
 	</example>
 
@@ -159,9 +176,9 @@
 	</para>
 
 	<example>
-	  <title>Creating AgsEchoChannelRun</title>
+	  <title>Creating AgsChorusChannelRun</title>
 	  <programlisting language="C">
-<xi:include href="../listings/effects_echo_channel_run.c" parse="text" />
+<xi:include href="../listings/effects_chorus_channel_run.c" parse="text" />
 	  </programlisting>
 	</example>
 
@@ -177,7 +194,7 @@
 	the recall outputs directly to a device.
       </para>
 
-      <mediaobject>
+      <mediaobject floatstyle="right">
 	<imageobject>
 	  <imagedata width="100%" scalefit="1" contentdepth="200%" fileref="../images/AGS_recall_lifecycle.png" format="PNG" />
 	</imageobject>
