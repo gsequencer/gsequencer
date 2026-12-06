@@ -1,7 +1,6 @@
 ags (9.5.1)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
-	* TODO:JK: improved note 256th support of synth utils
 	* updated developers documentation chap4.xml
 	* updated developers documentation chap9.xml
 	* minor improvements

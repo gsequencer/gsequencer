@@ -2452,10 +2452,10 @@ main(int argc, char **argv)
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c set frame count", ags_raven_synth_util_test_set_frame_count) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c get offset", ags_raven_synth_util_test_get_offset) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c set offset", ags_raven_synth_util_test_set_offset) == NULL) ||
-     (CU_add_test(pSuite, "test of AgsRavenSynthUtil get note 256th mode", ags_raven_synth_util_test_get_note_256th_mode) == NULL) ||
-     (CU_add_test(pSuite, "test of AgsRavenSynthUtil set note 256th mode", ags_raven_synth_util_test_set_note_256th_mode) == NULL) ||
-     (CU_add_test(pSuite, "test of AgsRavenSynthUtil get offset 256th", ags_raven_synth_util_test_get_offset_256th) == NULL) ||
-     (CU_add_test(pSuite, "test of AgsRavenSynthUtil set offset 256th", ags_raven_synth_util_test_set_offset_256th) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c get note 256th mode", ags_raven_synth_util_test_get_note_256th_mode) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c set note 256th mode", ags_raven_synth_util_test_set_note_256th_mode) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c get offset 256th", ags_raven_synth_util_test_get_offset_256th) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c set offset 256th", ags_raven_synth_util_test_set_offset_256th) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s8", ags_raven_synth_util_test_compute_sin_s8) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s16", ags_raven_synth_util_test_compute_sin_s16) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s24", ags_raven_synth_util_test_compute_sin_s24) == NULL) ||

@@ -38,27 +38,27 @@ G_BEGIN_DECLS
 
 #define AGS_STAR_SYNTH_UTIL_INITIALIZER ((AgsStarSynthUtil) {		\
       .source = NULL,							\
-      .source_stride = 1,						\
-      .buffer_length = 0,						\
-      .format = AGS_SOUNDCARD_DEFAULT_FORMAT,				\
-      .samplerate = AGS_SOUNDCARD_DEFAULT_SAMPLERATE,			\
-      .synth_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
-      .frequency = AGS_STAR_SYNTH_UTIL_DEFAULT_FREQUENCY,		\
-      .phase = 0.0,							\
-      .volume = 1.0,							\
-      .lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,			\
-      .lfo_frequency = AGS_STAR_SYNTH_UTIL_DEFAULT_LFO_FREQUENCY,	\
-      .lfo_depth = AGS_STAR_SYNTH_UTIL_DEFAULT_LFO_DEPTH,		\
-      .tuning = AGS_STAR_SYNTH_UTIL_DEFAULT_TUNING,			\
-      .vibrato_enabled = FALSE,						\
-      .vibrato_gain = 1.0,						\
-      .vibrato_lfo_depth = 1.0,						\
-      .vibrato_lfo_freq = 8.172,					\
-      .vibrato_tuning = 0.0,						\
-      .frame_count = (AGS_SOUNDCARD_DEFAULT_SAMPLERATE / 6.0),		\
-      .offset = 0,							\
-      .note_256th_mode = TRUE,						\
-      .offset_256th = 0 })
+	.source_stride = 1,						\
+	.buffer_length = 0,						\
+	.format = AGS_SOUNDCARD_DEFAULT_FORMAT,				\
+	.samplerate = AGS_SOUNDCARD_DEFAULT_SAMPLERATE,			\
+	.synth_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
+	.frequency = AGS_STAR_SYNTH_UTIL_DEFAULT_FREQUENCY,		\
+	.phase = 0.0,							\
+	.volume = 1.0,							\
+	.lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
+	.lfo_frequency = AGS_STAR_SYNTH_UTIL_DEFAULT_LFO_FREQUENCY,	\
+	.lfo_depth = AGS_STAR_SYNTH_UTIL_DEFAULT_LFO_DEPTH,		\
+	.tuning = AGS_STAR_SYNTH_UTIL_DEFAULT_TUNING,			\
+	.vibrato_enabled = FALSE,					\
+	.vibrato_gain = 1.0,						\
+	.vibrato_lfo_depth = 1.0,					\
+	.vibrato_lfo_freq = 8.172,					\
+	.vibrato_tuning = 0.0,						\
+	.frame_count = (AGS_SOUNDCARD_DEFAULT_SAMPLERATE / 6.0),	\
+	.offset = 0,							\
+	.note_256th_mode = TRUE,					\
+	.offset_256th = 0 })
 
 typedef struct _AgsStarSynthUtil AgsStarSynthUtil;
 
@@ -110,55 +110,55 @@ void ags_star_synth_util_free(AgsStarSynthUtil *ptr);
 
 gpointer ags_star_synth_util_get_source(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_source(AgsStarSynthUtil *star_synth_util,
-				  gpointer source);
+				    gpointer source);
 
 guint ags_star_synth_util_get_source_stride(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_source_stride(AgsStarSynthUtil *star_synth_util,
-					 guint source_stride);
+					   guint source_stride);
 
 guint ags_star_synth_util_get_buffer_length(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_buffer_length(AgsStarSynthUtil *star_synth_util,
-					 guint buffer_length);
+					   guint buffer_length);
 
 AgsSoundcardFormat ags_star_synth_util_get_format(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_format(AgsStarSynthUtil *star_synth_util,
-				  AgsSoundcardFormat format);
+				    AgsSoundcardFormat format);
 
 guint ags_star_synth_util_get_samplerate(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_samplerate(AgsStarSynthUtil *star_synth_util,
-				      guint samplerate);
+					guint samplerate);
 
 guint ags_star_synth_util_get_synth_oscillator_mode(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_synth_oscillator_mode(AgsStarSynthUtil *star_synth_util,
-						 guint synth_oscillator_mode);
+						   guint synth_oscillator_mode);
 
 gdouble ags_star_synth_util_get_frequency(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_frequency(AgsStarSynthUtil *star_synth_util,
-				     gdouble frequency);
+				       gdouble frequency);
 
 gdouble ags_star_synth_util_get_phase(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_phase(AgsStarSynthUtil *star_synth_util,
-				 gdouble phase);
+				   gdouble phase);
 
 gdouble ags_star_synth_util_get_volume(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_volume(AgsStarSynthUtil *star_synth_util,
-				  gdouble volume);
+				    gdouble volume);
 
 guint ags_star_synth_util_get_lfo_oscillator_mode(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_lfo_oscillator_mode(AgsStarSynthUtil *star_synth_util,
-					       guint lfo_oscillator_mode);
+						 guint lfo_oscillator_mode);
 
 gdouble ags_star_synth_util_get_lfo_frequency(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_lfo_frequency(AgsStarSynthUtil *star_synth_util,
-					 gdouble lfo_frequency);
+					   gdouble lfo_frequency);
 
 gdouble ags_star_synth_util_get_lfo_depth(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_lfo_depth(AgsStarSynthUtil *star_synth_util,
-				     gdouble lfo_depth);
+				       gdouble lfo_depth);
 
 gdouble ags_star_synth_util_get_tuning(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_tuning(AgsStarSynthUtil *star_synth_util,
-				  gdouble tuning);
+				    gdouble tuning);
 
 gboolean ags_star_synth_util_get_vibrato_enabled(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_vibrato_enabled(AgsStarSynthUtil *star_synth_util,
@@ -182,19 +182,19 @@ void ags_star_synth_util_set_vibrato_tuning(AgsStarSynthUtil *star_synth_util,
 
 guint ags_star_synth_util_get_frame_count(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_frame_count(AgsStarSynthUtil *star_synth_util,
-				       guint frame_count);
+					 guint frame_count);
 
 guint ags_star_synth_util_get_offset(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_offset(AgsStarSynthUtil *star_synth_util,
-				  guint offset);
+				    guint offset);
 
 gboolean ags_star_synth_util_get_note_256th_mode(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_note_256th_mode(AgsStarSynthUtil *star_synth_util,
-					   gboolean note_256th_mode);
+					     gboolean note_256th_mode);
 
 guint ags_star_synth_util_get_offset_256th(AgsStarSynthUtil *star_synth_util);
 void ags_star_synth_util_set_offset_256th(AgsStarSynthUtil *star_synth_util,
-					guint offset_256th);
+					  guint offset_256th);
 
 /* star sin oscillator */
 void ags_star_synth_util_compute_sin_s8(AgsStarSynthUtil *star_synth_util);
