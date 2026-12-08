@@ -47,9 +47,6 @@ static void ags_ipc_message_finalize(GObject *gobject);
 enum{
   PROP_0,
   PROP_IPC_CONNECTION,
-  PROP_TV_SEC,
-  PROP_TV_FRACTION,
-  PROP_IMMEDIATELY,
   PROP_MESSAGE_SIZE,
   PROP_MESSAGE,
 };
@@ -122,58 +119,6 @@ ags_ipc_message_class_init(AgsIPCMessageClass *ipc_message)
 				  param_spec);
 
   /**
-   * AgsIPCMessage:tv-sec:
-   *
-   * The time value in seconds.
-   * 
-   * Since: 9.5.1
-   */
-  param_spec = g_param_spec_int("tv-sec",
-				i18n_pspec("time value seconds"),
-				i18n_pspec("The time value in seconds"),
-				0,
-				G_MAXINT32,
-				0,
-				G_PARAM_READABLE | G_PARAM_WRITABLE);
-  g_object_class_install_property(gobject,
-				  PROP_TV_SEC,
-				  param_spec);
-
-  /**
-   * AgsIPCMessage:tv-fraction:
-   *
-   * The time value's fraction.
-   * 
-   * Since: 9.5.1
-   */
-  param_spec = g_param_spec_int("tv-fraction",
-				i18n_pspec("time value fraction"),
-				i18n_pspec("The fraction of time value"),
-				0,
-				G_MAXINT32,
-				0,
-				G_PARAM_READABLE | G_PARAM_WRITABLE);
-  g_object_class_install_property(gobject,
-				  PROP_TV_FRACTION,
-				  param_spec);
-
-  /**
-   * AgsIPCMessage:immediately:
-   *
-   * The immediately switch.
-   * 
-   * Since: 9.5.1
-   */
-  param_spec = g_param_spec_boolean("immediately",
-				    i18n_pspec("immediately"),
-				    i18n_pspec("The immediately switch"),
-				    FALSE,
-				    G_PARAM_READABLE | G_PARAM_WRITABLE);
-  g_object_class_install_property(gobject,
-				  PROP_IMMEDIATELY,
-				  param_spec);
-
-  /**
    * AgsIPCMessage:message-size:
    *
    * The size of message in bytes.
@@ -217,10 +162,6 @@ ags_ipc_message_init(AgsIPCMessage *ipc_message)
   g_rec_mutex_init(&(ipc_message->obj_mutex));
 
   ipc_message->ipc_connection = NULL;
-  
-  ipc_message->tv_sec = 0;
-  ipc_message->tv_fraction = 0;
-  ipc_message->immediately = FALSE;
 
   ipc_message->message_size = 0;
   ipc_message->message = NULL; 
@@ -265,45 +206,6 @@ ags_ipc_message_set_property(GObject *gobject,
       }
       
       ipc_message->ipc_connection = (AgsIPCConnection *) ipc_connection;
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;
-  case PROP_TV_SEC:
-    {
-      gint32 tv_sec;
-
-      tv_sec = (gint32) g_value_get_int(value);
-
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      ipc_message->tv_sec = tv_sec;
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;
-  case PROP_TV_FRACTION:
-    {
-      gint32 tv_fraction;
-
-      tv_fraction = (gint32) g_value_get_int(value);
-
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      ipc_message->tv_fraction = tv_fraction;
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;
-  case PROP_IMMEDIATELY:
-    {
-      gboolean immediately;
-
-      immediately = g_value_get_boolean(value);
-
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      ipc_message->immediately = immediately;
 
       g_rec_mutex_unlock(ipc_message_mutex);
     }
@@ -365,36 +267,6 @@ ags_ipc_message_get_property(GObject *gobject,
       g_rec_mutex_unlock(ipc_message_mutex);
     }
     break;
-  case PROP_TV_SEC:
-    {
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      g_value_set_int(value,
-		      (gint) ipc_message->tv_sec);
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;    
-  case PROP_TV_FRACTION:
-    {
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      g_value_set_int(value,
-		      (gint) ipc_message->tv_fraction);
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;
-  case PROP_IMMEDIATELY:
-    {
-      g_rec_mutex_lock(ipc_message_mutex);
-      
-      g_value_set_boolean(value,
-			  ipc_message->immediately);
-
-      g_rec_mutex_unlock(ipc_message_mutex);
-    }
-    break;    
   case PROP_MESSAGE_SIZE:
     {
       g_rec_mutex_lock(ipc_message_mutex);
@@ -455,58 +327,6 @@ ags_ipc_message_finalize(GObject *gobject)
   
   /* call parent */
   G_OBJECT_CLASS(ags_ipc_message_parent_class)->finalize(gobject);
-}
-
-/**
- * ags_ipc_front_controller_message_sort_func:
- * @a: the #AgsIPCFrontControllerMessage-struct
- * @b: the other #AgsIPCFrontControllerMessage-struct
- * 
- * Compare @a and @b in view of timing.
- *
- * Returns: -1 if @a happens before @b, 0 if at the very same time or 1 if after
- * 
- * Since: 9.5.1
- */
-gint
-ags_ipc_message_sort_func(gconstpointer a,
-			  gconstpointer b)
-{
-  AgsIPCMessage *message_a, *message_b;
-
-  if(a == NULL || b == NULL){
-    return(0);
-  }
-
-  message_a = a;
-  message_b = b;
-
-  if(message_a->immediately &&
-     message_b->immediately){
-    return(0);
-  }
-
-  if(message_a->immediately){
-    return(-1);
-  }
-  
-  if(message_b->immediately){
-    return(1);
-  }
-
-  if(message_a->tv_sec < message_b->tv_sec ||
-     (message_a->tv_sec == message_b->tv_sec &&
-      message_a->tv_fraction < message_b->tv_fraction)){
-    return(-1);
-  }
-  
-  if(message_a->tv_sec > message_b->tv_sec ||
-     (message_a->tv_sec == message_b->tv_sec &&
-      message_a->tv_fraction > message_b->tv_fraction)){
-    return(1);
-  }
-
-  return(0);
 }
 
 /**

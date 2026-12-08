@@ -34,6 +34,8 @@ G_BEGIN_DECLS
 #define AGS_IS_IPC_SERVER_CLASS(class)     (G_TYPE_CHECK_CLASS_TYPE ((class), AGS_TYPE_IPC_SERVER))
 #define AGS_IPC_SERVER_GET_CLASS(obj)      (G_TYPE_INSTANCE_GET_CLASS(obj, AGS_TYPE_IPC_SERVER, AgsIPCServerClass))
 
+#define AGS_IPC_SERVER_GET_OBJ_MUTEX(obj) (&(((AgsIPCServer *) obj)->obj_mutex))
+  
 #define AGS_IPC_SERVER_DEFAULT_MAX_CONNECTIONS (10)
 
 typedef struct _AgsIPCServer AgsIPCServer;
@@ -51,6 +53,8 @@ struct _AgsIPCServer
   GObject gobject;
 
   AgsIPCServerFlags flags;
+  
+  GRecMutex obj_mutex;
   
   gint max_connections;
 

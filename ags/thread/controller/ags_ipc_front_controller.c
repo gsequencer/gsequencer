@@ -671,9 +671,8 @@ ags_ipc_front_controller_add_message(AgsIPCFrontController *ipc_front_controller
   g_rec_mutex_lock(ipc_controller_mutex);
 
   if(g_list_find(ipc_front_controller->message, message) == NULL){
-    ipc_front_controller->message = g_list_insert_sorted(ipc_front_controller->message,
-							 message,
-							 ags_ipc_message_sort_func);
+    ipc_front_controller->message = g_list_prepend(ipc_front_controller->message,
+						   message);
     g_object_ref(message);
   }
   

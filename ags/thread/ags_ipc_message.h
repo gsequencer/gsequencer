@@ -51,10 +51,6 @@ struct _AgsIPCMessage
 
   AgsIPCConnection *ipc_connection;
   
-  gint32 tv_sec;
-  gint32 tv_fraction;
-  gboolean immediately;
-
   guint message_size;
 
   guchar *message;
@@ -66,9 +62,6 @@ struct _AgsIPCMessageClass
 };
 
 GType ags_ipc_message_get_type(void);
-
-gint ags_ipc_message_sort_func(gconstpointer a,
-			       gconstpointer b);
 
 /* instance */
 AgsIPCMessage* ags_ipc_message_new();

@@ -27,6 +27,8 @@
 
 #include <libxml/tree.h>
 
+#include <ags/thread/ags_message_queue.h>
+
 G_BEGIN_DECLS
 
 #define AGS_TYPE_IPC_MESSAGE_QUEUE                (ags_ipc_message_queue_get_type())

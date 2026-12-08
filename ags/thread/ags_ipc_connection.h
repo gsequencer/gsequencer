@@ -25,6 +25,8 @@
 
 #include <gio/gio.h>
 
+#include <ags/thread/ags_ipc_response.h>
+
 G_BEGIN_DECLS
 
 #define AGS_TYPE_IPC_CONNECTION                (ags_ipc_connection_get_type ())
@@ -60,7 +62,6 @@ struct _AgsIPCConnection
   GObject gobject;
 
   AgsIPCConnectionFlags flags;
-  AgsConnectableFlags connectable_flags;
   
   GRecMutex obj_mutex;
 

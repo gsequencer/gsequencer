@@ -25,7 +25,7 @@
 
 #include <ags/libags.h>
 
-#include <ags/audio/ipc/controller/ags_ipc_controller.h>
+#include <ags/thread/controller/ags_ipc_controller.h>
 
 G_BEGIN_DECLS
 

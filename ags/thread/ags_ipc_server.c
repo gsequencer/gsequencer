@@ -19,6 +19,14 @@
 
 #include <ags/thread/ags_ipc_server.h>
 
+#include <ags/lib/ags_time.h>
+
+#include <ags/object/ags_marshal.h>
+
+#include <ags/thread/ags_ipc_connection.h>
+
+#include <ags/thread/controller/ags_ipc_front_controller.h>
+
 #include <ags/config.h>
 
 #include <gio/gio.h>
@@ -272,6 +280,8 @@ ags_ipc_server_init(AgsIPCServer *ipc_server)
 {
   ipc_server->flags = 0;
   
+  g_rec_mutex_init(&(ipc_server->obj_mutex));
+
   ipc_server->max_connections = AGS_IPC_SERVER_DEFAULT_MAX_CONNECTIONS;
   
   ipc_server->socket_path = NULL;
@@ -308,12 +318,12 @@ ags_ipc_server_set_property(GObject *gobject,
 {
   AgsIPCServer *ipc_server;
 
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
   /* get IPC message queue mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
   
   switch(prop_id){
   case PROP_MAX_CONNECTIONS:
@@ -322,17 +332,17 @@ ags_ipc_server_set_property(GObject *gobject,
       
       max_connections = g_value_get_int(value);
 
-      g_rec_mutex_lock(server_mutex);
+      g_rec_mutex_lock(ipc_server_mutex);
       
       if(max_connections == ipc_server->max_connections){  
-	g_rec_mutex_unlock(server_mutex);
+	g_rec_mutex_unlock(ipc_server_mutex);
 
 	return;
       }
 
       ipc_server->max_connections = max_connections;
   
-      g_rec_mutex_unlock(server_mutex);
+      g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
   default:
@@ -349,21 +359,21 @@ ags_ipc_server_get_property(GObject *gobject,
 {
   AgsIPCServer *ipc_server;
 
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
   /* get IPC message queue mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   switch(prop_id){
   case PROP_MAX_CONNECTIONS:
     {
-      g_rec_mutex_lock(server_mutex);
+      g_rec_mutex_lock(ipc_server_mutex);
 
       g_value_set_int(value, ipc_server->max_connections);
   
-      g_rec_mutex_unlock(server_mutex);
+      g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
   default:
@@ -411,21 +421,21 @@ ags_ipc_server_test_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
 {
   gboolean retval;  
   
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
 
   if(!AGS_IS_IPC_SERVER(ipc_server)){
     return(FALSE);
   }
 
   /* get ipc_server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* test */
-  g_rec_mutex_lock(server_mutex);
+  g_rec_mutex_lock(ipc_server_mutex);
 
   retval = ((flags & (ipc_server->flags)) != 0) ? TRUE: FALSE;
   
-  g_rec_mutex_unlock(server_mutex);
+  g_rec_mutex_unlock(ipc_server_mutex);
 
   return(retval);
 }
@@ -442,21 +452,21 @@ ags_ipc_server_test_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
 void
 ags_ipc_server_set_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
 {
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
 
   if(!AGS_IS_IPC_SERVER(ipc_server)){
     return;
   }
 
   /* get ipc_server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* set flags */
-  g_rec_mutex_lock(server_mutex);
+  g_rec_mutex_lock(ipc_server_mutex);
 
   ipc_server->flags = (flags | (ipc_server->flags));
 
-  g_rec_mutex_unlock(server_mutex);
+  g_rec_mutex_unlock(ipc_server_mutex);
 }
 
 /**
@@ -471,21 +481,21 @@ ags_ipc_server_set_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
 void
 ags_ipc_server_unset_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
 {
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
 
   if(!AGS_IS_IPC_SERVER(ipc_server)){
     return;
   }
 
   /* get ipc_server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* set flags */
-  g_rec_mutex_lock(server_mutex);
+  g_rec_mutex_lock(ipc_server_mutex);
 
   ipc_server->flags = ((~flags) & (ipc_server->flags));
 
-  g_rec_mutex_unlock(server_mutex);
+  g_rec_mutex_unlock(ipc_server_mutex);
 }
 
 gint
@@ -650,7 +660,7 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   
   GError *error;
   
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
 
   if(ags_ipc_server_test_flags(ipc_server, AGS_IPC_SERVER_STARTED)){
     return;
@@ -659,10 +669,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_STARTED);
 
   /* get ipc_server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* create socket */
-  g_rec_mutex_lock(server_mutex);
+  g_rec_mutex_lock(ipc_server_mutex);
 
   error = NULL;
   ipc_server->unix_socket = g_socket_new(G_SOCKET_FAMILY_UNIX,
@@ -679,7 +689,7 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   
   ipc_server->socket_address = g_unix_socket_address_new(ipc_server->socket_path);
   
-  g_rec_mutex_unlock(server_mutex);
+  g_rec_mutex_unlock(ipc_server_mutex);
 
   error = NULL;
   g_socket_bind(ipc_server->unix_socket,
@@ -744,14 +754,14 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
 
   GError *error;
   
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
 
   if(!ags_ipc_server_test_flags(ipc_server, AGS_IPC_SERVER_RUNNING)){
     return;
   }
   
   /* get IPC server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* stop */
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_TERMINATING);
@@ -764,7 +774,7 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
 #endif
   
   /* close fd */
-  g_rec_mutex_lock(server_mutex);
+  g_rec_mutex_lock(ipc_server_mutex);
 
   if(ipc_server->unix_fd != -1){
     error = NULL;
@@ -776,7 +786,7 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
     ipc_server->unix_fd = -1;
   }
 
-  g_rec_mutex_unlock(server_mutex);
+  g_rec_mutex_unlock(ipc_server_mutex);
 
   ags_ipc_server_unset_flags(ipc_server, (AGS_IPC_SERVER_STARTED |
 					  AGS_IPC_SERVER_TERMINATING));
@@ -808,23 +818,23 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
 
   GError *error;
 
-  GRecMutex *server_mutex;
+  GRecMutex *ipc_server_mutex;
   
   if(!ags_ipc_server_test_flags(ipc_server, AGS_IPC_SERVER_STARTED)){
     return(FALSE);
   }
   
   /* get IPC server mutex */
-  server_mutex = AGS_SERVER_GET_OBJ_MUTEX(ipc_server);
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   if(ipc_server->unix_fd != -1){
-    g_rec_mutex_lock(server_mutex);
+    g_rec_mutex_lock(ipc_server_mutex);
 
     error = NULL;
     g_socket_listen(ipc_server->unix_socket,
 		    &error);
     
-    g_rec_mutex_unlock(server_mutex);
+    g_rec_mutex_unlock(ipc_server_mutex);
 
     if(error != NULL){
       g_critical("AgsIPCServer - %s", error->message);
@@ -838,14 +848,14 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
   if(ipc_server->unix_fd != -1){
     GSocket *connection_socket;
     
-    g_rec_mutex_lock(server_mutex);
+    g_rec_mutex_lock(ipc_server_mutex);
 
     error = NULL;
     connection_socket = g_socket_accept(ipc_server->unix_socket,
 					NULL,
 					&error);
 
-    g_rec_mutex_unlock(server_mutex);
+    g_rec_mutex_unlock(ipc_server_mutex);
 
     if(error != NULL){
       if(!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
