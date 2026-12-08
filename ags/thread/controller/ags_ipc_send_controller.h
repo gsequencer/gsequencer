@@ -23,8 +23,6 @@
 #include <glib.h>
 #include <glib-object.h>
 
-#include <ags/libags.h>
-
 #include <ags/thread/controller/ags_ipc_controller.h>
 
 G_BEGIN_DECLS

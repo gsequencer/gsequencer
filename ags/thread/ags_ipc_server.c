@@ -24,6 +24,7 @@
 #include <ags/object/ags_marshal.h>
 
 #include <ags/thread/ags_ipc_connection.h>
+#include <ags/thread/ags_ipc_util.h>
 
 #include <ags/thread/controller/ags_ipc_front_controller.h>
 

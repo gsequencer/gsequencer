@@ -156,7 +156,6 @@ void
 ags_ipc_message_init(AgsIPCMessage *ipc_message)
 {
   ipc_message->flags = 0;
-  ipc_message->connectable_flags = 0;
 
   /* ipc message mutex */
   g_rec_mutex_init(&(ipc_message->obj_mutex));

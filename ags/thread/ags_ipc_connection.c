@@ -19,6 +19,13 @@
 
 #include <ags/thread/ags_ipc_connection.h>
 
+#include <ags/lib/ags_time.h>
+
+#include <ags/object/ags_marshal.h>
+
+#include <ags/thread/ags_ipc_server.h>
+#include <ags/thread/ags_ipc_util.h>
+
 #include <stdlib.h>
 #include <string.h>
 #if !defined(AGS_W32API)
@@ -49,8 +56,7 @@ static void ags_ipc_connection_finalize(GObject *gobject);
 static guchar* ags_ipc_connection_real_read_bytes(AgsIPCConnection *ipc_connection,
 						  guint *data_length);
 static gint64 ags_ipc_connection_real_write_response(AgsIPCConnection *ipc_connection,
-						     guchar *data,
-						     guint data_length);
+						     AgsIPCResponse *response);
 
 static void ags_ipc_connection_real_close(AgsIPCConnection *ipc_connection);
 
@@ -67,8 +73,6 @@ static void ags_ipc_connection_real_close(AgsIPCConnection *ipc_connection);
 enum{
   PROP_0,
   PROP_IPC_SERVER,
-  PROP_IP4,
-  PROP_IP6,
 };
 
 enum{
@@ -119,8 +123,6 @@ ags_ipc_connection_flags_get_type()
   if(g_once_init_enter(&g_flags_type_id__static)){
     static const GFlagsValue values[] = {
       { AGS_IPC_CONNECTION_ACTIVE, "AGS_IPC_CONNECTION_ACTIVE", "ipc-connection-active" },
-      { AGS_IPC_CONNECTION_INET4, "AGS_IPC_CONNECTION_INET4", "ipc-connection-inet4" },
-      { AGS_IPC_CONNECTION_INET6, "AGS_IPC_CONNECTION_INET6", "ipc-connection-inet6" },
       { 0, NULL, NULL }
     };
 
@@ -212,10 +214,9 @@ ags_ipc_connection_class_init(AgsIPCConnectionClass *ipc_connection)
 		 G_SIGNAL_RUN_LAST,
 		 G_STRUCT_OFFSET(AgsIPCConnectionClass, write_response),
 		 NULL, NULL,
-		 ags_cclosure_marshal_INT64__POINTER_UINT,
-		 G_TYPE_INT64, 2,
-		 G_TYPE_POINTER,
-		 G_TYPE_UINT);
+		 ags_cclosure_marshal_INT64__OBJECT,
+		 G_TYPE_INT64, 1,
+		 G_TYPE_OBJECT);
 
   /**
    * AgsIPCConnection::close:
@@ -243,14 +244,10 @@ ags_ipc_connection_init(AgsIPCConnection *ipc_connection)
   mach_timespec_t mts;
 #endif
 
-  ipc_connection->flags = AGS_IPC_CONNECTION_INET4;
-  ipc_connection->connectable_flags = 0;
+  ipc_connection->flags = 0;
   
   /* ipc connection mutex */
   g_rec_mutex_init(&(ipc_connection->obj_mutex));
-
-  ipc_connection->ip4 = NULL;
-  ipc_connection->ip6 = NULL;
 
   ipc_connection->fd = -1;
 
@@ -336,48 +333,6 @@ ags_ipc_connection_set_property(GObject *gobject,
       g_rec_mutex_unlock(ipc_connection_mutex);
     }
     break;
-  case PROP_IP4:
-    {
-      gchar *ip4;
-
-      ip4 = g_value_get_string(value);
-
-      g_rec_mutex_lock(ipc_connection_mutex);
-      
-      if(ipc_connection->ip4 == ip4){
-	g_rec_mutex_unlock(ipc_connection_mutex);
-	
-	return;
-      }
-
-      g_free(ipc_connection->ip4);
-
-      ipc_connection->ip4 = g_strdup(ip4);
-
-      g_rec_mutex_unlock(ipc_connection_mutex);
-    }
-    break;
-  case PROP_IP6:
-    {
-      gchar *ip6;
-
-      ip6 = g_value_get_string(value);
-
-      g_rec_mutex_lock(ipc_connection_mutex);
-      
-      if(ipc_connection->ip6 == ip6){
-	g_rec_mutex_unlock(ipc_connection_mutex);
-	
-	return;
-      }
-
-      g_free(ipc_connection->ip6);
-
-      ipc_connection->ip6 = g_strdup(ip6);
-
-      g_rec_mutex_unlock(ipc_connection_mutex);
-    }
-    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(gobject, prop_id, param_spec);
     break;
@@ -409,26 +364,6 @@ ags_ipc_connection_get_property(GObject *gobject,
       g_rec_mutex_unlock(ipc_connection_mutex);
     }
     break;
-  case PROP_IP4:
-    {
-      g_rec_mutex_lock(ipc_connection_mutex);
-      
-      g_value_set_string(value,
-			 ipc_connection->ip4);
-      
-      g_rec_mutex_unlock(ipc_connection_mutex);
-    }
-    break;
-  case PROP_IP6:
-    {
-      g_rec_mutex_lock(ipc_connection_mutex);
-      
-      g_value_set_string(value,
-			 ipc_connection->ip6);
-
-      g_rec_mutex_unlock(ipc_connection_mutex);
-    }
-    break;    
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(gobject, prop_id, param_spec);
     break;
@@ -462,9 +397,6 @@ ags_ipc_connection_finalize(GObject *gobject)
   if(ipc_connection->ipc_server != NULL){
     g_object_unref(ipc_connection->ipc_server);
   }
-
-  g_free(ipc_connection->ip4);
-  g_free(ipc_connection->ip6);
 
   if(ipc_connection->start_time != NULL){
     free(ipc_connection->start_time);
@@ -1077,8 +1009,7 @@ ags_ipc_connection_real_write_response(AgsIPCConnection *ipc_connection,
  */
 gint64
 ags_ipc_connection_write_response(AgsIPCConnection *ipc_connection,
-				  guchar *data,
-				  guint data_length)
+				  AgsIPCResponse *ipc_response)
 {
   gint64 num_write;
   
@@ -1087,8 +1018,7 @@ ags_ipc_connection_write_response(AgsIPCConnection *ipc_connection,
   g_object_ref((GObject *) ipc_connection);
   g_signal_emit(G_OBJECT(ipc_connection),
 		ipc_connection_signals[WRITE_RESPONSE], 0,
-		data,
-		data_length,
+		ipc_response,
 		&num_write);
   g_object_unref((GObject *) ipc_connection);
 

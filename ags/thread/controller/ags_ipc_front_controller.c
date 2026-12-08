@@ -19,9 +19,14 @@
 
 #include <ags/thread/controller/ags_ipc_front_controller.h>
 
+#include <ags/object/ags_marshal.h>
+
+#include <ags/thread/ags_atomic.h>
 #include <ags/thread/ags_ipc_server.h>
 #include <ags/thread/ags_ipc_message.h>
 #include <ags/thread/ags_ipc_response.h>
+
+#include <ags/thread/controller/ags_ipc_send_controller.h>
 
 #include <stdlib.h>
 #include <math.h>
@@ -322,19 +327,13 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
   AgsIPCServer *ipc_server;
   AgsIPCFrontController *ipc_front_controller;
 
-  AgsIPCBufferUtil ipc_buffer_util;
-
   GList *start_controller, *controller;
-  
+
   gint64 time_now, time_next;
-  gint64 current_time;
   
   GRecMutex *ipc_controller_mutex;
 
   ipc_front_controller = AGS_IPC_FRONT_CONTROLLER(ptr);
-
-  ipc_buffer_util.major = 1;
-  ipc_buffer_util.minor = 0;
 
   ipc_server = NULL;
   
@@ -392,27 +391,12 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
 				    NULL);
 
     while(list != NULL){
-      if(AGS_IPC_MESSAGE(list->data)->immediately){
-	start_message = g_list_prepend(start_message,
-				       list->data);
-	g_object_ref(list->data);
+      start_message = g_list_prepend(start_message,
+				     list->data);
+      g_object_ref(list->data);
 	
-	ags_ipc_front_controller_remove_message(ipc_front_controller,
-						list->data);
-      }else{
-	current_time = AGS_IPC_MESSAGE(list->data)->tv_sec + AGS_IPC_MESSAGE(list->data)->tv_fraction / 4.294967296 * 1000.0;
-      
-	if(current_time < time_now){
-	  start_message = g_list_prepend(start_message,
-					 list->data);
-	  g_object_ref(list->data);
-	  
-	  ags_ipc_front_controller_remove_message(ipc_front_controller,
-						  list->data);
-	}else{
-	  break;
-	}
-      }
+      ags_ipc_front_controller_remove_message(ipc_front_controller,
+					      list->data);
 
       list = list->next;
     }
@@ -429,13 +413,33 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
       GList *start_ipc_response, *ipc_response;
 
       AgsIPCMessage *current;
-      
+
+      gchar *iter;
       gchar *path;
 
-      ags_ipc_buffer_util_get_string(&ipc_buffer_util,
-				     AGS_IPC_MESSAGE(message->data)->message,
-				     &path, NULL);
+      static const gchar *method_put_context_path = "\nmethod=PUT\ncontext-path=";
 
+      current = AGS_IPC_MESSAGE(message->data);
+	  
+      path = NULL;
+
+      iter = AGS_IPC_MESSAGE(message->data)->message;
+
+      if((iter = strstr(iter, method_put_context_path)) != NULL){
+	gchar *tmp;
+	
+	gint context_path_length;
+
+	context_path_length = -1;
+
+	if((tmp = strstr(iter + strlen(method_put_context_path), "\n")) != NULL){
+	  context_path_length = tmp - (iter + strlen(method_put_context_path));
+	}
+	
+	path = g_strndup(iter + strlen(method_put_context_path),
+			 context_path_length);
+      }
+      
       controller = start_controller;
       start_ipc_response = NULL;
       
@@ -456,41 +460,11 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
 	g_rec_mutex_unlock(mutex);
 	
 	if(success){
-	  current = AGS_IPC_MESSAGE(message->data);
-	  
 	  /* delegate */
-	  if(AGS_IS_IPC_ACTION_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_action_controller_run_action(controller->data,
-								      current->ipc_connection,
-								      current->message, current->message_size);
-	  }else if(AGS_IS_IPC_CONFIG_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_config_controller_apply_config(controller->data,
-									current->ipc_connection,
-									current->message, current->message_size);
-	  }else if(AGS_IS_IPC_INFO_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_info_controller_get_info(controller->data,
-								  current->ipc_connection,
-								  current->message, current->message_size);
-	  }else if(AGS_IS_IPC_METER_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_meter_controller_monitor_meter(controller->data,
-									current->ipc_connection,
-									current->message, current->message_size);
-	  }else if(AGS_IS_IPC_NODE_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_node_controller_get_data(controller->data,
-								  current->ipc_connection,
-								  current->message, current->message_size);
-	  }else if(AGS_IS_IPC_RENEW_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_renew_controller_set_data(controller->data,
+	  if(AGS_IS_IPC_SEND_CONTROLLER(controller->data)){
+	    start_ipc_response = ags_ipc_send_controller_send_data(controller->data,
 								   current->ipc_connection,
 								   current->message, current->message_size);
-	  }else if(AGS_IS_IPC_STATUS_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_status_controller_get_status(controller->data,
-								      current->ipc_connection,
-								      current->message, current->message_size);
-	  }else if(AGS_IS_IPC_PLUGIN_CONTROLLER(controller->data)){
-	    start_ipc_response = ags_ipc_plugin_controller_do_request(AGS_IPC_PLUGIN_CONTROLLER(controller->data),
-								      current->ipc_connection,
-								      current->message, current->message_size);
 	  }
 	  
 	  break;
@@ -518,25 +492,6 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
     /* free messages */
     g_list_free_full(start_message,
 		     (GDestroyNotify) g_object_unref);
-
-    /* next */
-    g_rec_mutex_lock(ipc_controller_mutex);
-
-    if(ipc_front_controller->message != NULL){
-      time_now = g_get_monotonic_time();
-
-      time_next = AGS_IPC_MESSAGE(ipc_front_controller->message)->tv_sec + AGS_IPC_MESSAGE(ipc_front_controller->message)->tv_fraction / 4.294967296 * 1000.0;
-
-      if(time_next == -1){
-	time_next = time_now + 1;
-      }else if(time_next > time_now + G_TIME_SPAN_SECOND / 30){
-	time_next = time_now + G_TIME_SPAN_SECOND / 30;
-      }      
-    }else{
-      time_now = g_get_monotonic_time();
-
-      time_next = time_now + G_TIME_SPAN_SECOND / 30;
-    }
     
     g_rec_mutex_unlock(ipc_controller_mutex);
   }

@@ -19,6 +19,8 @@
 
 #include <ags/thread/ags_ipc_response.h>
 
+#include <ags/thread/ags_ipc_message.h>
+
 #include <stdlib.h>
 
 #include <ags/i18n.h>

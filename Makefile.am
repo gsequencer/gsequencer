@@ -1265,10 +1265,11 @@ libags_thread_h_sources = \
 	ags/thread/ags_ipc_connection.h \
 	ags/thread/ags_ipc_message.h \
 	ags/thread/ags_ipc_response.h \
+	ags/thread/ags_ipc_message_queue.h \
+	ags/thread/ags_ipc_util.h \
 	ags/thread/controller/ags_ipc_controller.h \
 	ags/thread/controller/ags_ipc_front_controller.h \
 	ags/thread/controller/ags_ipc_send_controller.h \
-	ags/thread/ags_ipc_message_queue.h \
 	ags/thread/ags_message_delivery.h \
 	ags/thread/ags_message_envelope.h \
 	ags/thread/ags_message_queue.h \
@@ -1294,10 +1295,11 @@ libags_thread_c_sources = \
 	ags/thread/ags_ipc_connection.c \
 	ags/thread/ags_ipc_message.c \
 	ags/thread/ags_ipc_response.c \
+	ags/thread/ags_ipc_message_queue.c \
+	ags/thread/ags_ipc_util.c \
 	ags/thread/controller/ags_ipc_controller.c \
 	ags/thread/controller/ags_ipc_front_controller.c \
 	ags/thread/controller/ags_ipc_send_controller.c \
-	ags/thread/ags_ipc_message_queue.c \
 	ags/thread/ags_message_delivery.c \
 	ags/thread/ags_message_envelope.c \
 	ags/thread/ags_message_queue.c \
