@@ -51,16 +51,6 @@ static void* ags_ipc_front_controller_delegate_thread(void *ptr);
 static void ags_ipc_front_controller_real_start_delegate(AgsIPCFrontController *ipc_front_controller);
 static void ags_ipc_front_controller_real_stop_delegate(AgsIPCFrontController *ipc_front_controller);
 
-static gsize ags_ipc_front_controller_read_bundle(AgsIPCFrontController *ipc_front_controller,
-						  AgsIPCConnection *ipc_connection,
-						  guchar *packet, gsize packet_size,
-						  gsize offset);
-static gsize ags_ipc_front_controller_read_message(AgsIPCFrontController *ipc_front_controller,
-						   AgsIPCConnection *ipc_connection,
-						   guchar *packet, gsize packet_size,
-						   gsize offset,
-						   gint32 tv_sec, gint32 tv_fraction, gboolean immediately);
-
 static gpointer ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_controller,
 							 AgsIPCConnection *ipc_connection,
 							 guchar *packet, gsize packet_size);
@@ -810,200 +800,12 @@ ags_ipc_front_controller_stop_delegate(AgsIPCFrontController *ipc_front_controll
   g_object_unref((GObject *) ipc_front_controller);
 }
 
-gsize
-ags_ipc_front_controller_read_bundle(AgsIPCFrontController *ipc_front_controller,
-				     AgsIPCConnection *ipc_connection,
-				     guchar *packet, gsize packet_size,
-				     gsize offset)
-{
-  AgsIPCBufferUtil ipc_buffer_util;
-
-  gint32 tv_sec;
-  gint32 tv_fraction;
-  gboolean immediately;
-  gsize read_count;
-  gint32 length;
-
-  ipc_buffer_util.major = 1;
-  ipc_buffer_util.minor = 0;
-
-  read_count = 8;
-    
-  ags_ipc_buffer_util_get_timetag(&ipc_buffer_util,
-				  packet + offset + read_count,
-				  &(tv_sec), &(tv_fraction), &(immediately));
-  read_count += 8;
-
-  for(; offset < packet_size;){
-    ags_ipc_buffer_util_get_int32(&ipc_buffer_util,
-				  packet + offset + read_count,
-				  &length);
-    read_count += 4;
-
-    if(!g_strcmp0(packet + offset + read_count, "#bundle")){      
-      ags_ipc_front_controller_read_bundle(ipc_front_controller,
-					   ipc_connection,
-					   packet, packet_size,
-					   offset + read_count);
-
-      read_count += ((gsize) 4 * ceil((double) length / 4.0));
-    }else if(packet[offset + read_count] == '/'){
-      ags_ipc_front_controller_read_message(ipc_front_controller,
-					    ipc_connection,
-					    packet, packet_size,
-					    offset + read_count,
-					    tv_sec, tv_fraction, immediately);
-
-      read_count += ((gsize) 4 * ceil((double) length / 4.0));
-    }else{
-      read_count += 1;
-	
-      g_warning("malformed data");
-    }
-  }
-    
-  return(read_count);
-}
-  
-gsize
-ags_ipc_front_controller_read_message(AgsIPCFrontController *ipc_front_controller,
-				      AgsIPCConnection *ipc_connection,
-				      guchar *packet, gsize packet_size,
-				      gsize offset,
-				      gint32 tv_sec, gint32 tv_fraction, gboolean immediately)
-{
-  AgsIPCMessage *ipc_message;
-
-  AgsIPCBufferUtil ipc_buffer_util;
-
-  guchar *message;
-  gchar *address_pattern;
-  gchar *type_tag;
-
-  gsize address_pattern_length;
-  gsize type_tag_length;
-  gsize data_length;
-  gsize read_count;
-  guint i;
-
-  ipc_buffer_util.major = 1;
-  ipc_buffer_util.minor = 0;
-
-  read_count = 0;
-
-  ags_ipc_buffer_util_get_string(&ipc_buffer_util,
-				 packet + offset,
-				 &address_pattern, &address_pattern_length);
-    
-  if(address_pattern == NULL){
-    return(0);
-  }
-    
-  read_count += (4 * (gsize) ceil((double) (address_pattern_length + 1) / 4.0));
-  free(address_pattern);
-    
-  type_tag = NULL;
-
-  if(packet_size > offset + read_count){
-    if(packet[offset + read_count] == ','){
-      ags_ipc_buffer_util_get_string(&ipc_buffer_util,
-				     packet + offset + read_count,
-				     &type_tag, &type_tag_length);
-
-      read_count += (4 * (gsize) ceil((double) (type_tag_length + 1) / 4.0));
-    }
-  }
-
-  data_length = 0;
-    
-  if(type_tag != NULL){
-    for(i = 1; i < type_tag_length; i++){
-      switch(type_tag[i]){
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_TRUE:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_FALSE:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_NIL:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_INFINITE:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_ARRAY_START:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_ARRAY_END:
-	{
-	  //empty
-	}
-	break;
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_CHAR:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_INT32:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_FLOAT:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_RGBA:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_MIDI:
-	{
-	  data_length += 4;
-	}
-	break;
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_INT64:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_DOUBLE:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_TIMETAG:
-	{
-	  data_length += 8;
-	}
-	break;
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_SYMBOL:
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_STRING:
-	{
-	  gsize length;
-
-	  length = strlen(packet + offset + read_count + data_length);
-
-	  data_length += (4 * (gsize) ceil((double) (length + 1) / 4.0));
-	}
-	break;
-      case AGS_IPC_UTIL_TYPE_TAG_STRING_BLOB:
-	{
-	  gint32 data_size;
-
-	  ags_ipc_buffer_util_get_int32(&ipc_buffer_util,
-					packet + offset + read_count + data_length,
-					&data_size);
-
-	  data_length += data_size;
-	}
-	break;
-      }
-    }
-
-    free(type_tag);
-  }
-
-  read_count += (4 * (gsize) ceil((double) data_length / 4.0));
-
-  ipc_message = ags_ipc_message_new();
-
-  message = (guchar *) malloc(read_count * sizeof(guchar));
-  memcpy(message,
-	 packet + offset,
-	 read_count * sizeof(guchar));
-
-  g_object_set(ipc_message,
-	       "ipc-connection", ipc_connection,
-	       "tv-sec", tv_sec,
-	       "tv-fraction", tv_fraction,
-	       "immediately", immediately,
-	       "message-size", read_count,
-	       "message", message,
-	       NULL);    
-
-  ags_ipc_front_controller_add_message(ipc_front_controller,
-				       (GObject *) ipc_message);
-    
-  return(read_count);
-}
 
 gpointer
 ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_controller,
 					 AgsIPCConnection *ipc_connection,
 					 guchar *packet, gsize packet_size)
 {
-  gint32 tv_sec;
-  gint32 tv_fraction;
-  gboolean immediately;
   gsize offset;
 
   if(packet == NULL ||
@@ -1011,42 +813,8 @@ ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_contro
     return(NULL);
   }
   
-  tv_sec = 0;
-  tv_fraction = 0;
-  immediately = TRUE;
-
-  for(offset = 4; offset < packet_size;){
-    gsize read_count;
-
-#ifdef AGS_DEBUG    
-    g_message("%d %d", offset, packet_size);
-    g_message("%x[%c]", packet[offset], packet[offset]);
-#endif
-
-    read_count = 0;
-    
-    if(!g_strcmp0(packet + offset, "#bundle")){      
-      read_count = ags_ipc_front_controller_read_bundle(ipc_front_controller,
-							ipc_connection,
-							packet, packet_size,
-							offset);
-    }else if(packet[offset] == '/'){
-      read_count = ags_ipc_front_controller_read_message(ipc_front_controller,
-							 ipc_connection,
-							 packet, packet_size,
-							 offset,
-							 0, 0, TRUE);
-    }
-
-    if(read_count > 0){
-      offset += ((gsize) 4 * ceil((double) read_count / 4.0));
-    }else{
-      offset += 1;
-      
-      g_warning("malformed data");
-    }
-  }
-
+  //TODO:JK: implement me
+  
   return(NULL);
 }
 
