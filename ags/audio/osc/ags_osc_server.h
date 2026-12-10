@@ -132,6 +132,7 @@ struct _AgsOscServerClass
 GType ags_osc_server_get_type(void);
 GType ags_osc_server_flags_get_type();
 
+/* flags */
 gboolean ags_osc_server_test_flags(AgsOscServer *osc_server, AgsOscServerFlags flags);
 void ags_osc_server_set_flags(AgsOscServer *osc_server, AgsOscServerFlags flags);
 void ags_osc_server_unset_flags(AgsOscServer *osc_server, AgsOscServerFlags flags);

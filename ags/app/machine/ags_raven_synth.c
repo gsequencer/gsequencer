@@ -27,6 +27,8 @@
 #include <ags/app/ags_pad.h>
 #include <ags/app/ags_line.h>
 
+#include <ags/app/editor/ags_machine_selector_callbacks.h>
+
 #include <math.h>
 
 #include <ags/ags_api_config.h>
@@ -184,7 +186,10 @@ ags_raven_synth_init(AgsRavenSynth *raven_synth)
   AgsMachineCounter *machine_counter;
 
   AgsApplicationContext *application_context;   
+
+  GSimpleAction *action;
   
+  gchar *action_name;
   gchar *machine_name;
 
   gint position;
@@ -239,6 +244,20 @@ ags_raven_synth_init(AgsRavenSynth *raven_synth)
   composite_editor = (AgsCompositeEditor *) ags_ui_provider_get_composite_editor(AGS_UI_PROVIDER(application_context));
 
   position = g_list_length(window->machine);
+
+  action_name = g_strdup_printf("add-%s",
+				AGS_MACHINE(raven_synth)->uid);
+  
+  action =
+    AGS_MACHINE(raven_synth)->machine_selector_add_by_uuid_action = g_simple_action_new_stateful(action_name,
+												 NULL,
+												 g_variant_new_boolean(FALSE));
+  
+  g_signal_connect(action, "activate",
+		   G_CALLBACK(ags_machine_selector_add_by_uuid_callback), composite_editor->machine_selector);
+
+  g_action_map_add_action(G_ACTION_MAP(composite_editor->machine_selector->action_group),
+			  G_ACTION(action));
   
   ags_machine_selector_popup_insert_machine(composite_editor->machine_selector,
 					    position,
@@ -246,8 +265,10 @@ ags_raven_synth_init(AgsRavenSynth *raven_synth)
 
   /* scale factor */
   gui_scale_factor = ags_ui_provider_get_gui_scale_factor(AGS_UI_PROVIDER(application_context));
-  
+
+  /* common fields */
   audio = AGS_MACHINE(raven_synth)->audio;
+  
   ags_audio_set_flags(audio, (AGS_AUDIO_SYNC |
 			      AGS_AUDIO_ASYNC |
 			      AGS_AUDIO_OUTPUT_HAS_RECYCLING |

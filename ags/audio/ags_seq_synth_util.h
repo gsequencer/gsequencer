@@ -38,47 +38,47 @@ G_BEGIN_DECLS
 
 #define AGS_SEQ_SYNTH_UTIL_INITIALIZER ((AgsSeqSynthUtil) {		\
       .source = NULL,							\
-      .source_stride = 1,						\
-      .buffer_length = 0,						\
-      .format = AGS_SOUNDCARD_DEFAULT_FORMAT,				\
-      .samplerate = AGS_SOUNDCARD_DEFAULT_SAMPLERATE,			\
-      .synth_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
-      .frequency = AGS_SEQ_SYNTH_UTIL_DEFAULT_FREQUENCY,		\
-      .phase = 0.0,							\
-      .volume = 1.0,							\
-      .seq_tuning_0 = 0.0,						\
-      .seq_tuning_1 = 0.0,						\
-      .seq_tuning_2 = 0.0,						\
-      .seq_tuning_3 = 0.0,						\
-      .seq_tuning_4 = 0.0,						\
-      .seq_tuning_5 = 0.0,						\
-      .seq_tuning_6 = 0.0,						\
-      .seq_tuning_7 = 0.0,						\
-      .seq_tuning_pingpong = FALSE,					\
-      .seq_tuning_lfo_frequency = 6.0,					\
-      .seq_volume_0 = 0.0,						\
-      .seq_volume_1 = 0.0,						\
-      .seq_volume_2 = 0.0,						\
-      .seq_volume_3 = 0.0,						\
-      .seq_volume_4 = 0.0,						\
-      .seq_volume_5 = 0.0,						\
-      .seq_volume_6 = 0.0,						\
-      .seq_volume_7 = 0.0,						\
-      .seq_volume_pingpong = FALSE,					\
-      .seq_volume_lfo_frequency = 6.0,					\
-      .lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,			\
-      .lfo_frequency = AGS_SEQ_SYNTH_UTIL_DEFAULT_LFO_FREQUENCY,	\
-      .lfo_depth = AGS_SEQ_SYNTH_UTIL_DEFAULT_LFO_DEPTH,		\
-      .tuning = AGS_SEQ_SYNTH_UTIL_DEFAULT_TUNING,			\
-      .vibrato_enabled = FALSE,						\
-      .vibrato_gain = 1.0,						\
-      .vibrato_lfo_depth = 1.0,						\
-      .vibrato_lfo_freq = 8.172,					\
-      .vibrato_tuning = 0.0,						\
-      .frame_count = (AGS_SOUNDCARD_DEFAULT_SAMPLERATE / 6.0),		\
-      .offset = 0,							\
-      .note_256th_mode = TRUE,						\
-      .offset_256th = 0 })
+	.source_stride = 1,						\
+	.buffer_length = 0,						\
+	.format = AGS_SOUNDCARD_DEFAULT_FORMAT,				\
+	.samplerate = AGS_SOUNDCARD_DEFAULT_SAMPLERATE,			\
+	.synth_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
+	.frequency = AGS_SEQ_SYNTH_UTIL_DEFAULT_FREQUENCY,		\
+	.phase = 0.0,							\
+	.volume = 1.0,							\
+	.seq_tuning_0 = 0.0,						\
+	.seq_tuning_1 = 0.0,						\
+	.seq_tuning_2 = 0.0,						\
+	.seq_tuning_3 = 0.0,						\
+	.seq_tuning_4 = 0.0,						\
+	.seq_tuning_5 = 0.0,						\
+	.seq_tuning_6 = 0.0,						\
+	.seq_tuning_7 = 0.0,						\
+	.seq_tuning_pingpong = FALSE,					\
+	.seq_tuning_lfo_frequency = 6.0,				\
+	.seq_volume_0 = 0.0,						\
+	.seq_volume_1 = 0.0,						\
+	.seq_volume_2 = 0.0,						\
+	.seq_volume_3 = 0.0,						\
+	.seq_volume_4 = 0.0,						\
+	.seq_volume_5 = 0.0,						\
+	.seq_volume_6 = 0.0,						\
+	.seq_volume_7 = 0.0,						\
+	.seq_volume_pingpong = FALSE,					\
+	.seq_volume_lfo_frequency = 6.0,				\
+	.lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN,		\
+	.lfo_frequency = AGS_SEQ_SYNTH_UTIL_DEFAULT_LFO_FREQUENCY,	\
+	.lfo_depth = AGS_SEQ_SYNTH_UTIL_DEFAULT_LFO_DEPTH,		\
+	.tuning = AGS_SEQ_SYNTH_UTIL_DEFAULT_TUNING,			\
+	.vibrato_enabled = FALSE,					\
+	.vibrato_gain = 1.0,						\
+	.vibrato_lfo_depth = 1.0,					\
+	.vibrato_lfo_freq = 8.172,					\
+	.vibrato_tuning = 0.0,						\
+	.frame_count = (AGS_SOUNDCARD_DEFAULT_SAMPLERATE / 6.0),	\
+	.offset = 0,							\
+	.note_256th_mode = TRUE,					\
+	.offset_256th = 0 })
 
 typedef struct _AgsSeqSynthUtil AgsSeqSynthUtil;
 
@@ -154,39 +154,39 @@ void ags_seq_synth_util_free(AgsSeqSynthUtil *ptr);
 
 gpointer ags_seq_synth_util_get_source(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_source(AgsSeqSynthUtil *seq_synth_util,
-				  gpointer source);
+				   gpointer source);
 
 guint ags_seq_synth_util_get_source_stride(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_source_stride(AgsSeqSynthUtil *seq_synth_util,
-					 guint source_stride);
+					  guint source_stride);
 
 guint ags_seq_synth_util_get_buffer_length(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_buffer_length(AgsSeqSynthUtil *seq_synth_util,
-					 guint buffer_length);
+					  guint buffer_length);
 
 AgsSoundcardFormat ags_seq_synth_util_get_format(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_format(AgsSeqSynthUtil *seq_synth_util,
-				  AgsSoundcardFormat format);
+				   AgsSoundcardFormat format);
 
 guint ags_seq_synth_util_get_samplerate(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_samplerate(AgsSeqSynthUtil *seq_synth_util,
-				      guint samplerate);
+				       guint samplerate);
 
 guint ags_seq_synth_util_get_synth_oscillator_mode(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_synth_oscillator_mode(AgsSeqSynthUtil *seq_synth_util,
-						 guint synth_oscillator_mode);
+						  guint synth_oscillator_mode);
 
 gdouble ags_seq_synth_util_get_frequency(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_frequency(AgsSeqSynthUtil *seq_synth_util,
-				     gdouble frequency);
+				      gdouble frequency);
 
 gdouble ags_seq_synth_util_get_phase(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_phase(AgsSeqSynthUtil *seq_synth_util,
-				 gdouble phase);
+				  gdouble phase);
 
 gdouble ags_seq_synth_util_get_volume(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_volume(AgsSeqSynthUtil *seq_synth_util,
-				  gdouble volume);
+				   gdouble volume);
 
 gdouble ags_seq_synth_util_get_seq_tuning_0(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_seq_tuning_0(AgsSeqSynthUtil *seq_synth_util,
@@ -270,55 +270,55 @@ void ags_seq_synth_util_set_seq_volume_lfo_frequency(AgsSeqSynthUtil *seq_synth_
 
 guint ags_seq_synth_util_get_lfo_oscillator_mode(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_lfo_oscillator_mode(AgsSeqSynthUtil *seq_synth_util,
-					       guint lfo_oscillator_mode);
+						guint lfo_oscillator_mode);
 
 gdouble ags_seq_synth_util_get_lfo_frequency(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_lfo_frequency(AgsSeqSynthUtil *seq_synth_util,
-					 gdouble lfo_frequency);
+					  gdouble lfo_frequency);
 
 gdouble ags_seq_synth_util_get_lfo_depth(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_lfo_depth(AgsSeqSynthUtil *seq_synth_util,
-				     gdouble lfo_depth);
+				      gdouble lfo_depth);
 
 gdouble ags_seq_synth_util_get_tuning(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_tuning(AgsSeqSynthUtil *seq_synth_util,
-				  gdouble tuning);
+				   gdouble tuning);
 
 gboolean ags_seq_synth_util_get_vibrato_enabled(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_vibrato_enabled(AgsSeqSynthUtil *seq_synth_util,
-					     gboolean vibrato_enabled);
+					    gboolean vibrato_enabled);
 
 gdouble ags_seq_synth_util_get_vibrato_gain(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_vibrato_gain(AgsSeqSynthUtil *seq_synth_util,
-					  gdouble vibrato_gain);
+					 gdouble vibrato_gain);
 
 gdouble ags_seq_synth_util_get_vibrato_lfo_depth(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_vibrato_lfo_depth(AgsSeqSynthUtil *seq_synth_util,
-					       gdouble vibrato_lfo_depth);
+					      gdouble vibrato_lfo_depth);
 
 gdouble ags_seq_synth_util_get_vibrato_lfo_freq(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_vibrato_lfo_freq(AgsSeqSynthUtil *seq_synth_util,
-					      gdouble vibrato_lfo_freq);
+					     gdouble vibrato_lfo_freq);
 
 gdouble ags_seq_synth_util_get_vibrato_tuning(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_vibrato_tuning(AgsSeqSynthUtil *seq_synth_util,
-					    gdouble vibrato_tuning);
+					   gdouble vibrato_tuning);
 
 guint ags_seq_synth_util_get_frame_count(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_frame_count(AgsSeqSynthUtil *seq_synth_util,
-				       guint frame_count);
+					guint frame_count);
 
 guint ags_seq_synth_util_get_offset(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_offset(AgsSeqSynthUtil *seq_synth_util,
-				  guint offset);
+				   guint offset);
 
 gboolean ags_seq_synth_util_get_note_256th_mode(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_note_256th_mode(AgsSeqSynthUtil *seq_synth_util,
-					   gboolean note_256th_mode);
+					    gboolean note_256th_mode);
 
 guint ags_seq_synth_util_get_offset_256th(AgsSeqSynthUtil *seq_synth_util);
 void ags_seq_synth_util_set_offset_256th(AgsSeqSynthUtil *seq_synth_util,
-					guint offset_256th);
+					 guint offset_256th);
 
 /*  */
 gdouble ags_seq_synth_util_get_tuning_by_offset(AgsSeqSynthUtil *seq_synth_util,

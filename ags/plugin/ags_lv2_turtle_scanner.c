@@ -142,7 +142,7 @@ enum{
 
 static gpointer ags_lv2_turtle_scanner_parent_class = NULL;
 
-static GMutex regex_mutex;
+static GMutex regex_mutex = {0,};
 
 GType
 ags_lv2_turtle_scanner_get_type (void)

@@ -20033,6 +20033,11 @@ ags_simple_file_read_composite_editor_launch(AgsFileLaunch *file_launch,
     xmlFree(str);
   }
 
+  /* refresh machine selector */
+  ags_machine_selector_popup_refresh_machine(composite_editor->machine_selector);
+
+  ags_machine_selector_refresh_machine_radio_button(composite_editor->machine_selector);
+  
   /* children */
   child = file_launch->node->children;
 
@@ -20071,7 +20076,7 @@ ags_simple_file_read_composite_editor_launch(AgsFileLaunch *file_launch,
 		 file_id_ref->data != NULL &&
 		 AGS_FILE_ID_REF(file_id_ref->data)->ref != NULL){
 		current_machine = AGS_FILE_ID_REF(file_id_ref->data)->ref;
-
+		
 		machine = 
 		  start_machine = ags_window_get_machine(window);
 
@@ -20107,6 +20112,8 @@ ags_simple_file_read_composite_editor_launch(AgsFileLaunch *file_launch,
 		  machine = machine->next;
 		}
 
+		current_machine->flags |= AGS_MACHINE_SELECTOR_SHOW_RADIO;
+		
 		ags_machine_selector_insert_index(window->composite_editor->machine_selector,
 						  position,
 						  current_machine);

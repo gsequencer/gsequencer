@@ -1,0 +1,38 @@
+import AppIntents
+import Foundation
+
+struct SetGSequencerTempoIntent: AppIntent {
+
+    static let title: LocalizedStringResource = "Set GSequencer Tempo [BPM]"
+
+    static let description: IntentDescription = IntentDescription("Changes the tempo in BPM of GSequencer.")
+
+    @Parameter(title: "Tempo",
+               default: 120.0)
+    var bpm: Double
+
+    init() {}
+
+    init(bpm: Double) {
+        self.bpm = bpm
+    }
+    
+    func perform() async throws -> some IntentResult {
+        guard bpm >= 20 && bpm <= 999 else {
+            throw GSequencerSiriAIBridgeError.executionFailed(
+                code: 1001
+            )
+        }
+
+        let result = try await GSequencerSiriAIBridge.shared.execute(
+            command: "setTempo",
+            parameters: [
+                "bpm": String(bpm)
+            ]
+        )
+
+        return .result(
+            dialog: "Tempo changed to \(bpm) BPM."
+        )
+    }
+}

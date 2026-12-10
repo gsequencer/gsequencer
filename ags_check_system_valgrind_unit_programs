@@ -81,6 +81,7 @@ libtool --mode=execute valgrind -v ./ags_check_system_recycling_test
 libtool --mode=execute valgrind -v ./ags_check_system_audio_signal_test
 libtool --mode=execute valgrind -v ./ags_check_system_audio_buffer_util_test
 libtool --mode=execute valgrind -v ./ags_check_system_char_buffer_util_test
+libtool --mode=execute valgrind -v ./ags_check_system_chorus_util_test
 libtool --mode=execute valgrind -v ./ags_check_system_filter_util_test
 libtool --mode=execute valgrind -v ./ags_check_system_synth_util_test
 libtool --mode=execute valgrind -v ./ags_check_system_fm_synth_util_test

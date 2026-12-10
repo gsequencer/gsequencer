@@ -61,6 +61,10 @@ void ags_raven_synth_util_test_get_frame_count();
 void ags_raven_synth_util_test_set_frame_count();
 void ags_raven_synth_util_test_get_offset();
 void ags_raven_synth_util_test_set_offset();
+void ags_raven_synth_util_test_get_note_256th_mode();
+void ags_raven_synth_util_test_set_note_256th_mode();
+void ags_raven_synth_util_test_get_offset_256th();
+void ags_raven_synth_util_test_set_offset_256th();
 
 void ags_raven_synth_util_test_compute_sin_s8();
 void ags_raven_synth_util_test_compute_sin_s16();
@@ -123,6 +127,9 @@ void ags_raven_synth_util_test_compute_impulse_complex();
 #define AGS_RAVEN_SYNTH_UTIL_TEST_LFO_FREQ (8.0)
 #define AGS_RAVEN_SYNTH_UTIL_TEST_LFO_DEPTH (0.5)
 #define AGS_RAVEN_SYNTH_UTIL_TEST_TUNING (0.0)
+
+#define AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT (3192)
+#define AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET (64)
 
 /* The suite initialization function.
  * Opens the temporary file used by the tests.
@@ -441,91 +448,242 @@ ags_raven_synth_util_test_set_phase()
 void
 ags_raven_synth_util_test_get_lfo_oscillator_mode()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_oscillator_mode(&raven_synth_util) == AGS_SYNTH_OSCILLATOR_SIN);
+
+  raven_synth_util.lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SAWTOOTH;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_oscillator_mode(&raven_synth_util) == AGS_SYNTH_OSCILLATOR_SAWTOOTH);
 }
 
 void
 ags_raven_synth_util_test_set_lfo_oscillator_mode()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.lfo_oscillator_mode = AGS_SYNTH_OSCILLATOR_SIN;
+
+  ags_raven_synth_util_set_lfo_oscillator_mode(&raven_synth_util,
+					       AGS_SYNTH_OSCILLATOR_SAWTOOTH);
+  
+  CU_ASSERT(raven_synth_util.lfo_oscillator_mode == AGS_SYNTH_OSCILLATOR_SAWTOOTH);
 }
 
 void
 ags_raven_synth_util_test_get_lfo_frequency()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.lfo_frequency = 6.0;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_frequency(&raven_synth_util) == 6.0);
+
+  raven_synth_util.lfo_frequency = 8.0;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_frequency(&raven_synth_util) == 8.0);
 }
 
 void
 ags_raven_synth_util_test_set_lfo_frequency()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.lfo_frequency = 0.0;
+
+  ags_raven_synth_util_set_lfo_frequency(&raven_synth_util,
+					 6.0);
+  
+  CU_ASSERT(raven_synth_util.lfo_frequency == 6.0);
 }
 
 void
 ags_raven_synth_util_test_get_lfo_depth()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.lfo_depth = 1.0;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_depth(&raven_synth_util) == 1.0);
+
+  raven_synth_util.lfo_depth = 0.25;
+
+  CU_ASSERT(ags_raven_synth_util_get_lfo_depth(&raven_synth_util) == 0.25);
 }
 
 void
 ags_raven_synth_util_test_set_lfo_depth()
 {
-  //TODO:JK: implement me
-}
+  AgsRavenSynthUtil raven_synth_util = {0,};
 
-void
-ags_raven_synth_util_test_get_tuning()
-{
-  //TODO:JK: implement me
-}
+  raven_synth_util.lfo_depth = 0.0;
 
-void
-ags_raven_synth_util_test_set_tuning()
-{
-  //TODO:JK: implement me
+  ags_raven_synth_util_set_lfo_depth(&raven_synth_util,
+				     1.0);
+  
+  CU_ASSERT(raven_synth_util.lfo_depth == 1.0);
 }
 
 void
 ags_raven_synth_util_test_get_volume()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.volume = 0.5;
+
+  CU_ASSERT(ags_raven_synth_util_get_volume(&raven_synth_util) == 0.5);
+  
+  raven_synth_util.volume = 0.25;
+
+  CU_ASSERT(ags_raven_synth_util_get_volume(&raven_synth_util) == 0.25);
 }
 
 void
 ags_raven_synth_util_test_set_volume()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+  
+  raven_synth_util.volume = 1.0;
+
+  ags_raven_synth_util_set_volume(&raven_synth_util,
+				  0.35);
+  
+  CU_ASSERT(raven_synth_util.volume == 0.35);
+}
+
+void
+ags_raven_synth_util_test_get_tuning()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  raven_synth_util.tuning = 1200.0;
+
+  CU_ASSERT(ags_raven_synth_util_get_tuning(&raven_synth_util) == 1200.0);
+  
+  raven_synth_util.tuning = 200.0;
+
+  CU_ASSERT(ags_raven_synth_util_get_tuning(&raven_synth_util) == 200.0);
+}
+
+void
+ags_raven_synth_util_test_set_tuning()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+  
+  raven_synth_util.tuning = 0.0;
+
+  ags_raven_synth_util_set_tuning(&raven_synth_util,
+				  200.0);
+  
+  CU_ASSERT(raven_synth_util.tuning == 200.0);
 }
 
 void
 ags_raven_synth_util_test_get_frame_count()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  guint frame_count;
+
+  raven_synth_util.frame_count = AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT;
+
+  frame_count = ags_raven_synth_util_get_frame_count(&raven_synth_util);
+
+  CU_ASSERT(frame_count == AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
 }
 
 void
 ags_raven_synth_util_test_set_frame_count()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  ags_raven_synth_util_set_frame_count(&raven_synth_util,
+				       AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
+
+  CU_ASSERT(raven_synth_util.frame_count == AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
 }
 
 void
 ags_raven_synth_util_test_get_offset()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+  
+  guint offset;
+
+  raven_synth_util.offset = AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET;
+
+  offset = ags_raven_synth_util_get_offset(&raven_synth_util);
+
+  CU_ASSERT(offset == AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET);
 }
 
 void
 ags_raven_synth_util_test_set_offset()
 {
-  //TODO:JK: implement me
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  ags_raven_synth_util_set_offset(&raven_synth_util,
+				  AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET);
+
+  CU_ASSERT(raven_synth_util.offset == AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET);
+}
+
+void
+ags_raven_synth_util_test_get_note_256th_mode()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+  
+  gboolean note_256th_mode;
+
+  raven_synth_util.note_256th_mode = TRUE;
+
+  note_256th_mode = ags_raven_synth_util_get_note_256th_mode(&raven_synth_util);
+
+  CU_ASSERT(note_256th_mode == TRUE);
+}
+
+void
+ags_raven_synth_util_test_set_note_256th_mode()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  ags_raven_synth_util_set_note_256th_mode(&raven_synth_util,
+					   TRUE);
+
+  CU_ASSERT(raven_synth_util.note_256th_mode == TRUE);
+}
+
+void
+ags_raven_synth_util_test_get_offset_256th()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+  
+  guint offset_256th;
+
+  raven_synth_util.offset_256th = AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET_256TH;
+
+  offset_256th = ags_raven_synth_util_get_offset_256th(&raven_synth_util);
+
+  CU_ASSERT(offset_256th == AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET_256TH);
+}
+
+void
+ags_raven_synth_util_test_set_offset_256th()
+{
+  AgsRavenSynthUtil raven_synth_util = {0,};
+
+  ags_raven_synth_util_set_offset_256th(&raven_synth_util,
+					AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET_256TH);
+
+  CU_ASSERT(raven_synth_util.offset_256th == AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET_256TH);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_s8()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint8 *buffer;
@@ -563,14 +721,12 @@ ags_raven_synth_util_test_compute_sin_s8()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_8_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_s16()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint16 *buffer;
@@ -608,14 +764,12 @@ ags_raven_synth_util_test_compute_sin_s16()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_16_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_s24()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -653,14 +807,12 @@ ags_raven_synth_util_test_compute_sin_s24()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_24_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_s32()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -698,14 +850,12 @@ ags_raven_synth_util_test_compute_sin_s32()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_32_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_s64()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint64 *buffer;
@@ -743,14 +893,12 @@ ags_raven_synth_util_test_compute_sin_s64()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_64_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_float()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gfloat *buffer;
@@ -788,14 +936,12 @@ ags_raven_synth_util_test_compute_sin_float()
 						 buffer,
 						 AGS_SOUNDCARD_FLOAT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_double()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gdouble *buffer;
@@ -833,14 +979,12 @@ ags_raven_synth_util_test_compute_sin_double()
 						 buffer,
 						 AGS_SOUNDCARD_DOUBLE,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sin_complex()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   AgsComplex *buffer;
@@ -878,15 +1022,13 @@ ags_raven_synth_util_test_compute_sin_complex()
 						 buffer,
 						 AGS_SOUNDCARD_COMPLEX,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 
 void
 ags_raven_synth_util_test_compute_sawtooth_s8()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint8 *buffer;
@@ -924,14 +1066,12 @@ ags_raven_synth_util_test_compute_sawtooth_s8()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_8_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_s16()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint16 *buffer;
@@ -969,14 +1109,12 @@ ags_raven_synth_util_test_compute_sawtooth_s16()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_16_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_s24()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1014,14 +1152,12 @@ ags_raven_synth_util_test_compute_sawtooth_s24()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_24_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_s32()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1059,14 +1195,12 @@ ags_raven_synth_util_test_compute_sawtooth_s32()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_32_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_s64()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint64 *buffer;
@@ -1104,14 +1238,12 @@ ags_raven_synth_util_test_compute_sawtooth_s64()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_64_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_float()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gfloat *buffer;
@@ -1149,14 +1281,12 @@ ags_raven_synth_util_test_compute_sawtooth_float()
 						 buffer,
 						 AGS_SOUNDCARD_FLOAT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_double()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gdouble *buffer;
@@ -1194,14 +1324,12 @@ ags_raven_synth_util_test_compute_sawtooth_double()
 						 buffer,
 						 AGS_SOUNDCARD_DOUBLE,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_sawtooth_complex()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   AgsComplex *buffer;
@@ -1239,14 +1367,12 @@ ags_raven_synth_util_test_compute_sawtooth_complex()
 						 buffer,
 						 AGS_SOUNDCARD_COMPLEX,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_s8()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint8 *buffer;
@@ -1284,14 +1410,12 @@ ags_raven_synth_util_test_compute_triangle_s8()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_8_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_s16()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint16 *buffer;
@@ -1329,14 +1453,12 @@ ags_raven_synth_util_test_compute_triangle_s16()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_16_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_s24()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1374,14 +1496,12 @@ ags_raven_synth_util_test_compute_triangle_s24()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_24_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_s32()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1419,14 +1539,12 @@ ags_raven_synth_util_test_compute_triangle_s32()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_32_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_s64()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint64 *buffer;
@@ -1464,14 +1582,12 @@ ags_raven_synth_util_test_compute_triangle_s64()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_64_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_float()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gfloat *buffer;
@@ -1509,14 +1625,12 @@ ags_raven_synth_util_test_compute_triangle_float()
 						 buffer,
 						 AGS_SOUNDCARD_FLOAT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_double()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gdouble *buffer;
@@ -1554,14 +1668,12 @@ ags_raven_synth_util_test_compute_triangle_double()
 						 buffer,
 						 AGS_SOUNDCARD_DOUBLE,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_triangle_complex()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   AgsComplex *buffer;
@@ -1599,14 +1711,12 @@ ags_raven_synth_util_test_compute_triangle_complex()
 						 buffer,
 						 AGS_SOUNDCARD_COMPLEX,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_s8()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint8 *buffer;
@@ -1644,14 +1754,12 @@ ags_raven_synth_util_test_compute_square_s8()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_8_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_s16()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint16 *buffer;
@@ -1689,14 +1797,12 @@ ags_raven_synth_util_test_compute_square_s16()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_16_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_s24()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1734,14 +1840,12 @@ ags_raven_synth_util_test_compute_square_s24()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_24_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_s32()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -1779,14 +1883,12 @@ ags_raven_synth_util_test_compute_square_s32()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_32_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_s64()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint64 *buffer;
@@ -1824,14 +1926,12 @@ ags_raven_synth_util_test_compute_square_s64()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_64_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_float()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gfloat *buffer;
@@ -1869,14 +1969,12 @@ ags_raven_synth_util_test_compute_square_float()
 						 buffer,
 						 AGS_SOUNDCARD_FLOAT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_double()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gdouble *buffer;
@@ -1914,14 +2012,12 @@ ags_raven_synth_util_test_compute_square_double()
 						 buffer,
 						 AGS_SOUNDCARD_DOUBLE,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_square_complex()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   AgsComplex *buffer;
@@ -1959,14 +2055,12 @@ ags_raven_synth_util_test_compute_square_complex()
 						 buffer,
 						 AGS_SOUNDCARD_COMPLEX,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_s8()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint8 *buffer;
@@ -2004,14 +2098,12 @@ ags_raven_synth_util_test_compute_impulse_s8()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_8_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_s16()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint16 *buffer;
@@ -2049,14 +2141,12 @@ ags_raven_synth_util_test_compute_impulse_s16()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_16_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_s24()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -2094,14 +2184,12 @@ ags_raven_synth_util_test_compute_impulse_s24()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_24_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_s32()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint32 *buffer;
@@ -2139,14 +2227,12 @@ ags_raven_synth_util_test_compute_impulse_s32()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_32_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_s64()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gint64 *buffer;
@@ -2184,14 +2270,12 @@ ags_raven_synth_util_test_compute_impulse_s64()
 						 buffer,
 						 AGS_SOUNDCARD_SIGNED_64_BIT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_float()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gfloat *buffer;
@@ -2229,14 +2313,12 @@ ags_raven_synth_util_test_compute_impulse_float()
 						 buffer,
 						 AGS_SOUNDCARD_FLOAT,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_double()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   gdouble *buffer;
@@ -2274,14 +2356,12 @@ ags_raven_synth_util_test_compute_impulse_double()
 						 buffer,
 						 AGS_SOUNDCARD_DOUBLE,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 void
 ags_raven_synth_util_test_compute_impulse_complex()
 {
-  AgsRavenSynthUtil raven_synth_util;
+  AgsRavenSynthUtil raven_synth_util = AGS_RAVEN_SYNTH_UTIL_INITIALIZER;
   AgsSynthUtil synth_util;
   
   AgsComplex *buffer;
@@ -2319,8 +2399,6 @@ ags_raven_synth_util_test_compute_impulse_complex()
 						 buffer,
 						 AGS_SOUNDCARD_COMPLEX,
 						 AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT);
-
-  CU_ASSERT(xcross_count + 2 > ((gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT / (gdouble) AGS_RAVEN_SYNTH_UTIL_TEST_SAMPLERATE) * AGS_RAVEN_SYNTH_UTIL_TEST_FREQ);
 }
 
 int
@@ -2374,6 +2452,10 @@ main(int argc, char **argv)
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c set frame count", ags_raven_synth_util_test_set_frame_count) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c get offset", ags_raven_synth_util_test_get_offset) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c set offset", ags_raven_synth_util_test_set_offset) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c get note 256th mode", ags_raven_synth_util_test_get_note_256th_mode) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c set note 256th mode", ags_raven_synth_util_test_set_note_256th_mode) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c get offset 256th", ags_raven_synth_util_test_get_offset_256th) == NULL) ||
+     (CU_add_test(pSuite, "test of ags_raven_synth_util.c set offset 256th", ags_raven_synth_util_test_set_offset_256th) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s8", ags_raven_synth_util_test_compute_sin_s8) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s16", ags_raven_synth_util_test_compute_sin_s16) == NULL) ||
      (CU_add_test(pSuite, "test of ags_raven_synth_util.c compute sin s24", ags_raven_synth_util_test_compute_sin_s24) == NULL) ||

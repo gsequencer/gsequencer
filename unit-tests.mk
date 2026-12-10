@@ -102,6 +102,7 @@ check_PROGRAMS += \
 	ags_audio_signal_test \
 	ags_audio_buffer_util_test \
 	ags_char_buffer_util_test \
+	ags_chorus_util_test \
 	ags_envelope_util_test \
 	ags_synth_util_test \
 	ags_volume_util_test \
@@ -838,6 +839,12 @@ ags_char_buffer_util_test_SOURCES = ags/test/audio/ags_char_buffer_util_test.c
 ags_char_buffer_util_test_CFLAGS = $(CFLAGS) $(UNIT_TEST_CFLAGS) $(LIBAO_CFLAGS) $(LIBASOUND2_CFLAGS) $(LIBDSSIALSACOMPAT_CFLAGS) $(LIBXML2_CFLAGS) $(SNDFILE_CFLAGS) $(LIBINSTPATCH_CFLAGS) $(JSON_GLIB_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(JACK_CFLAGS) $(GSTREAMER_CFLAGS)
 ags_char_buffer_util_test_LDFLAGS = -pthread $(LDFLAGS)
 ags_char_buffer_util_test_LDADD = libags_audio.la libags_server.la libags_thread.la libags.la libags_thread.la -lcunit  -lm $(LIBAO_LIBS) $(LIBASOUND2_LIBS) $(LIBXML2_LIBS) $(SNDFILE_LIBS) $(LIBINSTPATCH_LIBS) $(JSON_GLIB_LIBS) $(GOBJECT_LIBS) $(LIBSOUP_LIBS) $(JACK_LIBS) $(GSTREAMER_LIBS)
+
+# chorus util unit test
+ags_chorus_util_test_SOURCES = ags/test/audio/ags_chorus_util_test.c
+ags_chorus_util_test_CFLAGS = $(CFLAGS) $(UNIT_TEST_CFLAGS) $(LIBAO_CFLAGS) $(LIBASOUND2_CFLAGS) $(LIBDSSIALSACOMPAT_CFLAGS) $(LIBXML2_CFLAGS) $(SNDFILE_CFLAGS) $(LIBINSTPATCH_CFLAGS) $(JSON_GLIB_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(JACK_CFLAGS) $(GSTREAMER_CFLAGS)
+ags_chorus_util_test_LDFLAGS = -pthread $(LDFLAGS)
+ags_chorus_util_test_LDADD = libags_audio.la libags_server.la libags_thread.la libags.la libags_thread.la -lcunit  -lm $(LIBAO_LIBS) $(LIBASOUND2_LIBS) $(LIBXML2_LIBS) $(SNDFILE_LIBS) $(LIBINSTPATCH_LIBS) $(JSON_GLIB_LIBS) $(GOBJECT_LIBS) $(LIBSOUP_LIBS) $(JACK_LIBS) $(GSTREAMER_LIBS)
 
 # envelope util unit test
 ags_envelope_util_test_SOURCES = ags/test/audio/ags_envelope_util_test.c

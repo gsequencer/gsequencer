@@ -1935,16 +1935,20 @@ ags_lv2_plugin_atom_sequence_append_midi(gpointer atom_sequence,
   
   LV2_Atom_Sequence *aseq;
   
-  LV2_Atom_Event *start_aev, *aev;
+  LV2_Atom_Event *start_aev, *end_aev, *iter_aev, *tmp_aev;
   
   AgsMidiSmfUtil midi_smf_util;
 
   guchar midi_buffer[8];
 
-  guint count, size;
-  guint padded_size;
+  guint message_length;
+  guint total_size;
+  guint new_events;
   guint i;
+  gboolean skip;
   gboolean success;
+
+  static const guint body_size = 3;
 
   if(atom_sequence == NULL){
     return(FALSE);
@@ -1955,44 +1959,85 @@ ags_lv2_plugin_atom_sequence_append_midi(gpointer atom_sequence,
 
   aseq = (LV2_Atom_Sequence *) atom_sequence;
   
-  /* find last */
-  aev =
-    start_aev = lv2_atom_sequence_begin(&(aseq->body));
+  /* find start and end */
+  start_aev = lv2_atom_sequence_begin(&(aseq->body));
 
-  aev = lv2_atom_sequence_end(&(aseq->body), (uint32_t) aseq->atom.size);
+  iter_aev =
+    end_aev = lv2_atom_sequence_end(&(aseq->body),
+				    (uint32_t) aseq->atom.size);
+
+  total_size = sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size);
   
   /* append midi */
+  new_events = 0;
+  
   success = FALSE;
 
-  for(i = 0; i < event_count; i++){
-    if((uint8_t *) aev + (sizeof(LV2_Atom_Event) + 8) >= (((uint8_t *) aseq) + sizeof(LV2_Atom_Sequence)) + sequence_size){
-      success = FALSE;
+  for(i = 0; i < event_count && (uint8_t *) iter_aev + sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size) < (((uint8_t *) aseq) + sizeof(LV2_Atom_Sequence)) + sequence_size; i++){
+    /* check if already added */
+    tmp_aev = start_aev;
 
-      break;
-    }
+    skip = FALSE;
     
-    /* decode midi sequencer event */    
-    if((count = ags_midi_smf_util_decode(&midi_smf_util,
-					 midi_buffer,
-					 &(events[i]))) <= 8){
-      //      g_message("add MIDI[%d] 0x%x 0x%x 0x%x 0x%x", count, midi_buffer[0], midi_buffer[1], midi_buffer[2], midi_buffer[3]);
-      aev->time.frames = 0;
+    while((uint8_t *) tmp_aev < (((uint8_t *) aseq) + sizeof(LV2_Atom_Sequence)) + sequence_size &&
+	  !lv2_atom_sequence_is_end(&(aseq->body),
+				    (uint32_t) aseq->atom.size,
+				    tmp_aev)){
+      if((0x7f & (((uint8_t *) tmp_aev + sizeof(LV2_Atom_Event)))[1]) == (0x7f & events[i].data.note.note)){
+#if 0
+	g_message("note yet added");
+#endif
+	
+	skip = TRUE;
 
-      aev->body.size = count;
-      aev->body.type = ags_lv2_urid_manager_map(NULL,
-						LV2_MIDI__MidiEvent);
-
-      memcpy((uint8_t *) LV2_ATOM_BODY(&(aev->body)), midi_buffer, count * sizeof(uint8_t));
-
-      if(count < lv2_atom_pad_size(count)){
-	memset((uint8_t *) LV2_ATOM_BODY(&(aev->body)) + count, 0, lv2_atom_pad_size(count) - count);
+	break;
       }
-      
-      aseq->atom.size += (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(count));
 
       /* iterate */
-      aev = lv2_atom_sequence_next(aev);
+      tmp_aev = (LV2_Atom_Event *) ((uint8_t *) tmp_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
+    }
 
+    if(skip){
+      if(i + 1 >= event_count){
+	success = TRUE;
+      }
+      
+      continue;
+    }
+	
+    /* decode midi sequencer event */    
+    if((message_length = ags_midi_smf_util_decode(&midi_smf_util,
+					 midi_buffer,
+					 &(events[i]))) == body_size){
+#if 0
+      g_message("add MIDI[%d] 0x%x 0x%x 0x%x 0x%x", message_length, midi_buffer[0], midi_buffer[1], midi_buffer[2], midi_buffer[3]);
+#endif
+      
+      iter_aev->time.frames = 0;
+
+      iter_aev->body.size = body_size;
+      iter_aev->body.type = ags_lv2_urid_manager_map(NULL,
+						     LV2_MIDI__MidiEvent);
+
+      memcpy((uint8_t *) iter_aev + sizeof(LV2_Atom_Event), midi_buffer, body_size * sizeof(uint8_t));
+
+      if(body_size < 8){
+	memset((uint8_t *) iter_aev + sizeof(LV2_Atom_Event) + message_length, 0, 8 - body_size);
+      }
+      
+      aseq->atom.size += (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
+
+      new_events++;
+      
+      /* iterate */
+      iter_aev = (LV2_Atom_Event *) ((uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
+
+      /* set last empty */
+      end_aev = (LV2_Atom_Event *) ((uint8_t *) end_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
+
+      end_aev->body.size = 0;
+      end_aev->body.type = 0;
+      
       if(i + 1 >= event_count){
 	success = TRUE;
       }
@@ -2001,15 +2046,6 @@ ags_lv2_plugin_atom_sequence_append_midi(gpointer atom_sequence,
 
       break;
     }
-  }
-
-  /* set last empty */
-  //  g_message("aseq = %d ; aev = %d; sequence_size = %d", aseq, aev, sequence_size);
-  
-  if(success &&
-     (uint8_t *) aev < (((uint8_t *) aseq) + sizeof(LV2_Atom_Sequence)) + sequence_size){
-    aev->body.size = 0;  
-    aev->body.type = 0;
   }
   
   return(success);
@@ -2035,75 +2071,64 @@ ags_lv2_plugin_atom_sequence_remove_midi(gpointer atom_sequence,
   AgsLv2UriMapManager *uri_map_manager;
   
   LV2_Atom_Sequence *aseq;
-  LV2_Atom_Event *start_aev, *end_aev, *aev, *current_aev;
+  LV2_Atom_Event *start_aev, *end_aev, *iter_aev;
   
-  unsigned char midi_buffer[8];
+  unsigned char midi_buffer[8] = {0,};
 
-  guint count, size, current_size;
-  guint padded_size;
+  guint total_size;
   guint i;
   gboolean success;
 
+  static const guint body_size = 3;
+  
   if(atom_sequence == NULL){
     return(FALSE);
   }
 
   aseq = (LV2_Atom_Sequence *) atom_sequence;
-  
-  /* find offset and last */
-  aev =
+
+  /* find start and end */
+  iter_aev =
     start_aev = lv2_atom_sequence_begin(&(aseq->body));
 
-  end_aev = lv2_atom_sequence_end(&(aseq->body), (uint32_t) aseq->atom.size);
+  end_aev = lv2_atom_sequence_end(&(aseq->body),
+				  (uint32_t) aseq->atom.size);
+
+  total_size = sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size);
   
+  /* find offset */
   success = FALSE;
 
-  while((uint8_t *) aev < (uint8_t *) &(aseq->body) + aseq->atom.size &&
+  while((uint8_t *) iter_aev < (((uint8_t *) aseq) + sizeof(LV2_Atom_Sequence)) + sequence_size &&
 	!lv2_atom_sequence_is_end(&(aseq->body),
 				  (uint32_t) aseq->atom.size,
-				  aev)){
+				  iter_aev)){
     if(!success &&
-       (0x7f & ((guchar *) LV2_ATOM_BODY(&(aev->body)))[1]) == (0x7f & note)){
-      current_aev = aev;
-      current_size = aev->body.size;
-      
+       (0x7f & (((uint8_t *) iter_aev + sizeof(LV2_Atom_Event)))[1]) == (0x7f & note)){
       success = TRUE;
 
       break;
     }
 
     /* iterate */
-    aev = lv2_atom_sequence_next(aev);
+    iter_aev = (LV2_Atom_Event *) ((uint8_t *) iter_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size)));
   }
 
   /* remove midi */
   if(success){
-    /* set empty */
-    current_aev->body.size = 0;  
-    current_aev->body.type = 0;
-
-    if(((uint8_t *) end_aev - (uint8_t *) current_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)) >= 0 &&
-       ((uint8_t *) end_aev - (uint8_t *) current_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)) < sequence_size){
-#if 0
-      g_message("current size %d", ((current_size + 7U) & (~7U)));
-      g_message("current index %d", (uint8_t *) current_aev - (uint8_t *) start_aev);
-      g_message("sequence size %d", sequence_size);
-      g_message("count %d", ((uint8_t *) end_aev - (uint8_t *) current_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)));
-#endif
+    if((uint8_t *) end_aev - (uint8_t *) iter_aev - 8 >= 0){
+      /* set empty */ 
+      memmove((uint8_t *) iter_aev, (uint8_t *) iter_aev + sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size), ((uint8_t *) end_aev - (uint8_t *) iter_aev - sizeof(LV2_Atom_Event) - 8) * sizeof(uint8_t));
       
-      memmove(current_aev,
-	      current_aev + (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)),
-	      ((uint8_t *) end_aev - (uint8_t *) current_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)));
+      end_aev = (LV2_Atom_Event *) ((uint8_t *) end_aev - sizeof(LV2_Atom_Event) - lv2_atom_pad_size(body_size));
+    }else{
+      end_aev = iter_aev;
     }
-
-    if(((uint8_t *) end_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)) >= (uint8_t *) start_aev &&
-       ((uint8_t *) end_aev) - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)) < start_aev + sequence_size){
-      memset(end_aev - (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)),
-	     0,
-	     (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size)));
-    }
+          
+    end_aev->body.size = 0;
+    end_aev->body.type = 0;
     
-    aseq->atom.size -= (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(current_size));
+    aseq->atom.size -= (sizeof(LV2_Atom_Event) + lv2_atom_pad_size(body_size));
   }
   
   return(success);

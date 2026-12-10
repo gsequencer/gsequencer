@@ -8,10 +8,10 @@
 # Process this file with autoconf to produce a configure script.
 
 LT_CURRENT=9
-LT_REVISION=4
-LT_AGE=12
+LT_REVISION=5
+LT_AGE=0
 
-m4_define([ags_version], [9.4.12])
+m4_define([ags_version], [9.5.0])
 
 AC_PREREQ([2.69])
 AC_INIT([gsequencer],m4_defn([ags_version]),[jkraehemann@gmail.com])
@@ -65,6 +65,12 @@ AC_ARG_ENABLE(public-libgsequencer, [AS_HELP_STRING([--enable-public-libgsequenc
                                                     [provide public libgsequencer (default is yes)])],
               [],
               [enable_public_libgsequencer=yes])
+
+
+AC_ARG_ENABLE(swift, [AS_HELP_STRING([--enable-swift],
+				     [build the Swift integration])],
+	      [],
+	      [enable_swift=no])
 
 AC_ARG_ENABLE(upstream-gtk-doc, [AS_HELP_STRING([--enable-upstream-gtk-doc],
                                                 [put API reference manual in upstream dedicated directory (default is yes)])],
@@ -1010,8 +1016,7 @@ AS_IF([test "x$LIBGSEQUENCER_API_DIR" != x],
        AC_MSG_NOTICE([LIBGSEQUENCER_API_DIR = $LIBGSEQUENCER_API_DIR])],
       [AC_SUBST(LIBGSEQUENCER_API_DIR, $datadir/doc/libgsequencer-doc/api)
        AC_MSG_NOTICE([LIBGSEQUENCER_API_DIR = $LIBGSEQUENCER_API_DIR])])
-],
-[
+
 AS_IF([test "x$GOBJECT_API_DOC" != x],
       [AC_SUBST(GOBJECT_API_DOC, $GOBJECT_API_DOC)
        AC_MSG_NOTICE([GOBJECT_API_DOC = $GOBJECT_API_DOC])],
@@ -1074,6 +1079,19 @@ AS_IF([test "x$LIBGSEQUENCER_API_DIR" != x],
 ])
 
 gl_INIT
+
+AS_IF([test "x$enable_swift" = "xyes"], [
+  AC_PROG_OBJC
+  AC_PATH_PROG([SWIFTC], [swiftc])
+  AC_PATH_PROG([SWIFT], [swift])
+
+  AS_IF([test -z "$SWIFT"], [
+    AC_MSG_ERROR([Swift compiler not found])
+  ])
+])
+
+AM_CONDITIONAL([BUILD_SWIFT], [test "x$enable_swift" = "xyes"])
+AC_SUBST([SWIFT])
 
 # AM_EXTRA_RECURSIVE_TARGETS([ags-docs])
 AC_CONFIG_FILES([

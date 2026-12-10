@@ -23,6 +23,24 @@
 #include <ags/libags.h>
 #include <ags/libags-audio.h>
 
+#include <alsa/seq_midi_event.h>
+
+#include <lv2.h>
+#include <lv2/lv2plug.in/ns/ext/event/event.h>
+#include <lv2/lv2plug.in/ns/ext/atom/atom.h>
+#include <lv2/lv2plug.in/ns/ext/atom/forge.h>
+#include <lv2/lv2plug.in/ns/ext/atom/util.h>
+#include <lv2/lv2plug.in/ns/ext/midi/midi.h>
+#include <lv2/lv2plug.in/ns/ext/uri-map/uri-map.h>
+#include <lv2/lv2plug.in/ns/ext/worker/worker.h>
+#include <lv2/lv2plug.in/ns/ext/log/log.h>
+#include <lv2/lv2plug.in/ns/ext/event/event.h>
+#include <lv2/lv2plug.in/ns/ext/parameters/parameters.h>
+#include <lv2/lv2plug.in/ns/ext/buf-size/buf-size.h>
+#include <lv2/lv2plug.in/ns/ext/options/options.h>
+
+#include <lv2/lv2plug.in/ns/lv2ext/lv2_programs.h>
+
 #include <CUnit/CUnit.h>
 #include <CUnit/Automated.h>
 #include <CUnit/Basic.h>
@@ -366,23 +384,27 @@ ags_lv2_plugin_test_atom_sequence_append_midi()
 
   /* atom sequence */
   aseq = ags_lv2_plugin_alloc_atom_sequence(AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_SIZE);
-  aev = (LV2_Atom_Event *) ((char *) LV2_ATOM_CONTENTS(LV2_Atom_Sequence, aseq));
   
   /* append midi and assert */
   ags_lv2_plugin_atom_sequence_append_midi(aseq,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_SIZE,
 					   &seq_event,
 					   3);
-  CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_0);
-  aev = (LV2_Atom_Event *) ((guchar *) aev) + (8U);
-
-  CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_1);
-  aev = (LV2_Atom_Event *) ((guchar *) aev) + (8U);
+  
+  aev = lv2_atom_sequence_begin(&(aseq->body));
   
   CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_2);
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_0);
+  
+  aev = (LV2_Atom_Event *) ((uint8_t *) aev + (sizeof(LV2_Atom_Event) + 8));
+
+  CU_ASSERT(aev->body.type == id &&
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_1);
+  
+  aev = (LV2_Atom_Event *) ((uint8_t *) aev + (sizeof(LV2_Atom_Event) + 8));
+  
+  CU_ASSERT(aev->body.type == id &&
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_APPEND_MIDI_NOTE_2);
 
   for(i = 0; i < 1024; i++){
     ags_lv2_plugin_atom_sequence_append_midi(aseq,
@@ -441,34 +463,36 @@ ags_lv2_plugin_test_atom_sequence_remove_midi()
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_SIZE,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_1);
   
-  aev = (LV2_Atom_Event *) ((char *) LV2_ATOM_CONTENTS(LV2_Atom_Sequence, aseq));
+  aev = lv2_atom_sequence_begin(&(aseq->body));
 
   CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
-  aev += ((3 + 7) & (~7));
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
+
+  aev = (LV2_Atom_Event *) ((uint8_t *) aev + sizeof(LV2_Atom_Event) + 8);
 
   CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_2);
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_2);
 
   ags_lv2_plugin_atom_sequence_remove_midi(aseq,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_SIZE,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_2);
 
-  aev = (LV2_Atom_Event *) ((char *) LV2_ATOM_CONTENTS(LV2_Atom_Sequence, aseq));
-
+  aev = lv2_atom_sequence_begin(&(aseq->body));
+  
   CU_ASSERT(aev->body.type == id &&
-	    ((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
-  aev += ((3 + 7) & (~7));
+	    ((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
 
-  CU_ASSERT(((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == 0);
+  aev = (LV2_Atom_Event *) ((uint8_t *) aev + sizeof(LV2_Atom_Event) + 8);
+
+  CU_ASSERT(((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_2);
 
   ags_lv2_plugin_atom_sequence_remove_midi(aseq,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_SIZE,
 					   AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
 
-  aev = (LV2_Atom_Event *) ((char *) LV2_ATOM_CONTENTS(LV2_Atom_Sequence, aseq));
-
-  CU_ASSERT(((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == 0);
+  aev = lv2_atom_sequence_begin(&(aseq->body));
+  
+  CU_ASSERT(((uint8_t *) &(aev->body))[9] == AGS_LV2_PLUGIN_TEST_ATOM_SEQUENCE_REMOVE_MIDI_NOTE_0);
 }
 
 void
@@ -507,7 +531,7 @@ ags_lv2_plugin_test_clear_atom_sequence()
   
   aev = (LV2_Atom_Event *) ((char *) LV2_ATOM_CONTENTS(LV2_Atom_Sequence, aseq));
 
-  CU_ASSERT(((uint8_t *) (LV2_ATOM_BODY(&(aev->body))))[1] == 0);
+  CU_ASSERT(((uint8_t *) &(aev->body))[1] == 0);
 }
 
 void
