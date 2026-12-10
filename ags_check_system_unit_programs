@@ -85,6 +85,7 @@
 ./ags_check_system_audio_signal_test
 ./ags_check_system_audio_buffer_util_test
 ./ags_check_system_char_buffer_util_test
+./ags_check_system_chorus_util_test
 ./ags_check_system_envelope_util_test
 ./ags_check_system_synth_util_test
 ./ags_check_system_volume_util_test

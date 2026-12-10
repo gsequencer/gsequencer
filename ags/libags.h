@@ -84,6 +84,15 @@
 #include <ags/thread/ags_destroy_worker.h>
 #include <ags/thread/ags_frame_clock.h>
 #include <ags/thread/ags_generic_main_loop.h>
+#include <ags/thread/ags_ipc_server.h>
+#include <ags/thread/ags_ipc_connection.h>
+#include <ags/thread/ags_ipc_message.h>
+#include <ags/thread/ags_ipc_response.h>
+#include <ags/thread/ags_ipc_message_queue.h>
+#include <ags/thread/ags_ipc_util.h>
+#include <ags/thread/controller/ags_ipc_controller.h>
+#include <ags/thread/controller/ags_ipc_front_controller.h>
+#include <ags/thread/controller/ags_ipc_send_controller.h>
 #include <ags/thread/ags_message_delivery.h>
 #include <ags/thread/ags_message_envelope.h>
 #include <ags/thread/ags_message_queue.h>

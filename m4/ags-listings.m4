@@ -28,10 +28,10 @@ AC_DEFUN([AGS_DEVELOPER_BOOK_LISTINGS],
   `tail -n +10 $srcdir/docs/listings/audio_application_context.c.in > $PWD/docs/listings/audio_application_context.c`
   `tail -n +10 $srcdir/docs/listings/complete_example.c.in > $PWD/docs/listings/complete_example.c`
   `tail -n +10 $srcdir/docs/listings/config.c.in > $PWD/docs/listings/config.c`
-  `tail -n +10 $srcdir/docs/listings/effects_echo_audio.c.in > $PWD/docs/listings/effects_echo_audio.c`
-  `tail -n +10 $srcdir/docs/listings/effects_echo_audio_run.c.in > $PWD/docs/listings/effects_echo_audio_run.c`
-  `tail -n +10 $srcdir/docs/listings/effects_echo_channel.c.in > $PWD/docs/listings/effects_echo_channel.c`
-  `tail -n +10 $srcdir/docs/listings/effects_echo_channel_run.c.in > $PWD/docs/listings/effects_echo_channel_run.c`
+  `tail -n +10 $srcdir/docs/listings/effects_chorus_audio.c.in > $PWD/docs/listings/effects_chorus_audio.c`
+  `tail -n +10 $srcdir/docs/listings/effects_chorus_audio_run.c.in > $PWD/docs/listings/effects_chorus_audio_run.c`
+  `tail -n +10 $srcdir/docs/listings/effects_chorus_channel.c.in > $PWD/docs/listings/effects_chorus_channel.c`
+  `tail -n +10 $srcdir/docs/listings/effects_chorus_channel_run.c.in > $PWD/docs/listings/effects_chorus_channel_run.c`
   `tail -n +10 $srcdir/docs/listings/effects_recall_container.c.in > $PWD/docs/listings/effects_recall_container.c`
   `tail -n +10 $srcdir/docs/listings/file_property.c.in > $PWD/docs/listings/file_property.c`
   `tail -n +10 $srcdir/docs/listings/file_read.c.in > $PWD/docs/listings/file_read.c`

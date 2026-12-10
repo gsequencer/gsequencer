@@ -145,7 +145,8 @@ static void ags_core_audio_devin_unlock_buffer(AgsSoundcard *soundcard,
  * @section_id:
  * @include: ags/audio/core-audio/ags_core_audio_devin.h
  *
- * #AgsCoreAudioDevin represents a soundcard and supports output.
+ * #AgsCoreAudioDevin implements the #AgsSoundcard interface and supports PCM audio input
+ * from your soundcard from a microphone.
  */
 
 enum{

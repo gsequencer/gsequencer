@@ -1,3 +1,11 @@
+ags (9.5.1)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* updated developers documentation chap4.xml
+	* updated developers documentation chap9.xml
+	* minor improvements
+	* added unit-test ags_chorus_util_test.c
+
 ags (9.5.0)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

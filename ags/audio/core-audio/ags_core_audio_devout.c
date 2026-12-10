@@ -153,7 +153,8 @@ static void ags_core_audio_devout_unlock_sub_block(AgsSoundcard *soundcard,
  * @section_id:
  * @include: ags/audio/core-audio/ags_core_audio_devout.h
  *
- * #AgsCoreAudioDevout represents a soundcard and supports output.
+ * #AgsCoreAudioDevout implements the #AgsSoundcard interface and supports PCM audio output
+ * to your soundcard then to its speakers.
  */
 
 enum{

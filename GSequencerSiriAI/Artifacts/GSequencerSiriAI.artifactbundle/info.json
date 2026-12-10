@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "artifacts": {
+    "AgsSiriAIC": {
+      "type": "staticLibrary",
+      "version": "1.0.0",
+      "variants": [
+        {
+          "path": "lib/libGSequencerSiriAI-macos-arm64.a",
+          "supportedTriples": [
+            "arm64-apple-macosx"
+          ],
+          "staticLibraryMetadata": {
+            "headerPaths": [
+              "include"
+            ],
+            "moduleMapPath": "include/module.modulemap"
+          }
+        }
+      ]
+    }
+  }
+}
