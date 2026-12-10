@@ -19,9 +19,20 @@
 
 #include <ags/thread/controller/ags_ipc_send_controller.h>
 
+#include <ags/lib/ags_regex_util.h>
+
 #include <ags/object/ags_marshal.h>
 
-#include <ags/i18n.h>
+#include <ags/thread/ags_message_delivery.h>
+#include <ags/thread/ags_message_queue.h>
+#include <ags/thread/ags_message_envelope.h>
+#include <ags/thread/ags_ipc_message_queue.h>
+
+#include <libxml/tree.h>
+
+#include <libxml/parser.h>
+#include <libxml/xlink.h>
+#include <libxml/xpath.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -29,6 +40,8 @@
 
 #include <sys/types.h>
 #include <regex.h>
+
+#include <ags/i18n.h>
 
 static void ags_ipc_send_controller_class_init(AgsIPCSendControllerClass *ipc_send_controller);
 static void ags_ipc_send_controller_init(AgsIPCSendController *ipc_send_controller);
@@ -69,7 +82,7 @@ enum{
 static gpointer ags_ipc_send_controller_parent_class = NULL;
 static guint ipc_send_controller_signals[LAST_SIGNAL];
 
-static GMutex regex_mutex;
+static GMutex regex_mutex = {0,};
 
 GType
 ags_ipc_send_controller_get_type()
@@ -155,7 +168,7 @@ void
 ags_ipc_send_controller_init(AgsIPCSendController *ipc_send_controller)
 {
   g_object_set(ipc_send_controller,
-	       "context-path", "/send",
+	       "context-path", "/send-to-ipc-message-queue",
 	       NULL);
 }
 
@@ -231,12 +244,306 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 				       guchar *message, guint message_size)
 {
   AgsIPCResponse *ipc_response;
+
+  AgsMessageDelivery *message_delivery;
   
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+  
+  AgsRegexMatch match_arr[16];
+		  
   GList *start_response;
+  GList *start_message_queue, *message_queue;
   
+  gboolean success;
+
+  GError *error;
+		  
+  static AgsRegexUtil *parameter_regex_util = NULL;
+		
+  static gboolean regex_compiled = FALSE;
+		
+  static const char *parameter_pattern = "[?&]([^=&#]+)=([^&#]*)";
+		
+  static const size_t max_matches = 16;
+
   start_response = NULL;
   
-  //TODO:JK: implement me
+  g_mutex_lock(&regex_mutex);
+
+  if(!regex_compiled){
+    regex_compiled = TRUE;
+
+    parameter_regex_util = ags_regex_util_alloc(NULL,
+						"UTF-8",
+						FALSE, FALSE);
+
+    error = NULL;
+    ags_regex_util_compile(parameter_regex_util,
+			   parameter_pattern, AGS_REGEX_UTIL_POSIX_EXTENDED_SYNTAX,
+			   &error);
+
+    if(error != NULL){
+      g_warning("failed to compile regex");
+
+      g_error_free(error);
+    }
+  }
+
+  g_mutex_unlock(&regex_mutex);
+
+  doc = xmlParseDoc(strstr(message, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
+
+  if(doc == NULL){
+    return(NULL);
+  }
+  
+  root_node = xmlDocGetRootElement(doc);
+
+  if(root_node == NULL){
+    return(NULL);
+  }
+
+  if(root_node->type != XML_ELEMENT_NODE ||
+     (!xmlStrncmp(root_node, "ags-ipc-send", 13)) == FALSE){
+    return(NULL);
+  }
+
+  message_delivery = ags_message_delivery_get_instance();
+
+  message_queue = 
+    start_message_queue = ags_message_delivery_find_sender_namespace(message_delivery,
+								     "libags");
+
+  while(message_queue != NULL){
+    if(AGS_IS_IPC_MESSAGE_QUEUE(message_queue->data)){
+      break;
+    }
+
+    message_queue = message_queue->next;
+  }
+  
+  message_list_node = root_node->children;
+
+  while(message_list_node != NULL){
+    if(message_list_node->type == XML_ELEMENT_NODE){
+      if(!xmlStrncmp(message_list_node->name,
+		     "ags-ipc-message-list",
+		     20)){
+	message_node = message_list_node->children;
+	
+	while(message_node != NULL){
+	  if(message_node->type == XML_ELEMENT_NODE){
+	    if(!xmlStrncmp(message_node->name,
+			   "ags-ipc-message",
+			   15)){
+	      xmlChar *action;
+	      xmlChar *parameter;
+	      xmlChar *iter, *tmp;
+	      
+	      action = xmlGetProp(message_node,
+				  BAD_CAST "action");
+
+	      parameter = xmlGetProp(message_node,
+				     BAD_CAST "parameter");
+	      
+	      if(message_queue != NULL){
+		AgsMessageEnvelope *message;
+
+		xmlDoc *message_doc;
+		xmlNode *command_root_node;
+
+		gchar *str;
+
+		/* parameter */
+ 		error = NULL;
+		success = ags_regex_util_execute(parameter_regex_util,
+						 parameter, max_matches,
+						 match_arr,
+						 0,
+						 &error);
+  
+		if(error != NULL){
+		  g_warning("failed to execute regex");
+
+		  g_error_free(error);
+		}
+		
+		/* specify message body */
+		message_doc = xmlNewDoc("1.0");
+
+		command_root_node = xmlNewNode(NULL,
+					       "ags-command");
+		
+		xmlDocSetRootElement(message_doc,
+				     command_root_node);    
+
+		str = g_strdup_printf("AgsIPCSendController::%s",
+				      action);
+		
+		xmlNewProp(command_root_node,
+			   "method",
+			   str);
+		
+		g_free(str);
+		
+		/* add message */
+		message = ags_message_envelope_new((GObject *) ipc_send_controller,
+						   NULL,
+						   message_doc);
+
+		if(!xmlStrncmp(action, "open", 5)){
+		  gchar *filename;
+
+		  guint i;
+		  
+		  /* set parameter */
+		  message->n_params = 1;
+
+		  message->parameter_name = (gchar **) malloc(2 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  1);
+
+		  /* filename */
+		  filename = NULL;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(filename == NULL &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "filename=", 9)){
+			gint length;
+			
+			length = -1;
+		      
+			if(i + 1 < 16 &&
+			   match_arr[i + 1].start_match_offset > match_arr[i].start_match_offset){
+			  length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
+			}
+		      
+			filename = g_strndup(parameter + match_arr[i].start_match_offset + 9,
+					     length);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "filename";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_STRING);
+		  g_value_set_string(&(message->value[0]),
+				     filename);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[1] = NULL;
+		}else if(!xmlStrncmp(action, "save-as", 8)){
+		  gchar *filename;
+
+		  guint i;
+		  
+		  /* set parameter */
+		  message->n_params = 1;
+
+		  message->parameter_name = (gchar **) malloc(2 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  1);
+
+		  /* filename */
+		  filename = NULL;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(filename == NULL &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "filename=", 9)){
+			gint length;
+
+			length = -1;
+		      
+			if(i + 1 < 16 &&
+			   match_arr[i + 1].start_match_offset > match_arr[i].start_match_offset){
+			  length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
+			}
+		      
+			filename = g_strndup(parameter + match_arr[i].start_match_offset + 9,
+					     length);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "filename";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_STRING);
+		  g_value_set_string(&(message->value[0]),
+				     filename);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[1] = NULL;
+		}else if(!xmlStrncmp(action, "set-bpm", 8)){
+		  gdouble bpm;
+		  guint i;
+		  gboolean bpm_matched;
+		  
+		  /* set parameter */
+		  message->n_params = 1;
+
+		  message->parameter_name = (gchar **) malloc(2 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  1);
+
+		  /* BPM */
+		  bpm = 120.0;
+
+		  bpm_matched = FALSE;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(!bpm_matched &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "bpm=", 4)){
+			bpm_matched = TRUE;
+		      
+			bpm = g_strtod(parameter + match_arr[i].start_match_offset + 4,
+				       NULL);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "bpm";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[0]),
+				     bpm);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[1] = NULL;
+		}
+    
+		/* add message */
+		ags_message_delivery_add_message_envelope(message_delivery,
+							  "libags",
+							  (GObject *) message);
+
+		g_list_free_full(start_message_queue,
+				 (GDestroyNotify) g_object_unref);
+	      }
+
+	      xmlFree(action);
+	      xmlFree(parameter);
+	    }
+	  }
+	  
+	  message_node = message_node->next;
+	}
+      }
+    }
+    
+    message_list_node = message_list_node->next;
+  }
   
   return(start_response);
 }

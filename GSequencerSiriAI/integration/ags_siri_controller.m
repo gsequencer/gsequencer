@@ -17,9 +17,9 @@
  * along with GSequencer.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#import "ags/siri-ai/ags_siri_controller.h"
+#import "GSequencerSiriAI/integration/ags_siri_controller.h"
 
-#include <ags/siri-ai/ags_siri_bridge.h>
+#include <GSequencerSiriAI/integration/ags_siri_bridge.h>
 
 @implementation AgsSiriController {
   AgsSiriBridge *_bridge;
@@ -47,13 +47,13 @@
      * The runtime must be initialized
      * before this controller is used.
      */
-    _bridge = NULL;
+    _bridge = ags_siri_bridge_get_instance();
   }
 
   return self;
 }
 
-- (BOOL) open:(NSString *)filename (NSError **)error 
+- (BOOL) open:(NSString *)filename error:(NSError **)error
 {
   gboolean result;
     
@@ -63,7 +63,8 @@
     return NO;
   }
 
-  ags_siri_bridge_open([filename utf8String]);
+  ags_siri_bridge_open(_bridge,
+		       [filename UTF8String]);
 
   return result;
 }
@@ -78,12 +79,12 @@
     return NO;
   }
 
-  ags_siri_bridge_save();
+  ags_siri_bridge_save(_bridge);
 
   return result;
 }
 
-- (BOOL) saveAs:(NSString *)filename (NSError **)error 
+- (BOOL) saveAs:(NSString *)filename error:(NSError **)error
 {
   gboolean result;
     
@@ -93,7 +94,8 @@
     return NO;
   }
 
-  ags_siri_bridge_save_as([filename utf8String]);
+  ags_siri_bridge_save_as(_bridge,
+			  [filename UTF8String]);
 
   return result;
 }
@@ -108,7 +110,7 @@
     return NO;
   }
 
-  ags_siri_bridge_export();
+  ags_siri_bridge_export(_bridge);
 
   return result;
 }
@@ -123,7 +125,7 @@
     return NO;
   }
 
-  ags_siri_bridge_preferences();
+  ags_siri_bridge_preferences(_bridge);
 
   return result;
 }
@@ -138,7 +140,7 @@
     return NO;
   }
 
-  ags_siri_bridge_about();
+  ags_siri_bridge_about_dialog(_bridge);
 
   return result;
 }
@@ -153,7 +155,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_spectrometer();
+  ags_siri_bridge_add_spectrometer(_bridge);
 
   return result;
 }
@@ -168,7 +170,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_equalizer();
+  ags_siri_bridge_add_equalizer(_bridge);
 
   return result;
 }
@@ -183,7 +185,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_hybrid_synth();
+  ags_siri_bridge_add_hybrid_synth(_bridge);
 
   return result;
 }
@@ -198,7 +200,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_hybrid_fm_synth();
+  ags_siri_bridge_add_hybrid_fm_synth(_bridge);
 
   return result;
 }
@@ -213,7 +215,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_stargazer_synth();
+  ags_siri_bridge_add_stargazer_synth(_bridge);
 
   return result;
 }
@@ -228,7 +230,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_quantum_synth();
+  ags_siri_bridge_add_quantum_synth(_bridge);
 
   return result;
 }
@@ -243,7 +245,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_raven_synth();
+  ags_siri_bridge_add_raven_synth(_bridge);
 
   return result;
 }
@@ -258,7 +260,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_modular_synth();
+  ags_siri_bridge_add_modular_synth(_bridge);
 
   return result;
 }
@@ -273,7 +275,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_abyss_synth();
+  ags_siri_bridge_add_abyss_synth(_bridge);
 
   return result;
 }
@@ -288,7 +290,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_sf2_synth();
+  ags_siri_bridge_add_sf2_synth(_bridge);
 
   return result;
 }
@@ -303,11 +305,10 @@
     return NO;
   }
 
-  ags_siri_bridge_add_sfz_synth();
+  ags_siri_bridge_add_sfz_synth(_bridge);
 
   return result;
 }
-
 - (BOOL) addAudiorec:(NSError **)error 
 {
   gboolean result;
@@ -318,7 +319,7 @@
     return NO;
   }
 
-  ags_siri_bridge_add_audiorec();
+  ags_siri_bridge_add_audiorec(_bridge);
 
   return result;
 }
@@ -333,7 +334,7 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_notation();
+  ags_siri_bridge_edit_notation(_bridge);
 
   return result;
 }
@@ -348,7 +349,7 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_automation();
+  ags_siri_bridge_edit_automation(_bridge);
 
   return result;
 }
@@ -363,7 +364,7 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_wave();
+  ags_siri_bridge_edit_wave(_bridge);
 
   return result;
 }
@@ -378,7 +379,7 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_tempo();
+  ags_siri_bridge_edit_tempo(_bridge);
 
   return result;
 }
@@ -393,7 +394,8 @@
     return NO;
   }
 
-  //TODO:JK: implement me
+  ags_siri_bridge_set_bpm(_bridge,
+			  bpm);
 
   return result;
 }
@@ -408,7 +410,7 @@
     return NO;
   }
 
-  //TODO:JK: implement me
+  ags_siri_bridge_start(_bridge);
 
   return result;
 }
@@ -422,7 +424,7 @@
     return NO;
   }
 
-  //TODO:JK: implement me
+  ags_siri_bridge_stop(_bridge);
 
   return result;
 }
@@ -434,10 +436,7 @@
   GError *gerror = NULL;
 
   gchar *context =
-    ags_siri_bridge_get_project_context(
-					_bridge,
-					&gerror
-					);
+    ags_siri_bridge_get_project_context(_bridge);
 
   if (context == NULL) {
     g_clear_error(&gerror);

@@ -1,5 +1,6 @@
 import AppIntents
 
+@available(macOS 13, *)
 struct GSequencerShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] {

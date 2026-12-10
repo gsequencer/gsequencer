@@ -435,6 +435,14 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
 	if((tmp = strstr(iter + strlen(method_put_context_path), "\n")) != NULL){
 	  context_path_length = tmp - (iter + strlen(method_put_context_path));
 	}
+
+	if(context_path_length == -1){
+	  context_path_length = strlen(iter + strlen(method_put_context_path));
+	}
+
+	if(context_path_length > 8192){
+	  context_path_length = 8192;
+	}
 	
 	path = g_strndup(iter + strlen(method_put_context_path),
 			 context_path_length);

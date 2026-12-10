@@ -1,0 +1,5 @@
+module AgsSiriAIC {
+    header "ags_siri_ai_bridge.h"
+    header "ags_siri_ai_controller.h"
+    export *
+}

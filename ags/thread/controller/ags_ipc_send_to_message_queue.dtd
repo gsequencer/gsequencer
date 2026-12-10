@@ -1,0 +1,17 @@
+<!-- Copyright (C) 2005-2019 Joël Krähemann -->
+<!-- Copying and distribution of this file, with or without modification, -->
+<!-- are permitted in any medium without royalty provided the copyright -->
+<!-- notice and this notice are preserved.  This file is offered as-is, -->
+<!-- without any warranty. -->
+
+<!-- root node -->
+<!ELEMENT ags-ipc-send (ags-ipc-message-list?)>
+<!ATTLIST ags-ipc-send
+	  version          CDATA      #REQUIRED
+	  build-id         CDATA      #REQUIRED
+	  >
+
+<!-- message node -->
+<!ELEMENT ags-ipc-message-list (ags-ipc-message*)>
+
+<!ELEMENT ags-ipc-message (#PCDATA)>

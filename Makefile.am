@@ -3758,6 +3758,110 @@ endif
 gsequencer_audio_unit_test_c_sources = \
 	ags/gsequencer_audio_unit_test.c
 
+if BUILD_SWIFT
+
+BUILT_SOURCES = $(top_builddir)/libGSequencerSiriAI.a
+
+CLEANFILES += $(top_builddir)/libGSequencerSiriAI.a
+
+SWIFT_PACKAGE_DIR = $(srcdir)/GSequencerSiriAI
+SWIFT_BUILD_DIR = $(abs_builddir)/swift-build
+
+SIRI_ARTIFACT_BUNDLE = $(srcdir)/GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle
+
+SIRI_STATIC_LIBRARY = $(top_builddir)/libGSequencerSiriAI.dylib
+
+noinst_LIBRARIES = libAgsSiriAI.a
+
+libAgsSiriAI_a_CFLAGS = $(CFLAGS) $(GOBJECT_CFLAGS) -framework Foundation
+libAgsSiriAI_a_OBJCFLAGS = $(OBJCFLAGS) -fobjc-arc $(GOBJECT_CFLAGS) -framework Foundation
+libAgsSiriAI_a_CPPFLAGS = $(CPPFLAGS)
+libAgsSiriAI_a_LDFLAGS = $(LDFLAGS) $(GOBJECT_LIBS)
+libAgsSiriAI_a_LIBADD = 
+
+libAgsSiriAI_a_SOURCES = \
+	GSequencerSiriAI/integration/ags_siri_bridge.c \
+	GSequencerSiriAI/integration/ags_siri_controller.m \
+	GSequencerSiriAI/integration/AgsSiriAIC.c \
+	GSequencerSiriAI/integration/AgsSiriAIC.h \
+	GSequencerSiriAI/integration/module.modulemap
+
+SWIFT_SOURCES = \
+	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerCommand.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerShortcuts.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIBridge.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIError.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAITypes.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerIntents.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerProjectIntent.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerTempoIntent.swift
+
+SWIFT_MODULE = GSequencerSiriAI
+SWIFT_LIBRARY = libGSequencerSiriAI.dylib
+
+CONST_VALUES_DIR = $(abs_builddir)/constvalues
+
+SDK_PATH = `xcrun --show-sdk-path`
+
+XCODE_ARCH = `arch`
+XCODE_VER = `xcodebuild -version | awk '/^Xcode / {split($2, v, "."); printf "%d%d0\n", v[1], v[2]}'`
+
+PM_PATH = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/pm/ManifestAPI"
+
+output-file-map.json: $(SWIFT_SOURCES)
+	@mkdir -p $(CONST_VALUES_DIR)
+	@echo '{' > $@
+	@first=1; for src in $(SWIFT_SOURCES); do \
+		base=$$(basename $$src .swift); \
+		if [ $$first -eq 0 ]; then echo ',' >> $@; fi; \
+		printf '  "%s": { "object": "%s/%s.o", "const-values": "%s/%s.swiftconstvalues" }' \
+			"$$src" "$(abs_builddir)" "$$base" "$(CONST_VALUES_DIR)" "$$base" >> $@; \
+		first=0; \
+	done
+	@echo '\n}' >> $@
+
+all-local: $(SWIFT_LIBRARY)
+
+$(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
+	$(SWIFTC) \
+	    -swift-version 6 \
+	    -language-mode 5 \
+	    -target $(XCODE_ARCH)-apple-macosx26.0 \
+	    -parse-as-library \
+	    -c $(top_srcdir)/GSequencerSiriAI/Package.swift $(SWIFT_SOURCES) \
+	    -emit-library \
+	    -emit-module \
+	    -emit-module-interface \
+	    -enable-library-evolution \
+	    -module-name $(SWIFT_MODULE) \
+	    -emit-module-path GSequencerSiriAI.swiftmodule \
+	    -sdk $(SDK_PATH) \
+	    -Xfrontend -const-gather-protocols-file -Xfrontend $(top_srcdir)/protocols.json \
+	    -emit-const-values \
+	    -emit-const-values-path $(CONST_VALUES_DIR)/libGSequencerSiriAI.swiftconstvalues \
+	    -output-file-map $(abs_builddir)/output-file-map.json \
+	    -sanitize=address \
+	    -Xcc -fsanitize=address \
+	    -I$(top_srcdir)/GSequencerSiriAI/integration \
+	    -I$(PM_PATH) \
+	    -L$(top_builddir) \
+	    -L$(PM_PATH) \
+	    -lPackageDescription \
+	    -package-description-version 6.0 \
+	    -lAgsSiriAI \
+	    -framework Foundation \
+	    -o $@
+
+appintentsmetadataprocessor:
+	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Framework/
+	cp -v libGSequencerSiriAI.dylib $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Framework/
+	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name GSequencerSiriAI --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file libGSequencerSiriAI.dylib --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
+
+EXTRA_DIST += \
+    GSequencerSiriAI/Artifacts/info.json \
+    GSequencerSiriAI/Artifacts/module.modulemap
+
+endif
 
 ags-integration-unit-test: 
 	$(MAKE) -C $(top_srcdir) -f unit-system-tests.mk ags-check-system-unit-test

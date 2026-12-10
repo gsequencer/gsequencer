@@ -17,7 +17,7 @@
  * along with GSequencer.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <ags/siri-ai/ags_siri_bridge.h>
+#include <GSequencerSiriAI/integration/ags_siri_bridge.h>
 
 static void ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge);
 static void ags_siri_bridge_init(AgsSiriBridge *siri_bridge);
@@ -122,7 +122,8 @@ ags_siri_bridge_finalize(GObject *gobject)
 }
 
 gboolean
-ags_siri_bridge_open(gchar *filename)
+ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
+		     gchar *filename)
 {
   if(filename == NULL){
   }else{
@@ -134,7 +135,7 @@ ags_siri_bridge_open(gchar *filename)
 }
 
 gboolean
-ags_siri_bridge_save(void)
+ags_siri_bridge_save(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -142,7 +143,8 @@ ags_siri_bridge_save(void)
 }
 
 gboolean
-ags_siri_bridge_save_as(void)
+ags_siri_bridge_save_as(AgsSiriBridge *siri_bridge,
+			gchar *filename)
 {
   //TODO:JK: implement me
   
@@ -150,7 +152,7 @@ ags_siri_bridge_save_as(void)
 }
 
 gboolean
-ags_siri_bridge_export(void)
+ags_siri_bridge_export(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -158,7 +160,7 @@ ags_siri_bridge_export(void)
 }
 
 gboolean
-ags_siri_bridge_preferences(void)
+ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -166,7 +168,7 @@ ags_siri_bridge_preferences(void)
 }
 
 gboolean
-ags_siri_bridge_about_dialog(void)
+ags_siri_bridge_about_dialog(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -174,7 +176,7 @@ ags_siri_bridge_about_dialog(void)
 }
 
 gboolean
-ags_siri_bridge_quit(void)
+ags_siri_bridge_quit(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -182,7 +184,7 @@ ags_siri_bridge_quit(void)
 }
 
 gboolean
-ags_siri_bridge_add_panel(void)
+ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -190,7 +192,7 @@ ags_siri_bridge_add_panel(void)
 }
 
 gboolean
-ags_siri_bridge_add_drum(void)
+ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -198,7 +200,7 @@ ags_siri_bridge_add_drum(void)
 }
 
 gboolean
-ags_siri_bridge_add_spectrometer(void)
+ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -206,7 +208,7 @@ ags_siri_bridge_add_spectrometer(void)
 }
 
 gboolean
-ags_siri_bridge_add_equalizer(void)
+ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -214,7 +216,7 @@ ags_siri_bridge_add_equalizer(void)
 }
 
 gboolean
-ags_siri_bridge_add_hybrid_synth(void)
+ags_siri_bridge_add_hybrid_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -222,7 +224,7 @@ ags_siri_bridge_add_hybrid_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_hybrid_fm_synth(void)
+ags_siri_bridge_add_hybrid_fm_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -230,7 +232,7 @@ ags_siri_bridge_add_hybrid_fm_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_stargazer_synth(void)
+ags_siri_bridge_add_stargazer_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -238,7 +240,7 @@ ags_siri_bridge_add_stargazer_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_quantum_synth(void)
+ags_siri_bridge_add_quantum_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -246,7 +248,7 @@ ags_siri_bridge_add_quantum_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_raven_synth(void)
+ags_siri_bridge_add_raven_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -254,7 +256,7 @@ ags_siri_bridge_add_raven_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_modular_synth(void)
+ags_siri_bridge_add_modular_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -262,7 +264,7 @@ ags_siri_bridge_add_modular_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_abyss_synth(void)
+ags_siri_bridge_add_abyss_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -270,7 +272,7 @@ ags_siri_bridge_add_abyss_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_sf2_synth(void)
+ags_siri_bridge_add_sf2_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -278,7 +280,7 @@ ags_siri_bridge_add_sf2_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_sfz_synth(void)
+ags_siri_bridge_add_sfz_synth(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -286,7 +288,7 @@ ags_siri_bridge_add_sfz_synth(void)
 }
 
 gboolean
-ags_siri_bridge_add_audiorec(void)
+ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -294,7 +296,7 @@ ags_siri_bridge_add_audiorec(void)
 }
 
 gboolean
-ags_siri_bridge_edit_notation(void)
+ags_siri_bridge_edit_notation(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -302,7 +304,7 @@ ags_siri_bridge_edit_notation(void)
 }
 
 gboolean
-ags_siri_bridge_edit_automation(void)
+ags_siri_bridge_edit_automation(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -310,7 +312,7 @@ ags_siri_bridge_edit_automation(void)
 }
 
 gboolean
-ags_siri_bridge_edit_wave(void)
+ags_siri_bridge_edit_wave(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -318,7 +320,7 @@ ags_siri_bridge_edit_wave(void)
 }
 
 gboolean
-ags_siri_bridge_edit_tempo(void)
+ags_siri_bridge_edit_tempo(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -326,7 +328,7 @@ ags_siri_bridge_edit_tempo(void)
 }
 
 gboolean
-ags_siri_bridge_start(void)
+ags_siri_bridge_start(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -334,7 +336,7 @@ ags_siri_bridge_start(void)
 }
 
 gboolean
-ags_siri_bridge_stop(void)
+ags_siri_bridge_stop(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -342,7 +344,8 @@ ags_siri_bridge_stop(void)
 }
 
 gboolean
-ags_siri_bridge_set_bpm(gdouble bpm)
+ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
+			gdouble bpm)
 {
   //TODO:JK: implement me
   
@@ -350,7 +353,7 @@ ags_siri_bridge_set_bpm(gdouble bpm)
 }
 
 gchar*
-ags_siri_bridge_get_project_context(void)
+ags_siri_bridge_get_project_context(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
