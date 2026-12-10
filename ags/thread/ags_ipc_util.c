@@ -65,7 +65,7 @@ ags_ipc_util_get_type(void)
  *
  * Returns: (transfer full): the newly allocated #AgsIpcUtil-struct
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIpcUtil*
 ags_ipc_util_alloc()
@@ -87,7 +87,7 @@ ags_ipc_util_alloc()
  *
  * Free IPC util.
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_util_free(AgsIpcUtil *ipc_util)
@@ -105,7 +105,7 @@ ags_ipc_util_free(AgsIpcUtil *ipc_util)
  *
  * Returns: (transfer full): the newly allocated #AgsIpcUtil-struct
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIpcUtil*
 ags_ipc_util_copy(AgsIpcUtil *ipc_util)
@@ -131,7 +131,7 @@ ags_ipc_util_copy(AgsIpcUtil *ipc_util)
  * 
  * Returns: the byte array containing meta data
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 guchar*
 ags_ipc_util_meta_data(gchar *uri,
@@ -158,7 +158,7 @@ ags_ipc_util_meta_data(gchar *uri,
  * 
  * Returns: the byte array containing MIME header
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 guchar*
 ags_ipc_util_mime_header(gchar *uri,
@@ -187,7 +187,7 @@ ags_ipc_util_mime_header(gchar *uri,
  * 
  * Returns: the encoded byte array
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 guchar*
 ags_ipc_util_slip_encode(guchar *ipc_buffer,
@@ -257,7 +257,7 @@ ags_ipc_util_slip_encode(guchar *ipc_buffer,
  * 
  * Returns: the IPC buffer as byte array
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 guchar*
 ags_ipc_util_slip_decode(guchar *slip_buffer,

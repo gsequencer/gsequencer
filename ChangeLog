@@ -1,6 +1,15 @@
-ags (9.5.1)
+ags (9.6.0)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* implemented ags_ipc_connection.[ch]
+	* implemented ags_ipc_message_queue.[ch]
+	* implemented ags_ipc_message.[ch]
+	* implemented ags_ipc_response.[ch]
+	* implemented ags_ipc_server.[ch]
+	* implemented ags_ipc_util.[ch]
+	* implemented ags_ipc_controller.[ch]
+	* implemented ags_ipc_front_controller.[ch]
+	* implemented ags_ipc_send_controller.[ch]
 	* updated developers documentation chap4.xml
 	* updated developers documentation chap9.xml
 	* minor improvements

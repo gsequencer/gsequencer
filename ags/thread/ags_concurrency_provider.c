@@ -1,5 +1,5 @@
 /* GSequencer - Advanced GTK Sequencer
- * Copyright (C) 2005-2022 Joël Krähemann
+ * Copyright (C) 2005-2026 Joël Krähemann
  *
  * This file is part of GSequencer.
  *
@@ -237,4 +237,49 @@ ags_concurrency_provider_set_worker(AgsConcurrencyProvider *concurrency_provider
 
   concurrency_provider_interface->set_worker(concurrency_provider,
 					     worker);
+}
+
+/**
+ * ags_concurrency_provider_get_ipc_server:
+ * @concurrency_provider: the #AgsConcurrencyProvider
+ *
+ * Get IPC server of application context.
+ *
+ * Returns: (transfer full): the #AgsIPCServer
+ * 
+ * Since: 9.6.0
+ */
+AgsIPCServer*
+ags_concurrency_provider_get_ipc_server(AgsConcurrencyProvider *concurrency_provider)
+{
+  AgsConcurrencyProviderInterface *concurrency_provider_interface;
+
+  g_return_val_if_fail(AGS_IS_CONCURRENCY_PROVIDER(concurrency_provider), NULL);
+  concurrency_provider_interface = AGS_CONCURRENCY_PROVIDER_GET_INTERFACE(concurrency_provider);
+  g_return_val_if_fail(concurrency_provider_interface->get_ipc_server, NULL);
+
+  return(concurrency_provider_interface->get_ipc_server(concurrency_provider));
+}
+
+/**
+ * ags_concurrency_provider_set_ipc_server:
+ * @concurrency_provider: the #AgsConcurrencyProvider
+ * @ipc_server: the #AgsIPCServer
+ * 
+ * Set IPC server of application context.
+ * 
+ * Since: 9.6.0
+ */
+void
+ags_concurrency_provider_set_ipc_server(AgsConcurrencyProvider *concurrency_provider,
+				       AgsIPCServer *ipc_server)
+{
+  AgsConcurrencyProviderInterface *concurrency_provider_interface;
+
+  g_return_if_fail(AGS_IS_CONCURRENCY_PROVIDER(concurrency_provider));
+  concurrency_provider_interface = AGS_CONCURRENCY_PROVIDER_GET_INTERFACE(concurrency_provider);
+  g_return_if_fail(concurrency_provider_interface->set_ipc_server);
+
+  concurrency_provider_interface->set_ipc_server(concurrency_provider,
+						ipc_server);
 }

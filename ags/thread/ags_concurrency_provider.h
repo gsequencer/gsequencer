@@ -26,6 +26,7 @@
 #include <ags/thread/ags_thread.h>
 #include <ags/thread/ags_task_launcher.h>
 #include <ags/thread/ags_thread_pool.h>
+#include <ags/thread/ags_ipc_server.h>
 
 G_BEGIN_DECLS
 
@@ -58,6 +59,10 @@ struct _AgsConcurrencyProviderInterface
   GList* (*get_worker)(AgsConcurrencyProvider *concurrency_provider);
   void (*set_worker)(AgsConcurrencyProvider *concurrency_provider,
 		     GList *worker);
+
+  AgsIPCServer* (*get_ipc_server)(AgsConcurrencyProvider *concurrency_provider);
+  void (*set_ipc_server)(AgsConcurrencyProvider *concurrency_provider,
+			 AgsIPCServer *ipc_server);
 };
 
 GType ags_concurrency_provider_get_type();
@@ -77,6 +82,10 @@ void ags_concurrency_provider_set_thread_pool(AgsConcurrencyProvider *concurrenc
 GList* ags_concurrency_provider_get_worker(AgsConcurrencyProvider *concurrency_provider);
 void ags_concurrency_provider_set_worker(AgsConcurrencyProvider *concurrency_provider,
 					 GList *worker);
+
+AgsIPCServer* ags_concurrency_provider_get_ipc_server(AgsConcurrencyProvider *concurrency_provider);
+void ags_concurrency_provider_set_ipc_server(AgsConcurrencyProvider *concurrency_provider,
+					     AgsIPCServer *ipc_server);
 
 G_END_DECLS
 

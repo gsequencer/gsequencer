@@ -905,6 +905,34 @@ ags_osc_server_remove_connection(AgsOscServer *osc_server,
 }
 
 /**
+ * ags_osc_server_get_controller:
+ * @osc_server: the #AgsOscServer
+ *
+ * Get OSC controller of @osc_server.
+ * 
+ * Returns: (transfer full): the #GList-struct containing controllers
+ * 
+ * Since: 9.6.0
+ */
+GList*
+ags_osc_server_get_controller(AgsOscServer *osc_server)
+{
+  GList *start_controller;
+
+  if(!AGS_IS_OSC_SERVER(osc_server)){
+    return(NULL);
+  }
+
+  start_controller = NULL;
+
+  g_object_get(osc_server,
+	       "controller", &start_controller,
+	       NULL);
+
+  return(start_controller);
+}
+
+/**
  * ags_osc_server_add_controller:
  * @osc_server: the #AgsOscServer
  * @osc_controller: the #AgsOscController

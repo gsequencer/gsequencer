@@ -75,6 +75,8 @@ struct _AgsIPCServer
   GList *connection;
   
   GObject *front_controller;
+  
+  GList *controller;
 };
 
 struct _AgsIPCServerClass
@@ -113,6 +115,12 @@ void ags_ipc_server_add_connection(AgsIPCServer *ipc_server,
 				   GObject *ipc_connection);
 void ags_ipc_server_remove_connection(AgsIPCServer *ipc_server,
 				      GObject *ipc_connection);
+
+GList* ags_ipc_server_get_controller(AgsIPCServer *ipc_server);
+void ags_ipc_server_add_controller(AgsIPCServer *ipc_server,
+				   GObject *ipc_controller);
+void ags_ipc_server_remove_controller(AgsIPCServer *ipc_server,
+				      GObject *ipc_controller);
 
 /* events */
 void ags_ipc_server_start(AgsIPCServer *ipc_server);

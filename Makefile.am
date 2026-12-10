@@ -3760,9 +3760,9 @@ gsequencer_audio_unit_test_c_sources = \
 
 if BUILD_SWIFT
 
-BUILT_SOURCES = $(top_builddir)/libGSequencerSiriAI.a
+BUILT_SOURCES = $(top_builddir)/libGSequencerSiriAI.dylib
 
-CLEANFILES += $(top_builddir)/libGSequencerSiriAI.a
+CLEANFILES += $(top_builddir)/libGSequencerSiriAI.dylib
 
 SWIFT_PACKAGE_DIR = $(srcdir)/GSequencerSiriAI
 SWIFT_BUILD_DIR = $(abs_builddir)/swift-build
@@ -3782,6 +3782,7 @@ libAgsSiriAI_a_LIBADD =
 libAgsSiriAI_a_SOURCES = \
 	GSequencerSiriAI/integration/ags_siri_bridge.c \
 	GSequencerSiriAI/integration/ags_siri_controller.m \
+	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
 	GSequencerSiriAI/integration/AgsSiriAIC.c \
 	GSequencerSiriAI/integration/AgsSiriAIC.h \
 	GSequencerSiriAI/integration/module.modulemap
@@ -3803,7 +3804,8 @@ CONST_VALUES_DIR = $(abs_builddir)/constvalues
 
 SDK_PATH = `xcrun --show-sdk-path`
 
-XCODE_ARCH = `arch`
+XCODE_ARCH = `if [[ $$(arch) == "i386" || $$(arch) == "x86_64" ]]; then echo "x86_64"; else echo "arm64"; fi`
+
 XCODE_VER = `xcodebuild -version | awk '/^Xcode / {split($2, v, "."); printf "%d%d0\n", v[1], v[2]}'`
 
 PM_PATH = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/pm/ManifestAPI"

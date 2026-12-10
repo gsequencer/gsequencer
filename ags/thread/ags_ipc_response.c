@@ -112,7 +112,7 @@ ags_ipc_response_class_init(AgsIPCResponseClass *ipc_response)
    *
    * The response packet.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_pointer("packet",
 				    i18n_pspec("response packet"),
@@ -127,7 +127,7 @@ ags_ipc_response_class_init(AgsIPCResponseClass *ipc_response)
    *
    * The response packet's size.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_uint("packet-size",
 				 i18n_pspec("response packet size"),
@@ -145,7 +145,7 @@ ags_ipc_response_class_init(AgsIPCResponseClass *ipc_response)
    *
    * The error message.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_string("error-message",
 				   i18n_pspec("error message"),
@@ -161,7 +161,7 @@ ags_ipc_response_class_init(AgsIPCResponseClass *ipc_response)
    *
    * The assigned #AgsIPCMessage
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_object("ipc-message",
 				   i18n("assigned IPC message"),
@@ -399,7 +399,7 @@ ags_ipc_response_finalize(GObject *gobject)
  * 
  * Returns: %TRUE if flags are set, else %FALSE
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_response_test_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags flags)
@@ -432,7 +432,7 @@ ags_ipc_response_test_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags fl
  *
  * Set flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_response_set_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags flags)
@@ -461,7 +461,7 @@ ags_ipc_response_set_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags fla
  *
  * Unset flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_response_unset_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags flags)
@@ -490,7 +490,7 @@ ags_ipc_response_unset_flags(AgsIPCResponse *ipc_response, AgsIPCResponseFlags f
  *
  * Returns: the new #AgsIPCResponse
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCResponse*
 ags_ipc_response_new()

@@ -26,7 +26,6 @@
 #include <ags/thread/ags_message_delivery.h>
 #include <ags/thread/ags_message_queue.h>
 #include <ags/thread/ags_message_envelope.h>
-#include <ags/thread/ags_ipc_message_queue.h>
 
 #include <libxml/tree.h>
 
@@ -149,7 +148,7 @@ ags_ipc_send_controller_class_init(AgsIPCSendControllerClass *ipc_send_controlle
    *
    * Returns: the #AgsIPCResponse
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_send_controller_signals[SEND_DATA] =
     g_signal_new("send-data",
@@ -316,14 +315,6 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
   message_queue = 
     start_message_queue = ags_message_delivery_find_sender_namespace(message_delivery,
 								     "libags");
-
-  while(message_queue != NULL){
-    if(AGS_IS_IPC_MESSAGE_QUEUE(message_queue->data)){
-      break;
-    }
-
-    message_queue = message_queue->next;
-  }
   
   message_list_node = root_node->children;
 
@@ -349,7 +340,8 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 	      parameter = xmlGetProp(message_node,
 				     BAD_CAST "parameter");
 	      
-	      if(message_queue != NULL){
+	      if(message_queue != NULL &&
+		 action != NULL){
 		AgsMessageEnvelope *message;
 
 		xmlDoc *message_doc;
@@ -559,7 +551,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
  * 
  * Returns: the #GList-struct containing #AgsIPCResponse
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gpointer
 ags_ipc_send_controller_send_data(AgsIPCSendController *ipc_send_controller,
@@ -588,7 +580,7 @@ ags_ipc_send_controller_send_data(AgsIPCSendController *ipc_send_controller,
  * 
  * Returns: the #AgsIPCSendController
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCSendController*
 ags_ipc_send_controller_new()

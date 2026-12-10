@@ -107,7 +107,7 @@ ags_ipc_message_class_init(AgsIPCMessageClass *ipc_message)
    *
    * The assigned #AgsIPCConnection.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_object("ipc-connection",
 				   i18n_pspec("assigned IPC connection"),
@@ -123,7 +123,7 @@ ags_ipc_message_class_init(AgsIPCMessageClass *ipc_message)
    *
    * The size of message in bytes.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_uint("message-size",
 				 i18n_pspec("message size"),
@@ -141,7 +141,7 @@ ags_ipc_message_class_init(AgsIPCMessageClass *ipc_message)
    *
    * The message data.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_pointer("message",
 				    i18n_pspec("message"),
@@ -335,7 +335,7 @@ ags_ipc_message_finalize(GObject *gobject)
  *
  * Returns: the new #AgsIPCMessage
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCMessage*
 ags_ipc_message_new()

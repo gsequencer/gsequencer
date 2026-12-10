@@ -152,6 +152,9 @@ static void ags_gsequencer_application_context_set_thread_pool(AgsConcurrencyPro
 static GList* ags_gsequencer_application_context_get_worker(AgsConcurrencyProvider *concurrency_provider);
 static void ags_gsequencer_application_context_set_worker(AgsConcurrencyProvider *concurrency_provider,
 							  GList *worker);
+static AgsIPCServer* ags_gsequencer_application_context_get_ipc_server(AgsConcurrencyProvider *concurrency_provider);
+static void ags_gsequencer_application_context_set_ipc_server(AgsConcurrencyProvider *concurrency_provider,
+							      AgsIPCServer *ipc_server);
 
 static gboolean ags_gsequencer_application_context_is_operating(AgsServiceProvider *service_provider);
 
@@ -491,6 +494,9 @@ ags_gsequencer_application_context_concurrency_provider_interface_init(AgsConcur
 
   concurrency_provider->get_worker = ags_gsequencer_application_context_get_worker;
   concurrency_provider->set_worker = ags_gsequencer_application_context_set_worker;
+
+  concurrency_provider->get_ipc_server = ags_gsequencer_application_context_get_ipc_server;
+  concurrency_provider->set_ipc_server = ags_gsequencer_application_context_set_ipc_server;
 }
 
 void
@@ -642,6 +648,8 @@ ags_gsequencer_application_context_init(AgsGSequencerApplicationContext *gsequen
   gsequencer_application_context->thread_pool = NULL;
 
   gsequencer_application_context->worker = NULL;
+  
+  gsequencer_application_context->ipc_server = NULL;
   
   gsequencer_application_context->is_operating = FALSE;
 
@@ -1325,6 +1333,69 @@ ags_gsequencer_application_context_set_main_loop(AgsConcurrencyProvider *concurr
   }
   
   application_context->main_loop = (GObject *) main_loop;
+  
+  g_rec_mutex_unlock(application_context_mutex);
+}
+
+AgsIPCServer*
+ags_gsequencer_application_context_get_ipc_server(AgsConcurrencyProvider *concurrency_provider)
+{
+  AgsIPCServer *ipc_server;
+
+  AgsApplicationContext *application_context;
+  
+  GRecMutex *application_context_mutex;
+
+  application_context = AGS_APPLICATION_CONTEXT(concurrency_provider);
+  
+  /* get mutex */
+  application_context_mutex = AGS_APPLICATION_CONTEXT_GET_OBJ_MUTEX(application_context);
+
+  /* get main loop */
+  g_rec_mutex_lock(application_context_mutex);
+
+  ipc_server = AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server;
+
+  if(ipc_server != NULL){
+    g_object_ref(ipc_server);
+  }
+  
+  g_rec_mutex_unlock(application_context_mutex);
+  
+  return(ipc_server);
+}
+
+void
+ags_gsequencer_application_context_set_ipc_server(AgsConcurrencyProvider *concurrency_provider,
+						  AgsIPCServer *ipc_server)
+{
+  AgsApplicationContext *application_context;
+  
+  GRecMutex *application_context_mutex;
+
+  application_context = AGS_APPLICATION_CONTEXT(concurrency_provider);
+  
+  /* get mutex */
+  application_context_mutex = AGS_APPLICATION_CONTEXT_GET_OBJ_MUTEX(application_context);
+
+  /* get main loop */
+  g_rec_mutex_lock(application_context_mutex);
+
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server == ipc_server){
+    g_rec_mutex_unlock(application_context_mutex);
+    
+    return;
+  }
+
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server != NULL){
+    g_object_unref(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server);
+  }
+  
+  if(ipc_server != NULL){
+    g_object_ref(ipc_server);
+  }
+  
+  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
   
   g_rec_mutex_unlock(application_context_mutex);
 }
@@ -3010,6 +3081,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   AgsMessageQueue *message_queue;
   AgsMessageQueue *audio_message_queue;
   AgsMessageQueue *gsequencer_message_queue;
+  AgsIPCServer *ipc_server;
 
   AgsConfig *config;
   
@@ -3174,6 +3246,27 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 #if 0  
   ags_task_launcher_attach(task_launcher,
 			   audio_main_context);
+#endif
+
+#if defined(AGS_OSXAPI)
+  NSString *appGroupID = @"8527HF78YR.com.gsequencer.GSequencer";
+
+  NSURL *containerURL = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:appGroupID];
+
+  if(containerURL != nil) {
+    NSURL *fileURL = [containerURL URLByAppendingPathComponent:@"siri-ai.sock"];
+    NSError *error = nil;
+
+    NSString *filename = [fileURL lastPathComponent];
+  
+    ipc_server = ags_ipc_server_new([filename UTF8String],
+				    -1);
+    g_object_ref(ipc_server);
+    
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
+  }else{
+    g_warning("Could not access the App Group container.");
+  }
 #endif
   
   /* start audio loop and thread pool*/

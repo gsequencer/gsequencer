@@ -143,6 +143,7 @@ void ags_osc_server_add_connection(AgsOscServer *osc_server,
 void ags_osc_server_remove_connection(AgsOscServer *osc_server,
 				      GObject *osc_connection);
 
+GList* ags_osc_server_get_controller(AgsOscServer *osc_server);
 void ags_osc_server_add_controller(AgsOscServer *osc_server,
 				   GObject *osc_controller);
 void ags_osc_server_remove_controller(AgsOscServer *osc_server,
