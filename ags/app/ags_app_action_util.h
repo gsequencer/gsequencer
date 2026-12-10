@@ -32,8 +32,10 @@
 G_BEGIN_DECLS
 
 void ags_app_action_util_open();
+void ags_app_action_util_open_with_filename(gchar *filename);
 void ags_app_action_util_save();
 void ags_app_action_util_save_as();
+void ags_app_action_util_save_as_with_filename(gchar *filename);
 
 void ags_app_action_util_meta_data();
 
@@ -83,6 +85,8 @@ void ags_app_action_util_add_audio_unit_bridge(gchar *filename, gchar *effect);
 void ags_app_action_util_add_live_dssi_bridge(gchar *filename, gchar *effect);
 void ags_app_action_util_add_live_lv2_bridge(gchar *filename, gchar *effect);
 void ags_app_action_util_add_live_vst3_bridge(gchar *filename, gchar *effect);
+
+void ags_app_action_util_set_bpm(gdouble bpm);
 
 void ags_app_action_util_edit_notation();
 void ags_app_action_util_edit_automation();

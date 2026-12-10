@@ -59,6 +59,8 @@ struct _AgsGSequencerApplicationContext
 
   GList *worker;
 
+  AgsIPCServer *ipc_server;
+
   GMainContext *server_main_context;
 
   gboolean is_operating;

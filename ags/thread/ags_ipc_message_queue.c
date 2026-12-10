@@ -35,7 +35,6 @@ static void ags_ipc_message_queue_init(AgsIPCMessageQueue *ipc_message_queue);
 static void ags_ipc_message_queue_dispose(GObject *gobject);
 static void ags_ipc_message_queue_finalize(GObject *gobject);
 
-
 /**
  * SECTION:ags_ipc_message_queue
  * @short_description: the IPC message queue
@@ -132,7 +131,7 @@ ags_ipc_message_queue_finalize(GObject *gobject)
  * 
  * Returns: the #AgsIPCMessageQueue instance
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCMessageQueue*
 ags_ipc_message_queue_new(gchar *sender_namespace)

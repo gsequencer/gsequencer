@@ -64,12 +64,12 @@ static void* ags_ipc_server_dispatch_thread(void *ptr);
 
 /**
  * SECTION:ags_ipc_server
- * @short_description: the IPC message queue
+ * @short_description: the IPC server
  * @title: AgsIPCServer
  * @section_id:
  * @include: ags/thread/ags_ipc_server.h
  *
- * #AgsIPCServer is a IPC capable message queue, it receives messages from
+ * #AgsIPCServer is a IPC server which receives messages from
  * UNIX socket and forwards it.
  */
 
@@ -167,7 +167,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * The assigned max-connections.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_int("max-connections",
 				i18n_pspec("max connections of IPC message queue"),
@@ -185,7 +185,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * The assigned socket-path.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_string("socket-path",
 				   i18n_pspec("max connections of IPC message queue"),
@@ -211,7 +211,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * The ::start signal is emited during start of server.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_server_signals[START] =
     g_signal_new("start",
@@ -228,7 +228,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * The ::stop signal is emited during stop of server.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_server_signals[STOP] =
     g_signal_new("stop",
@@ -247,7 +247,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * Returns: %TRUE as a new connection was initiated, otherwise %FALSE
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_server_signals[LISTEN] =
     g_signal_new("listen",
@@ -264,7 +264,7 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    *
    * The ::dispatch signal is emited during dispatch of server.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_server_signals[DISPATCH] =
     g_signal_new("dispatch",
@@ -309,6 +309,8 @@ ags_ipc_server_init(AgsIPCServer *ipc_server)
   ipc_server->connection = NULL;
 
   ipc_server->front_controller = NULL;
+  
+  ipc_server->controller = NULL;
 }
 
 void
@@ -346,6 +348,17 @@ ags_ipc_server_set_property(GObject *gobject,
       g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
+  case PROP_SOCKET_PATH:
+    {
+      gchar *socket_path;
+
+      socket_path = g_value_get_string(value);
+
+      g_free(ipc_server->socket_path);
+
+      ipc_server->socket_path = socket_path;
+    }
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(gobject, prop_id, param_spec);
     break;
@@ -377,6 +390,15 @@ ags_ipc_server_get_property(GObject *gobject,
       g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
+  case PROP_SOCKET_PATH:
+    {
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      g_value_set_string(value, ipc_server->socket_path);
+  
+      g_rec_mutex_unlock(ipc_server_mutex);
+    }
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(gobject, prop_id, param_spec);
     break;
@@ -401,6 +423,8 @@ ags_ipc_server_finalize(GObject *gobject)
 
   ipc_server = AGS_IPC_SERVER(gobject);
 
+  g_free(ipc_server->socket_path);
+  
   /* call parent */
   G_OBJECT_CLASS(ags_ipc_server_parent_class)->finalize(gobject);
 }
@@ -415,7 +439,7 @@ ags_ipc_server_finalize(GObject *gobject)
  * 
  * Returns: %TRUE if flags are set, else %FALSE
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_server_test_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
@@ -448,7 +472,7 @@ ags_ipc_server_test_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
  *
  * Set flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_set_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
@@ -477,7 +501,7 @@ ags_ipc_server_set_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
  *
  * Unset flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_unset_flags(AgsIPCServer *ipc_server, AgsIPCServerFlags flags)
@@ -568,7 +592,7 @@ ags_ipc_server_set_socket_path(AgsIPCServer *ipc_server,
  *
  * Add @ipc_connection to @ipc_server.
  * 
- * Since: 3.0.0
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_add_connection(AgsIPCServer *ipc_server,
@@ -614,7 +638,7 @@ ags_ipc_server_add_connection(AgsIPCServer *ipc_server,
  *
  * Remove @ipc_connection from @ipc_server.
  * 
- * Since: 3.0.0
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_remove_connection(AgsIPCServer *ipc_server,
@@ -654,6 +678,127 @@ ags_ipc_server_remove_connection(AgsIPCServer *ipc_server,
   }
 }
 
+/**
+ * ags_ipc_server_get_controller:
+ * @ipc_server: the #AgsIPCServer
+ *
+ * Get IPC controller of @ipc_server.
+ * 
+ * Returns: (transfer full): the #GList-struct containing controllers
+ * 
+ * Since: 9.6.0
+ */
+GList*
+ags_ipc_server_get_controller(AgsIPCServer *ipc_server)
+{
+  GList *start_controller;
+
+  if(!AGS_IS_IPC_SERVER(ipc_server)){
+    return(NULL);
+  }
+
+  start_controller = NULL;
+
+  g_object_get(ipc_server,
+	       "controller", &start_controller,
+	       NULL);
+
+  return(start_controller);
+}
+
+/**
+ * ags_ipc_server_add_controller:
+ * @ipc_server: the #AgsIPCServer
+ * @ipc_controller: the #AgsIPCController
+ *
+ * Add @ipc_controller to @ipc_server.
+ * 
+ * Since: 9.6.0
+ */
+void
+ags_ipc_server_add_controller(AgsIPCServer *ipc_server,
+			      GObject *ipc_controller)
+{
+  gboolean success;
+  
+  GRecMutex *ipc_server_mutex;
+
+  if(!AGS_IS_IPC_SERVER(ipc_server) ||
+     !AGS_IS_IPC_CONTROLLER(ipc_controller)){
+    return;
+  }
+
+  /* get ipc_server mutex */
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
+
+  success = FALSE;
+  
+  g_rec_mutex_lock(ipc_server_mutex);
+
+  if(g_list_find(ipc_server->controller, ipc_controller) == NULL){
+    success = TRUE;
+    
+    g_object_ref(ipc_controller);
+    ipc_server->controller = g_list_prepend(ipc_server->controller,
+					    ipc_controller);
+  }
+  
+  g_rec_mutex_unlock(ipc_server_mutex);
+
+  if(success){
+    g_object_set(ipc_controller,
+		 "ipc-server", ipc_server,
+		 NULL);
+  }
+}
+
+/**
+ * ags_ipc_server_remove_controller:
+ * @ipc_server: the #AgsIPCServer
+ * @ipc_controller: the #AgsIPCController
+ *
+ * Remove @ipc_controller from @ipc_server.
+ * 
+ * Since: 9.6.0
+ */
+void
+ags_ipc_server_remove_controller(AgsIPCServer *ipc_server,
+				 GObject *ipc_controller)
+{
+  gboolean success;
+  
+  GRecMutex *ipc_server_mutex;
+
+  if(!AGS_IS_IPC_SERVER(ipc_server) ||
+     !AGS_IS_IPC_CONTROLLER(ipc_controller)){
+    return;
+  }
+
+  /* get ipc_server mutex */
+  ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
+
+  success = FALSE;
+  
+  g_rec_mutex_lock(ipc_server_mutex);
+
+  if(g_list_find(ipc_server->controller, ipc_controller) != NULL){
+    success = TRUE;
+    
+    ipc_server->controller = g_list_remove(ipc_server->controller,
+					   ipc_controller);
+
+    g_object_unref(ipc_controller);
+  }
+  
+  g_rec_mutex_unlock(ipc_server_mutex);
+
+  if(success){
+    g_object_set(ipc_controller,
+		 "ipc-server", NULL,
+		 NULL);
+  }
+}
+
 void
 ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 {
@@ -669,7 +814,7 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_STARTED);
 
-  /* get ipc_server mutex */
+  /* get IPC server mutex */
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* create socket */
@@ -733,7 +878,7 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
  * 
  * Start IPC server.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_start(AgsIPCServer *ipc_server)
@@ -799,7 +944,7 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
  * 
  * Stop IPC server.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_stop(AgsIPCServer *ipc_server)
@@ -899,7 +1044,7 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
  * 
  * Returns: %TRUE as a new connection was initiated, otherwise %FALSE
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_server_listen(AgsIPCServer *ipc_server)
@@ -1011,7 +1156,7 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
  * 
  * Dispatch the IPC server.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_server_dispatch(AgsIPCServer *ipc_server)
@@ -1073,7 +1218,7 @@ ags_ipc_server_dispatch_thread(void *ptr)
  * 
  * Returns: the #AgsIPCServer instance
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCServer*
 ags_ipc_server_new(gchar *socket_path,
