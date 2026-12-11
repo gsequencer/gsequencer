@@ -77,9 +77,12 @@ ags_config = configuration_data({
   'AGS_WITH_LIBINSTPATCH' : true,
   'AGS_STRIP_RT_EVENTS' : true,
   'AGS_WITH_PUBLIC_LIBGSEQUENCER' : true,
-  'AGS_WITH_RT' : true,
   'AGS_WITH_X11' : true,
-                                 })
+})
+
+if get_option('with-rt')
+ags_config.set('AGS_WITH_RTH', true)
+endif
 
 if get_option('w32api')
 ags_config.set('AGS_WITH_W32API', true)
@@ -237,6 +240,11 @@ libags_thread_sources = files(
   'thread/ags_destroy_worker.c',
   'thread/ags_frame_clock.c',
   'thread/ags_generic_main_loop.c',
+  'thread/ags_ipc_connection.c',
+  'thread/ags_ipc_message.c',
+  'thread/ags_ipc_response.c',
+  'thread/ags_ipc_server.c',
+  'thread/ags_ipc_util.c',
   'thread/ags_message_delivery.c',
   'thread/ags_message_envelope.c',
   'thread/ags_message_queue.c',
@@ -249,6 +257,9 @@ libags_thread_sources = files(
   'thread/ags_thread_pool.c',
   'thread/ags_timestamp.c',
   'thread/ags_worker_thread.c',
+  'thread/controller/ags_ipc_controller.c',
+  'thread/controller/ags_ipc_front_controller.c',
+  'thread/controller/ags_ipc_send_controller.c',
 )
 
 libags_thread_dependencies = [

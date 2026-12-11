@@ -69,8 +69,13 @@ if gsequencer_debug
 endif
 m_dependency = compiler.find_library('m', required: true)
 dl_dependency = compiler.find_library('dl', required: true)
-crypt_dependency = compiler.find_library('crypt', required: true)
-uuid_dependency = compiler.find_library('uuid', required: true)
+if host_machine.system() == 'darwin'
+    crypt_dependency = declare_dependency()
+    uuid_dependency = declare_dependency()
+else
+    crypt_dependency = cc.find_library('crypt', required: true)
+    uuid_dependency = compiler.find_library('uuid', required: true)
+endif
 lv2_dependency = dependency('lv2')
 
 includes = include_directories(
