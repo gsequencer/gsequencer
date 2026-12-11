@@ -19,6 +19,17 @@
 
 #include <GSequencerSiriAI/integration/ags_siri_bridge.h>
 
+#include <Foundation/Foundation.h>
+
+#include <libxml/tree.h>
+#include <libxml/parser.h>
+#include <libxml/xlink.h>
+#include <libxml/xpath.h>
+#include <libxml/valid.h>
+#include <libxml/xmlIO.h>
+#include <libxml/xmlmemory.h>
+#include <libxml/xmlsave.h>
+
 static void ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge);
 static void ags_siri_bridge_init(AgsSiriBridge *siri_bridge);
 static void ags_siri_bridge_dispose(GObject *gobject);
@@ -35,6 +46,11 @@ static void ags_siri_bridge_finalize(GObject *gobject);
  */
 
 static gpointer ags_siri_bridge_parent_class = NULL;
+
+static const gchar *mime_header = "MIME-Version: 1.0\nContent-type: application/ipc;\nframing=slip\nversion=1.0 | 1.1\n";
+static const gchar *method = "PUT";
+static const gchar *context_path = "/send-to-message-queue";
+static const gchar *encoding = "UTF-8";
 
 #if defined(__has_attribute)
 #if __has_attribute(visibility)
@@ -97,6 +113,25 @@ void
 ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 {
   siri_bridge->flags = 0;
+  
+  siri_bridge->ipc_client = NULL;
+  
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+
+  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+  
+  if(container_url != nil) {
+    NSURL *file_url = [container_url URLByAppendingPathComponent:@"siri-ai.sock"];
+    NSError *error = nil;
+
+    NSString *filename = [file_url lastPathComponent];
+  
+    siri_bridge->ipc_client = ags_siri_ai_ipc_client_new([filename UTF8String]);
+
+    g_object_ref(siri_bridge->ipc_client);
+  }else{
+    g_warning("Failed to create siri-ai.sock - could not access the App Group container.");
+  }
 }
 
 void
@@ -125,11 +160,71 @@ gboolean
 ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
 		     gchar *filename)
 {
-  if(filename == NULL){
-  }else{
-  }
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  gchar *param;
   
-  //TODO:JK: implement me
+  int buffer_length;
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST "9.6.0");
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST "Fri Dec 11 06:00:50 UTC 2026");
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "open");
+
+  param = g_strdup_printf("filename=%s",
+			  filename);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "parameter",
+	     BAD_CAST param);
+
+  g_free(param);
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
   
   return(TRUE);
 }
@@ -168,7 +263,7 @@ ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_about_dialog(AgsSiriBridge *siri_bridge)
+ags_siri_bridge_about(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -192,14 +287,6 @@ ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge)
-{
-  //TODO:JK: implement me
-  
-  return(TRUE);
-}
-
-gboolean
 ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
@@ -209,6 +296,22 @@ ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge)
 
 gboolean
 ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge)
+{
+  //TODO:JK: implement me
+  
+  return(TRUE);
+}
+
+gboolean
+ags_siri_bridge_add_mixer(AgsSiriBridge *siri_bridge)
+{
+  //TODO:JK: implement me
+  
+  return(TRUE);
+}
+
+gboolean
+ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -296,7 +399,7 @@ ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_edit_notation(AgsSiriBridge *siri_bridge)
+ags_siri_bridge_show_notation_editor(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -304,7 +407,7 @@ ags_siri_bridge_edit_notation(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_edit_automation(AgsSiriBridge *siri_bridge)
+ags_siri_bridge_show_automation_editor(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -312,7 +415,7 @@ ags_siri_bridge_edit_automation(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_edit_wave(AgsSiriBridge *siri_bridge)
+ags_siri_bridge_show_wave_editor(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -320,7 +423,7 @@ ags_siri_bridge_edit_wave(AgsSiriBridge *siri_bridge)
 }
 
 gboolean
-ags_siri_bridge_edit_tempo(AgsSiriBridge *siri_bridge)
+ags_siri_bridge_show_tempo_editor(AgsSiriBridge *siri_bridge)
 {
   //TODO:JK: implement me
   
@@ -350,6 +453,20 @@ ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
   //TODO:JK: implement me
   
   return(TRUE);
+}
+
+gboolean
+ags_siri_bridge_connect(AgsSiriBridge *siri_bridge)
+{
+  ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
+  
+  return(TRUE);
+}
+
+void
+ags_siri_bridge_disconnect(AgsSiriBridge *siri_bridge)
+{
+  ags_siri_ai_ipc_client_close(siri_bridge->ipc_client);
 }
 
 gchar*

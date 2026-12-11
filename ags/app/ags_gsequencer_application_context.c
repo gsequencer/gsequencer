@@ -3248,16 +3248,18 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 			   audio_main_context);
 #endif
 
+  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = NULL;
+  
 #if defined(AGS_OSXAPI)
-  NSString *appGroupID = @"8527HF78YR.com.gsequencer.GSequencer";
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
 
-  NSURL *containerURL = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:appGroupID];
+  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
-  if(containerURL != nil) {
-    NSURL *fileURL = [containerURL URLByAppendingPathComponent:@"siri-ai.sock"];
+  if(container_url != nil) {
+    NSURL *file_url = [container_url URLByAppendingPathComponent:@"siri-ai.sock"];
     NSError *error = nil;
 
-    NSString *filename = [fileURL lastPathComponent];
+    NSString *filename = [file_url lastPathComponent];
   
     ipc_server = ags_ipc_server_new([filename UTF8String],
 				    -1);
@@ -3265,7 +3267,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
     
     AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
   }else{
-    g_warning("Could not access the App Group container.");
+    g_warning("Failed to create siri-ai.sock - could not access the App Group container.");
   }
 #endif
   

@@ -23,6 +23,8 @@
 #include <glib.h>
 #include <glib-object.h>
 
+#include <GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h>
+
 G_BEGIN_DECLS
 
 #define AGS_TYPE_SIRI_BRIDGE                (ags_siri_bridge_get_type())
@@ -40,6 +42,8 @@ struct _AgsSiriBridge
   GObject gobject;
 
   guint flags;
+
+  AgsSiriAIIPCClient *ipc_client;
 };
 
 struct _AgsSiriBridgeClass
@@ -60,17 +64,19 @@ gboolean ags_siri_bridge_export(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_about_dialog(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_about(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_quit(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge);
-
 gboolean ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge);
+
+gboolean ags_siri_bridge_add_mixer(AgsSiriBridge *siri_bridge);
+
+gboolean ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_add_hybrid_synth(AgsSiriBridge *siri_bridge);
 
@@ -92,13 +98,13 @@ gboolean ags_siri_bridge_add_sfz_synth(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_notation(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_show_notation_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_automation(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_show_automation_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_wave(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_show_wave_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_tempo(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_show_tempo_editor(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_start(AgsSiriBridge *siri_bridge);
 
@@ -106,6 +112,9 @@ gboolean ags_siri_bridge_stop(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
 				 gdouble bpm);
+
+gboolean ags_siri_bridge_connect(AgsSiriBridge *siri_bridge);
+void ags_siri_bridge_disconnect(AgsSiriBridge *siri_bridge);
 
 gchar* ags_siri_bridge_get_project_context(AgsSiriBridge *siri_bridge);
 

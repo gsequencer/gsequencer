@@ -130,7 +130,7 @@
   return result;
 }
 
-- (BOOL) aboutDialog:(NSError **)error 
+- (BOOL) about:(NSError **)error 
 {
   gboolean result;
     
@@ -140,7 +140,7 @@
     return NO;
   }
 
-  ags_siri_bridge_about_dialog(_bridge);
+  ags_siri_bridge_about(_bridge);
 
   return result;
 }
@@ -324,7 +324,7 @@
   return result;
 }
 
-- (BOOL) editNotation:(NSError **)error 
+- (BOOL) showNotationEditor:(NSError **)error 
 {
   gboolean result;
     
@@ -334,12 +334,12 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_notation(_bridge);
+  ags_siri_bridge_show_notation_editor(_bridge);
 
   return result;
 }
 
-- (BOOL) editAutomation:(NSError **)error 
+- (BOOL) showAutomationEditor:(NSError **)error 
 {
   gboolean result;
     
@@ -349,12 +349,12 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_automation(_bridge);
+  ags_siri_bridge_show_automation_editor(_bridge);
 
   return result;
 }
 
-- (BOOL) editWave:(NSError **)error 
+- (BOOL) showWaveEditor:(NSError **)error 
 {
   gboolean result;
     
@@ -364,12 +364,12 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_wave(_bridge);
+  ags_siri_bridge_show_wave_editor(_bridge);
 
   return result;
 }
 
-- (BOOL) editTempo:(NSError **)error 
+- (BOOL) showTempoEditor:(NSError **)error 
 {
   gboolean result;
     
@@ -379,7 +379,7 @@
     return NO;
   }
 
-  ags_siri_bridge_edit_tempo(_bridge);
+  ags_siri_bridge_show_tempo_editor(_bridge);
 
   return result;
 }

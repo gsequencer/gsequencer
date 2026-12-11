@@ -18,13 +18,17 @@
  */
 
 #include "AgsSiriAIC.h"
+#include "ags_siri_bridge.h"
 
 #include <stddef.h>
 
 AgsSiriAIStatus
 ags_siri_ai_open(char *filename)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_open(ags_siri_bridge_get_instance(),
+			  filename)){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -32,7 +36,9 @@ ags_siri_ai_open(char *filename)
 AgsSiriAIStatus
 ags_siri_ai_save(void)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_save(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -40,7 +46,10 @@ ags_siri_ai_save(void)
 AgsSiriAIStatus
 ags_siri_ai_save_as(char *filename)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_save_as(ags_siri_bridge_get_instance(),
+			     filename)){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -48,7 +57,9 @@ ags_siri_ai_save_as(char *filename)
 AgsSiriAIStatus
 ags_siri_ai_export(void)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_export(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -56,7 +67,9 @@ ags_siri_ai_export(void)
 AgsSiriAIStatus
 ags_siri_ai_preferences(void)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_preferences(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -64,7 +77,9 @@ ags_siri_ai_preferences(void)
 AgsSiriAIStatus
 ags_siri_ai_about(void)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_about(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
@@ -72,52 +87,267 @@ ags_siri_ai_about(void)
 AgsSiriAIStatus
 ags_siri_ai_quit(void)
 {
-  //TODO:JK: implement me
+  if(ags_siri_bridge_quit(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
   
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 AgsSiriAIStatus
-ags_siri_ai_play(void)
+ags_siri_ai_add_panel(void)
 {
-  /* TODO: Dispatch play command to GSequencer. */
+  if(ags_siri_bridge_add_panel(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_spectrometer(void)
+{
+  if(ags_siri_bridge_add_spectrometer(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_equalizer(void)
+{
+  if(ags_siri_bridge_add_equalizer(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_mixer(void)
+{
+  if(ags_siri_bridge_add_mixer(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_drum(void)
+{
+  if(ags_siri_bridge_add_drum(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_hybrid_synth(void)
+{
+  if(ags_siri_bridge_add_hybrid_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_hybrid_fm_synth(void)
+{
+  if(ags_siri_bridge_add_hybrid_fm_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_stargazer_synth(void)
+{
+  if(ags_siri_bridge_add_stargazer_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_quantum_synth(void)
+{
+  if(ags_siri_bridge_add_quantum_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_raven_synth(void)
+{
+  if(ags_siri_bridge_add_raven_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_modular_synth(void)
+{
+  if(ags_siri_bridge_add_modular_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_abyss_synth(void)
+{
+  if(ags_siri_bridge_add_abyss_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_sf2_synth(void)
+{
+  if(ags_siri_bridge_add_sf2_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_sfz_synth(void)
+{
+  if(ags_siri_bridge_add_sfz_synth(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_add_audiorec(void)
+{
+  if(ags_siri_bridge_add_audiorec(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_show_notation_editor(void)
+{
+  if(ags_siri_bridge_show_notation_editor(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_show_automation_editor(void)
+{
+  if(ags_siri_bridge_show_automation_editor(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_show_wave_editor(void)
+{
+  if(ags_siri_bridge_show_wave_editor(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_show_tempo_editor(void)
+{
+  if(ags_siri_bridge_show_tempo_editor(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_start(void)
+{
+  if(ags_siri_bridge_start(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 AgsSiriAIStatus
 ags_siri_ai_stop(void)
 {
-  /* TODO: Dispatch stop command to GSequencer. */
+  if(ags_siri_bridge_stop(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 AgsSiriAIStatus
 ags_siri_ai_set_tempo(double bpm)
 {
-  if (bpm < 1.0 || bpm > 240.0) {
+  if(bpm < 1.0 || bpm > 240.0){
     return AGS_SIRI_AI_INVALID_ARGUMENT;
   }
 
+  if(ags_siri_bridge_set_bpm(ags_siri_bridge_get_instance(),
+			     bpm)){
+    return(AGS_SIRI_AI_OK);
+  }
+  
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 AgsSiriAIStatus
 ags_siri_ai_get_state(AgsSiriAIState *state)
 {
-  if (state == NULL) {
+  if(state == NULL) {
     return AGS_SIRI_AI_INVALID_ARGUMENT;
   }
 
+  /*
+  if(ags_siri_bridge_get_state(ags_siri_bridge_get_instance(),
+			       state)){
+    return(AGS_SIRI_AI_OK);
+  }
+  */
+  
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 AgsSiriAIStatus
 ags_siri_ai_connect(void)
 {
+  if(ags_siri_bridge_connect(ags_siri_bridge_get_instance())){
+    return(AGS_SIRI_AI_OK);
+  }
+  
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 
 void
 ags_siri_ai_disconnect(void)
 {
+  ags_siri_bridge_disconnect(ags_siri_bridge_get_instance());
 }
