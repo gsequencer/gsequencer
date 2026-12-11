@@ -85,8 +85,12 @@ void ags_siri_ai_ipc_client_set_socket_path(AgsSiriAIIPCClient *siri_ai_ipc_clie
 
 /* functions */
 void ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client);
+void ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client);
 
 void ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
+				  gchar *mime_header,
+				  gchar *method,
+				  gchar *context_path,
 				  gchar *buffer,
 				  gint buffer_length);
 

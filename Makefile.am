@@ -3779,12 +3779,17 @@ libAgsSiriAI_a_CPPFLAGS = $(CPPFLAGS)
 libAgsSiriAI_a_LDFLAGS = $(LDFLAGS) $(GOBJECT_LIBS)
 libAgsSiriAI_a_LIBADD = 
 
+EXTRA_DIST += \
+	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h \
+	GSequencerSiriAI/integration/ags_siri_bridge.h \
+	GSequencerSiriAI/integration/ags_siri_controller.h \
+	GSequencerSiriAI/integration/AgsSiriAIC.h
+
 libAgsSiriAI_a_SOURCES = \
+	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
 	GSequencerSiriAI/integration/ags_siri_bridge.c \
 	GSequencerSiriAI/integration/ags_siri_controller.m \
-	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
 	GSequencerSiriAI/integration/AgsSiriAIC.c \
-	GSequencerSiriAI/integration/AgsSiriAIC.h \
 	GSequencerSiriAI/integration/module.modulemap
 
 SWIFT_SOURCES = \
@@ -3794,7 +3799,10 @@ SWIFT_SOURCES = \
 	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIError.swift \
 	$(srcdir)/GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAITypes.swift \
 	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerIntents.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerEditorIntent.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerMachineIntent.swift \
 	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerProjectIntent.swift \
+	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerTransportIntent.swift \
 	$(srcdir)/GSequencerSiriAI/Sources/Intents/GSequencerTempoIntent.swift
 
 SWIFT_MODULE = GSequencerSiriAI
@@ -3848,9 +3856,11 @@ $(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
 	    -I$(PM_PATH) \
 	    -L$(top_builddir) \
 	    -L$(PM_PATH) \
+	    -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
 	    -lPackageDescription \
 	    -package-description-version 6.0 \
 	    -lAgsSiriAI \
+	    -lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
 	    -framework Foundation \
 	    -o $@
 

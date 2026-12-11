@@ -167,7 +167,7 @@ void
 ags_ipc_send_controller_init(AgsIPCSendController *ipc_send_controller)
 {
   g_object_set(ipc_send_controller,
-	       "context-path", "/send-to-ipc-message-queue",
+	       "context-path", "/send-to-message-queue",
 	       NULL);
 }
 

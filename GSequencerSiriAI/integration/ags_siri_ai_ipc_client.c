@@ -427,6 +427,32 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
   ags_siri_ai_ipc_client_set_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED);
 }
 
+void
+ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client)
+{
+  GRecMutex *siri_ai_ipc_client_mutex;
+
+  GError *error;
+  
+  if(!ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
+    return;
+  }
+
+  ags_siri_ai_ipc_client_unset_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED);
+
+  /* get siri ai IPC client mutex */
+  siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
+
+  /* create socket */
+  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+
+  error = NULL;
+  g_socket_close(siri_ai_ipc_client->unix_socket,
+		 &error);
+  
+  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);  
+}
+
 guchar*
 ags_siri_ai_ipc_client_slip_encode(guchar *ipc_buffer,
 				   guint buffer_length,
@@ -486,14 +512,24 @@ ags_siri_ai_ipc_client_slip_encode(guchar *ipc_buffer,
 
 void
 ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
+			     gchar *mime_header,
+			     gchar *method,
+			     gchar *context_path,
 			     gchar *buffer,
 			     gint buffer_length)
 {
+  gchar *header;
+  gchar *data;
   guchar *slip_buffer;
 
+  guint header_length;
+  guint data_length;
   guint slip_buffer_length;
   
-  if(!ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
+  if(!ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED) ||
+     mime_header == NULL ||
+     method == NULL ||
+     context_path == NULL){
     return;
   }
 
@@ -505,9 +541,24 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
     buffer_length = strlen(buffer);
   }
 
+  header_length = strlen(mime_header) + 1 + strlen("method=") + strlen(method) + 1 + strlen("context-path=") + strlen(context_path) + 2;
+
+  header = g_strdup_printf("%s\nmethod=%s\ncontext-path=%s\n\n",
+			   mime_header,
+			   method,
+			   context_path);
+
+  header_length = strlen(header);
+
+  data = g_strconcat(header,
+		     buffer,
+		     NULL);
+  
+  data_length = strlen(data);
+
   slip_buffer_length = 0;
-  slip_buffer = ags_siri_ai_ipc_client_slip_encode((guchar *) buffer,
-						   buffer_length,
+  slip_buffer = ags_siri_ai_ipc_client_slip_encode((guchar *) data,
+						   data_length,
 						   &slip_buffer_length);
 
   error = NULL;
@@ -526,6 +577,10 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
   if(bytes_sent != slip_buffer_length){
     g_warning("bytes sent doesn't match buffer length");
   }
+
+  g_free(header);
+  g_free(data);
+  g_free(slip_buffer);
 }
 
 /**

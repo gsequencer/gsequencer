@@ -50,9 +50,49 @@ AgsSiriAIStatus ags_siri_ai_preferences(void);
 AgsSiriAIStatus ags_siri_ai_about(void);
 
 AgsSiriAIStatus ags_siri_ai_quit(void);
+
+/* add machine */
+AgsSiriAIStatus ags_siri_ai_add_panel(void);
+
+AgsSiriAIStatus ags_siri_ai_add_spectrometer(void);
+
+AgsSiriAIStatus ags_siri_ai_add_equalizer(void);
+
+AgsSiriAIStatus ags_siri_ai_add_mixer(void);
+
+AgsSiriAIStatus ags_siri_ai_add_drum(void);
+
+AgsSiriAIStatus ags_siri_ai_add_hybrid_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_hybrid_fm_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_stargazer_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_quantum_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_raven_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_modular_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_abyss_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_sf2_synth(void);
+  
+AgsSiriAIStatus ags_siri_ai_add_sfz_synth(void);
+
+AgsSiriAIStatus ags_siri_ai_add_audiorec(void);
+
+/* editor control */
+AgsSiriAIStatus ags_siri_ai_show_notation_editor(void);
+  
+AgsSiriAIStatus ags_siri_ai_show_automation_editor(void);
+  
+AgsSiriAIStatus ags_siri_ai_show_wave_editor(void);
+  
+AgsSiriAIStatus ags_siri_ai_show_tempo_editor(void);
   
 /* playback control */
-AgsSiriAIStatus ags_siri_ai_play(void);
+AgsSiriAIStatus ags_siri_ai_start(void);
 AgsSiriAIStatus ags_siri_ai_stop(void);
 
 /* tempo control */

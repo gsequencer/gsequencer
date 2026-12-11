@@ -768,14 +768,25 @@ ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_contro
 					 AgsIPCConnection *ipc_connection,
 					 guchar *packet, gsize packet_size)
 {
+  AgsIPCMessage *ipc_message;
+  
   gsize offset;
 
   if(packet == NULL ||
      packet_size < 0){
     return(NULL);
   }
-  
-  //TODO:JK: implement me
+
+  ipc_message = ags_ipc_message_new();
+
+  g_object_set(ipc_message,
+	       "ipc-connection", ipc_connection,
+	       "message-size", packet_size,
+	       "message", packet,
+	       NULL);    
+
+  ags_ipc_front_controller_add_message(ipc_front_controller,
+				       (GObject *) ipc_message);
   
   return(NULL);
 }
