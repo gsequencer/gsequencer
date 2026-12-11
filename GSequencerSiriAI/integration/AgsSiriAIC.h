@@ -34,20 +34,29 @@ typedef enum {
 typedef struct {
     double tempo;
     int playing;
-    int recording;
     int connected;
 } AgsSiriAIState;
 
-/* Playback control */
+/* project control */
+AgsSiriAIStatus ags_siri_ai_open(char *filename);
+
+AgsSiriAIStatus ags_siri_ai_save(void);
+AgsSiriAIStatus ags_siri_ai_save_as(char *filename);
+  
+AgsSiriAIStatus ags_siri_ai_export(void);
+
+AgsSiriAIStatus ags_siri_ai_preferences(void);
+
+AgsSiriAIStatus ags_siri_ai_about(void);
+
+AgsSiriAIStatus ags_siri_ai_quit(void);
+  
+/* playback control */
 AgsSiriAIStatus ags_siri_ai_play(void);
 AgsSiriAIStatus ags_siri_ai_stop(void);
-AgsSiriAIStatus ags_siri_ai_pause(void);
 
-/* Tempo control */
+/* tempo control */
 AgsSiriAIStatus ags_siri_ai_set_tempo(double bpm);
-
-/* Recording control */
-AgsSiriAIStatus ags_siri_ai_record(void);
 
 /* Application state */
 AgsSiriAIStatus ags_siri_ai_get_state(AgsSiriAIState *state);

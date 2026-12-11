@@ -18,14 +18,14 @@ struct SetGSequencerTempoIntent: AppIntent {
     }
     
     func perform() async throws -> some IntentResult {
-        guard bpm >= 20 && bpm <= 999 else {
+        guard bpm >= 20 && bpm <= 240 else {
             throw GSequencerSiriAIBridgeError.executionFailed(
                 code: 1001
             )
         }
 
         let result = try await GSequencerSiriAIBridge.shared.execute(
-            command: "setTempo",
+            command: "set-tempo",
             parameters: [
                 "bpm": String(bpm)
             ]

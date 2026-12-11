@@ -27,6 +27,40 @@ public actor GSequencerSiriAIBridge {
     
     public init() {}
 
+    // MARK: - Project
+
+    public func open(filename: String) throws {
+        var charArray: [CChar] = Array(filename.utf8CString)
+
+        try check(status: ags_siri_ai_open(&charArray))
+    }
+
+    public func save() throws {
+        try check(status: ags_siri_ai_save())
+    }
+
+    public func save_as(filename: String) throws {
+        var charArray: [CChar] = Array(filename.utf8CString)
+        
+        try check(status: ags_siri_ai_save_as(&charArray))
+    }
+
+    public func export() throws {
+        try check(status: ags_siri_ai_export())
+    }
+
+    public func preferences() throws {
+        try check(status: ags_siri_ai_preferences())
+    }
+
+    public func about() throws {
+        try check(status: ags_siri_ai_about())
+    }
+
+    public func quit() throws {
+        try check(status: ags_siri_ai_quit())
+    }
+    
     // MARK: - Transport
 
     public func play() throws {
@@ -47,10 +81,23 @@ public actor GSequencerSiriAIBridge {
         try check(status: ags_siri_ai_set_tempo(bpm))
     }
 
-    public func status() throws {
-        var status: AgsSiriAIState = AgsSiriAIState()
+    public func status() throws -> AgsSiriAIState {
+        var app_status: (AgsSiriAIState);
+
+        app_status = AgsSiriAIState(
+                tempo: 120.0,
+                playing: 0,
+                connected: 0
+                         );
         
-        try check(status: ags_siri_ai_get_state(&status))
+        try check(status: ags_siri_ai_get_state(&app_status))
+
+        
+        return AgsSiriAIState(
+            tempo: app_status.tempo,
+            playing: app_status.playing,
+            connected: app_status.connected
+        )
     }
     
     // MARK: - C status conversion
@@ -78,13 +125,34 @@ public actor GSequencerSiriAIBridge {
 
     public func execute(command: String, parameters: [String: Any]) throws -> [String: Any]  {
         switch command.lowercased() {
+        case "open":
+            try open(filename: ((parameters["filename"] as? String) ?? "~/Music/GSequencer/workspace/default/gsequencer-default.xml"));
+            
+        case "save":
+            try save()
+            
+        case "save-as":
+            try save_as(filename: ((parameters["filename"] as? String) ?? "~/Music/GSequencer/workspace/default/gsequencer-default.xml"));
+            
+        case "export":
+            try export()
+            
+        case "preferences":
+            try preferences()
+            
+        case "about":
+            try about()
+            
+        case "quit":
+            try quit()
+            
         case "play":
             try play()
             
         case "stop":
             try stop()
 
-        case "setTempo":
+        case "set-tempo":
             try setTempo(bpm: ((parameters["bpm"] as? Double) ?? 120.0))
 
         case "status":
