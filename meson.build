@@ -73,7 +73,7 @@ if host_machine.system() == 'darwin'
     crypt_dependency = declare_dependency()
     uuid_dependency = declare_dependency()
 else
-    crypt_dependency = cc.find_library('crypt', required: true)
+    crypt_dependency = compiler.find_library('crypt', required: true)
     uuid_dependency = compiler.find_library('uuid', required: true)
 endif
 lv2_dependency = dependency('lv2')
