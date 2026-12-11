@@ -22,6 +22,62 @@
 #include <stddef.h>
 
 AgsSiriAIStatus
+ags_siri_ai_open(char *filename)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_save(void)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_save_as(char *filename)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_export(void)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_preferences(void)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_about(void)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_quit(void)
+{
+  //TODO:JK: implement me
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
 ags_siri_ai_play(void)
 {
   /* TODO: Dispatch play command to GSequencer. */
@@ -36,24 +92,12 @@ ags_siri_ai_stop(void)
 }
 
 AgsSiriAIStatus
-ags_siri_ai_pause(void)
-{
-  return AGS_SIRI_AI_NOT_CONNECTED;
-}
-
-AgsSiriAIStatus
 ags_siri_ai_set_tempo(double bpm)
 {
   if (bpm < 1.0 || bpm > 240.0) {
     return AGS_SIRI_AI_INVALID_ARGUMENT;
   }
 
-  return AGS_SIRI_AI_NOT_CONNECTED;
-}
-
-AgsSiriAIStatus
-ags_siri_ai_record(void)
-{
   return AGS_SIRI_AI_NOT_CONNECTED;
 }
 

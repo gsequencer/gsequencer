@@ -306,7 +306,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
   }
 
   if(root_node->type != XML_ELEMENT_NODE ||
-     (!xmlStrncmp(root_node, "ags-ipc-send", 13)) == FALSE){
+     (!xmlStrncmp(root_node->name, "ags-ipc-send", 13)) == FALSE){
     return(NULL);
   }
 
@@ -519,9 +519,6 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		ags_message_delivery_add_message_envelope(message_delivery,
 							  "libags",
 							  (GObject *) message);
-
-		g_list_free_full(start_message_queue,
-				 (GDestroyNotify) g_object_unref);
 	      }
 
 	      xmlFree(action);
@@ -536,6 +533,13 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
     
     message_list_node = message_list_node->next;
   }
+
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+  
+  g_list_free_full(start_message_queue,
+		   (GDestroyNotify) g_object_unref);
   
   return(start_response);
 }

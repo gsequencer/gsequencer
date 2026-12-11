@@ -69,7 +69,7 @@ struct SaveAsGSequencerIntent: AppIntent {
         }
         
         let result = try await GSequencerSiriAIBridge.shared.execute(
-                         command: "saveAs",
+                         command: "save-as",
                          parameters: params
                      )
         
