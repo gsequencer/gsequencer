@@ -81,7 +81,7 @@ struct _AgsIPCServer
 
 struct _AgsIPCServerClass
 {
-  GObject gobject;
+  GObjectClass gobject;
 
   void (*start)(AgsIPCServer *ipc_server);
   void (*stop)(AgsIPCServer *ipc_server);
