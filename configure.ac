@@ -268,6 +268,7 @@ AC_ARG_WITH([tooltips],
             [with_tooltips=no])
 
 # Checks for programs.
+AC_PROG_OBJC
 AC_PROG_CXX
 AC_PROG_AWK
 AC_PROG_CC
@@ -1081,7 +1082,6 @@ AS_IF([test "x$LIBGSEQUENCER_API_DIR" != x],
 gl_INIT
 
 AS_IF([test "x$enable_swift" = "xyes"], [
-  AC_PROG_OBJC
   AC_PATH_PROG([SWIFTC], [swiftc])
   AC_PATH_PROG([SWIFT], [swift])
 
