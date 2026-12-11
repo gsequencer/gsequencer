@@ -1088,10 +1088,11 @@ AS_IF([test "x$enable_swift" = "xyes"], [
   AS_IF([test -z "$SWIFT"], [
     AC_MSG_ERROR([Swift compiler not found])
   ])
+  
+  AC_SUBST([SWIFT])
 ])
 
 AM_CONDITIONAL([BUILD_SWIFT], [test "x$enable_swift" = "xyes"])
-AC_SUBST([SWIFT])
 
 # AM_EXTRA_RECURSIVE_TARGETS([ags-docs])
 AC_CONFIG_FILES([
