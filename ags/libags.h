@@ -88,7 +88,6 @@
 #include <ags/thread/ags_ipc_connection.h>
 #include <ags/thread/ags_ipc_message.h>
 #include <ags/thread/ags_ipc_response.h>
-#include <ags/thread/ags_ipc_message_queue.h>
 #include <ags/thread/ags_ipc_util.h>
 #include <ags/thread/controller/ags_ipc_controller.h>
 #include <ags/thread/controller/ags_ipc_front_controller.h>

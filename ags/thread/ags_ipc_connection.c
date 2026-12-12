@@ -1082,7 +1082,7 @@ ags_ipc_connection_close(AgsIPCConnection *ipc_connection)
 
 /**
  * ags_ipc_connection_new:
- * @ipc_server: the #AgsIPCMessageQueue
+ * @ipc_server: the #AgsIPCServer
  * 
  * Creates a new instance of #AgsIPCConnection
  *
