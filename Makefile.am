@@ -1265,7 +1265,6 @@ libags_thread_h_sources = \
 	ags/thread/ags_ipc_connection.h \
 	ags/thread/ags_ipc_message.h \
 	ags/thread/ags_ipc_response.h \
-	ags/thread/ags_ipc_message_queue.h \
 	ags/thread/ags_ipc_util.h \
 	ags/thread/controller/ags_ipc_controller.h \
 	ags/thread/controller/ags_ipc_front_controller.h \
@@ -1295,7 +1294,6 @@ libags_thread_c_sources = \
 	ags/thread/ags_ipc_connection.c \
 	ags/thread/ags_ipc_message.c \
 	ags/thread/ags_ipc_response.c \
-	ags/thread/ags_ipc_message_queue.c \
 	ags/thread/ags_ipc_util.c \
 	ags/thread/controller/ags_ipc_controller.c \
 	ags/thread/controller/ags_ipc_front_controller.c \
@@ -3780,6 +3778,7 @@ libAgsSiriAI_a_LDFLAGS = $(LDFLAGS) $(GOBJECT_LIBS)
 libAgsSiriAI_a_LIBADD = 
 
 EXTRA_DIST += \
+	GSequencerSiriAI/Package.swift \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h \
 	GSequencerSiriAI/integration/ags_siri_bridge.h \
 	GSequencerSiriAI/integration/ags_siri_controller.h \
@@ -3832,13 +3831,17 @@ output-file-map.json: $(SWIFT_SOURCES)
 
 all-local: $(SWIFT_LIBRARY)
 
+# GSequencerSiriAI/Package.swift
+# -I$(PM_PATH)
+# -L$(PM_PATH)
+
 $(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
 	$(SWIFTC) \
 	    -swift-version 6 \
 	    -language-mode 5 \
 	    -target $(XCODE_ARCH)-apple-macosx26.0 \
 	    -parse-as-library \
-	    -c $(top_srcdir)/GSequencerSiriAI/Package.swift $(SWIFT_SOURCES) \
+	    -c $(SWIFT_SOURCES) \
 	    -emit-library \
 	    -emit-module \
 	    -emit-module-interface \
@@ -3853,9 +3856,7 @@ $(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
 	    -sanitize=address \
 	    -Xcc -fsanitize=address \
 	    -I$(top_srcdir)/GSequencerSiriAI/integration \
-	    -I$(PM_PATH) \
 	    -L$(top_builddir) \
-	    -L$(PM_PATH) \
 	    -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
 	    -lPackageDescription \
 	    -package-description-version 6.0 \

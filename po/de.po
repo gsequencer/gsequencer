@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gsequencer 3.7.24\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 16:01+0100\n"
+"POT-Creation-Date: 2026-12-12 01:03+0100\n"
 "PO-Revision-Date: 2021-01-03 08:52+0100\n"
 "Last-Translator: Joël Krähemann <jkraehemann@gmail.com>\n"
 "Language-Team: Deutsch <jkraehemann@gmail.com>\n"
@@ -238,21 +238,21 @@ msgstr "Eingang"
 msgid "bulk input"
 msgstr "Eingabe verknüpfen"
 
-#: ags/app/ags_gsequencer_application_context.c:4075
+#: ags/app/ags_gsequencer_application_context.c:4170
 #, c-format
 msgid "unknown soundcard backend - %s"
 msgstr "unbekannte Soundkarten Schnittstelle - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4086
+#: ags/app/ags_gsequencer_application_context.c:4181
 msgid "unknown soundcard backend - NULL"
 msgstr "unbekannte Soundkarten Schnittstelle - NULL"
 
-#: ags/app/ags_gsequencer_application_context.c:4284
+#: ags/app/ags_gsequencer_application_context.c:4379
 #, c-format
 msgid "unknown sequencer backend - %s"
 msgstr "unbekannte Sequenzer Schnittstelle - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4294
+#: ags/app/ags_gsequencer_application_context.c:4389
 msgid "unknown sequencer backend - NULL"
 msgstr "unbekannte Sequenzer Schnittstelle - NULL"
 
@@ -632,7 +632,7 @@ msgid "position tool"
 msgstr "positioniere x"
 
 #: ags/app/editor/ags_composite_toolbar.c:1000
-#: ags/app/ags_gsequencer_application.c:888
+#: ags/app/ags_gsequencer_application.c:889
 #, fuzzy
 msgid "Edit"
 msgstr "_Bearbeiten"
@@ -1166,125 +1166,125 @@ msgstr ""
 msgid "exclude sequencers"
 msgstr "ausschliessen der Sequenzern"
 
-#: ags/app/ags_gsequencer_application.c:796
+#: ags/app/ags_gsequencer_application.c:797
 #, fuzzy
 msgid "Open"
 msgstr "_Öffnen"
 
-#: ags/app/ags_gsequencer_application.c:801
+#: ags/app/ags_gsequencer_application.c:802
 #, fuzzy
 msgid "Save"
 msgstr "_Speichern"
 
-#: ags/app/ags_gsequencer_application.c:806
+#: ags/app/ags_gsequencer_application.c:807
 msgid "Save as"
 msgstr "Speichern unter"
 
-#: ags/app/ags_gsequencer_application.c:811
+#: ags/app/ags_gsequencer_application.c:812
 #, fuzzy
 msgid "Export"
 msgstr "exportieren"
 
-#: ags/app/ags_gsequencer_application.c:816
+#: ags/app/ags_gsequencer_application.c:817
 #, fuzzy
 msgid "Quit"
 msgstr "Beenden"
 
-#: ags/app/ags_gsequencer_application.c:823
+#: ags/app/ags_gsequencer_application.c:824
 #, fuzzy
 msgid "File"
 msgstr "_Datei"
 
-#: ags/app/ags_gsequencer_application.c:837
+#: ags/app/ags_gsequencer_application.c:838
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: ags/app/ags_gsequencer_application.c:841
+#: ags/app/ags_gsequencer_application.c:842
 #, fuzzy
 msgid "Notation"
 msgstr "Notation"
 
-#: ags/app/ags_gsequencer_application.c:846
+#: ags/app/ags_gsequencer_application.c:847
 msgid "Automation"
 msgstr "Automation"
 
-#: ags/app/ags_gsequencer_application.c:851
+#: ags/app/ags_gsequencer_application.c:852
 msgid "Wave"
 msgstr "Wellenform"
 
-#: ags/app/ags_gsequencer_application.c:858
+#: ags/app/ags_gsequencer_application.c:859
 msgid "Sheet"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:864
+#: ags/app/ags_gsequencer_application.c:865
 msgid "Tempo"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:869
+#: ags/app/ags_gsequencer_application.c:870
 msgid "Meta-data"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:874
+#: ags/app/ags_gsequencer_application.c:875
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: ags/app/ags_gsequencer_application.c:880
+#: ags/app/ags_gsequencer_application.c:881
 msgid "Downloads"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:894
-#: ags/app/ags_gsequencer_application.c:1163
+#: ags/app/ags_gsequencer_application.c:895
+#: ags/app/ags_gsequencer_application.c:1164
 #, fuzzy
 msgid "SMF import"
 msgstr "MIDI importieren"
 
-#: ags/app/ags_gsequencer_application.c:899
-#: ags/app/ags_gsequencer_application.c:1172
+#: ags/app/ags_gsequencer_application.c:900
+#: ags/app/ags_gsequencer_application.c:1173
 #, fuzzy
 msgid "SMF export"
 msgstr "MIDI exportieren"
 
-#: ags/app/ags_gsequencer_application.c:906
+#: ags/app/ags_gsequencer_application.c:907
 #, fuzzy
 msgid "MIDI"
 msgstr "MIDI Karte"
 
-#: ags/app/ags_gsequencer_application.c:917
+#: ags/app/ags_gsequencer_application.c:918
 msgid "Window"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:924
-#: ags/app/ags_gsequencer_application.c:936
+#: ags/app/ags_gsequencer_application.c:925
+#: ags/app/ags_gsequencer_application.c:937
 #, fuzzy
 msgid "Help"
 msgstr "_Hilfe"
 
-#: ags/app/ags_gsequencer_application.c:929
+#: ags/app/ags_gsequencer_application.c:930
 msgid "About"
 msgstr "Über"
 
-#: ags/app/ags_gsequencer_application.c:1117
+#: ags/app/ags_gsequencer_application.c:1118
 msgid "application window"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:1125 ags/app/ags_preferences.c:230
+#: ags/app/ags_gsequencer_application.c:1126 ags/app/ags_preferences.c:230
 msgid "preferences"
 msgstr "Einstellungen"
 
-#: ags/app/ags_gsequencer_application.c:1135
+#: ags/app/ags_gsequencer_application.c:1136
 msgid "sample downloads"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:1145
+#: ags/app/ags_gsequencer_application.c:1146
 msgid "meta-data"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:1154
+#: ags/app/ags_gsequencer_application.c:1155
 #, fuzzy
 msgid "audio export"
 msgstr "Audio exportieren"
 
-#: ags/app/ags_gsequencer_application.c:1181
+#: ags/app/ags_gsequencer_application.c:1182
 msgid "help"
 msgstr ""
 
@@ -1318,7 +1318,7 @@ msgstr "Kanal grösse anpassen"
 msgid "open file"
 msgstr "Öffne Datei"
 
-#: ags/app/ags_app_action_util.c:677
+#: ags/app/ags_app_action_util.c:804
 #, fuzzy
 msgid "save file as"
 msgstr "Speichern unter"

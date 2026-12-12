@@ -95,6 +95,9 @@ void ags_app_action_util_edit_sheet();
 void ags_app_action_util_edit_meta();
 void ags_app_action_util_edit_tempo();
 
+void ags_app_action_util_start();
+void ags_app_action_util_stop();
+
 G_END_DECLS
 
 #endif /*__AGS_APP_ACTION_UTIL_H__*/

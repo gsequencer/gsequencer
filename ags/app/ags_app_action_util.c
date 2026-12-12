@@ -2640,3 +2640,33 @@ ags_app_action_util_edit_tempo()
 
   gtk_widget_queue_draw(GTK_WIDGET(composite_editor->tempo_edit->drawing_area));
 }
+
+void
+ags_app_action_util_start()
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_toggle_button_set_active(window->navigation->play,
+			       TRUE);
+}
+
+void
+ags_app_action_util_stop()
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  g_signal_emit_by_name(window->navigation->stop,
+			"activate");
+}

@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gsequencer 8.3.12\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
-"POT-Creation-Date: 2026-12-03 16:01+0100\n"
+"POT-Creation-Date: 2026-12-12 01:03+0100\n"
 "PO-Revision-Date: 2026-04-12 06:57+0200\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: \n"
@@ -229,21 +229,21 @@ msgstr "შეტანა"
 msgid "bulk input"
 msgstr "მასიური შემოტანა"
 
-#: ags/app/ags_gsequencer_application_context.c:4075
+#: ags/app/ags_gsequencer_application_context.c:4170
 #, c-format
 msgid "unknown soundcard backend - %s"
 msgstr "უცნობი ხმის ბარათის უკანაბოლო - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4086
+#: ags/app/ags_gsequencer_application_context.c:4181
 msgid "unknown soundcard backend - NULL"
 msgstr "უცნობი ხმის ბარათის უკანაბოლო - NULL"
 
-#: ags/app/ags_gsequencer_application_context.c:4284
+#: ags/app/ags_gsequencer_application_context.c:4379
 #, c-format
 msgid "unknown sequencer backend - %s"
 msgstr "უცნობი სეკვენსერის უკანაბოლო - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4294
+#: ags/app/ags_gsequencer_application_context.c:4389
 msgid "unknown sequencer backend - NULL"
 msgstr "უცნობი სეკვენსერის უკანაბოლო - NULL"
 
@@ -614,7 +614,7 @@ msgid "position tool"
 msgstr "მოთავსების ხელსაწყო"
 
 #: ags/app/editor/ags_composite_toolbar.c:1000
-#: ags/app/ags_gsequencer_application.c:888
+#: ags/app/ags_gsequencer_application.c:889
 msgid "Edit"
 msgstr "ჩასწორება"
 
@@ -1124,114 +1124,114 @@ msgstr "ავტოგადახვევა"
 msgid "exclude sequencers"
 msgstr "სეკვენსერების გამორიცხვა"
 
-#: ags/app/ags_gsequencer_application.c:796
+#: ags/app/ags_gsequencer_application.c:797
 msgid "Open"
 msgstr "გახსნა"
 
-#: ags/app/ags_gsequencer_application.c:801
+#: ags/app/ags_gsequencer_application.c:802
 msgid "Save"
 msgstr "შენახვა"
 
-#: ags/app/ags_gsequencer_application.c:806
+#: ags/app/ags_gsequencer_application.c:807
 msgid "Save as"
 msgstr "შენახვა, როგორც"
 
-#: ags/app/ags_gsequencer_application.c:811
+#: ags/app/ags_gsequencer_application.c:812
 msgid "Export"
 msgstr "გატანა"
 
-#: ags/app/ags_gsequencer_application.c:816
+#: ags/app/ags_gsequencer_application.c:817
 msgid "Quit"
 msgstr "გასვლა"
 
-#: ags/app/ags_gsequencer_application.c:823
+#: ags/app/ags_gsequencer_application.c:824
 msgid "File"
 msgstr "ფაილი"
 
-#: ags/app/ags_gsequencer_application.c:837
+#: ags/app/ags_gsequencer_application.c:838
 msgid "Add"
 msgstr "დამატება"
 
-#: ags/app/ags_gsequencer_application.c:841
+#: ags/app/ags_gsequencer_application.c:842
 msgid "Notation"
 msgstr "ნოტაცია"
 
-#: ags/app/ags_gsequencer_application.c:846
+#: ags/app/ags_gsequencer_application.c:847
 msgid "Automation"
 msgstr "ავტომატიზაცია"
 
-#: ags/app/ags_gsequencer_application.c:851
+#: ags/app/ags_gsequencer_application.c:852
 msgid "Wave"
 msgstr "ტალღა"
 
-#: ags/app/ags_gsequencer_application.c:858
+#: ags/app/ags_gsequencer_application.c:859
 msgid "Sheet"
 msgstr "ფურცელი"
 
-#: ags/app/ags_gsequencer_application.c:864
+#: ags/app/ags_gsequencer_application.c:865
 msgid "Tempo"
 msgstr "ტემპი"
 
-#: ags/app/ags_gsequencer_application.c:869
+#: ags/app/ags_gsequencer_application.c:870
 msgid "Meta-data"
 msgstr "მეტამონაცემები"
 
-#: ags/app/ags_gsequencer_application.c:874
+#: ags/app/ags_gsequencer_application.c:875
 msgid "Preferences"
 msgstr "მორგება"
 
-#: ags/app/ags_gsequencer_application.c:880
+#: ags/app/ags_gsequencer_application.c:881
 msgid "Downloads"
 msgstr "გადმოწერები"
 
-#: ags/app/ags_gsequencer_application.c:894
-#: ags/app/ags_gsequencer_application.c:1163
+#: ags/app/ags_gsequencer_application.c:895
+#: ags/app/ags_gsequencer_application.c:1164
 msgid "SMF import"
 msgstr "SMF-ის შემოტანა"
 
-#: ags/app/ags_gsequencer_application.c:899
-#: ags/app/ags_gsequencer_application.c:1172
+#: ags/app/ags_gsequencer_application.c:900
+#: ags/app/ags_gsequencer_application.c:1173
 msgid "SMF export"
 msgstr "SMF-ის გატანა"
 
-#: ags/app/ags_gsequencer_application.c:906
+#: ags/app/ags_gsequencer_application.c:907
 msgid "MIDI"
 msgstr "MIDI"
 
-#: ags/app/ags_gsequencer_application.c:917
+#: ags/app/ags_gsequencer_application.c:918
 msgid "Window"
 msgstr "ფანჯარა"
 
-#: ags/app/ags_gsequencer_application.c:924
-#: ags/app/ags_gsequencer_application.c:936
+#: ags/app/ags_gsequencer_application.c:925
+#: ags/app/ags_gsequencer_application.c:937
 msgid "Help"
 msgstr "დახმარება"
 
-#: ags/app/ags_gsequencer_application.c:929
+#: ags/app/ags_gsequencer_application.c:930
 msgid "About"
 msgstr "შესახებ"
 
-#: ags/app/ags_gsequencer_application.c:1117
+#: ags/app/ags_gsequencer_application.c:1118
 msgid "application window"
 msgstr "აპლიკაციის ფანჯარა"
 
-#: ags/app/ags_gsequencer_application.c:1125 ags/app/ags_preferences.c:230
+#: ags/app/ags_gsequencer_application.c:1126 ags/app/ags_preferences.c:230
 msgid "preferences"
 msgstr "მორგება"
 
-#: ags/app/ags_gsequencer_application.c:1135
+#: ags/app/ags_gsequencer_application.c:1136
 msgid "sample downloads"
 msgstr ""
 
-#: ags/app/ags_gsequencer_application.c:1145
+#: ags/app/ags_gsequencer_application.c:1146
 msgid "meta-data"
 msgstr "მეტამონაცემები"
 
-#: ags/app/ags_gsequencer_application.c:1154
+#: ags/app/ags_gsequencer_application.c:1155
 msgid "audio export"
 msgstr "აუდიოს გატანა"
 
-#: ags/app/ags_gsequencer_application.c:1181
+#: ags/app/ags_gsequencer_application.c:1182
 msgid "help"
 msgstr "დახმარება"
 
@@ -1264,7 +1264,7 @@ msgstr "არხის ზომების შეცვლა"
 msgid "open file"
 msgstr "ფაილის გახსნა"
 
-#: ags/app/ags_app_action_util.c:677
+#: ags/app/ags_app_action_util.c:804
 msgid "save file as"
 msgstr "ფაილის შენახვა, როგორც"
 
