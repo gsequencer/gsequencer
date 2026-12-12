@@ -3765,8 +3765,9 @@ EXTRA_DIST += \
 
 EXTRA_DIST += \
 	protocols.json \
-	GSequencerSiriAI/Artifacts/info.json \
-	GSequencerSiriAI/Artifacts/module.modulemap
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/info.json \
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/AgsSiriAIC.h \
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/module.modulemap
 
 EXTRA_DIST += \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
@@ -3774,9 +3775,6 @@ EXTRA_DIST += \
 	GSequencerSiriAI/integration/ags_siri_controller.m \
 	GSequencerSiriAI/integration/AgsSiriAIC.c \
 	GSequencerSiriAI/integration/module.modulemap
-
-EXTRA_DIST += \
-	GSequencerSiriAI/GSequencerSiriAI/Package.swift
 
 EXTRA_DIST += \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerCommand.swift \
@@ -3790,10 +3788,6 @@ EXTRA_DIST += \
 	GSequencerSiriAI/Sources/Intents/GSequencerProjectIntent.swift \
 	GSequencerSiriAI/Sources/Intents/GSequencerTransportIntent.swift \
 	GSequencerSiriAI/Sources/Intents/GSequencerTempoIntent.swift
-
-EXTRA_DIST += \
-    GSequencerSiriAI/Artifacts/info.json \
-    GSequencerSiriAI/Artifacts/module.modulemap
 
 if BUILD_SWIFT
 
