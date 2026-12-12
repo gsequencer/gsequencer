@@ -158,7 +158,7 @@ ags_ipc_connection_class_init(AgsIPCConnectionClass *ipc_connection)
    *
    * The assigned #AgsIPCServer.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_object("ipc-server",
 				   i18n_pspec("assigned IPC server"),
@@ -185,7 +185,7 @@ ags_ipc_connection_class_init(AgsIPCConnectionClass *ipc_connection)
    *
    * Returns: byte array read or %NULL if no data available
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_connection_signals[READ_BYTES] =
     g_signal_new("read-bytes",
@@ -206,7 +206,7 @@ ags_ipc_connection_class_init(AgsIPCConnectionClass *ipc_connection)
    *
    * Returns: the count bytes written
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_connection_signals[WRITE_RESPONSE] =
     g_signal_new("write-response",
@@ -224,7 +224,7 @@ ags_ipc_connection_class_init(AgsIPCConnectionClass *ipc_connection)
    *
    * The ::close signal is emited as closing the file descriptor.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_connection_signals[CLOSE] =
     g_signal_new("close",
@@ -423,7 +423,7 @@ ags_ipc_connection_finalize(GObject *gobject)
  * 
  * Returns: %TRUE if flags are set, else %FALSE
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_connection_test_flags(AgsIPCConnection *ipc_connection, AgsIPCConnectionFlags flags)
@@ -456,7 +456,7 @@ ags_ipc_connection_test_flags(AgsIPCConnection *ipc_connection, AgsIPCConnection
  *
  * Set flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_connection_set_flags(AgsIPCConnection *ipc_connection, AgsIPCConnectionFlags flags)
@@ -485,7 +485,7 @@ ags_ipc_connection_set_flags(AgsIPCConnection *ipc_connection, AgsIPCConnectionF
  *
  * Unset flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_connection_unset_flags(AgsIPCConnection *ipc_connection, AgsIPCConnectionFlags flags)
@@ -516,7 +516,7 @@ ags_ipc_connection_unset_flags(AgsIPCConnection *ipc_connection, AgsIPCConnectio
  * 
  * Returns: %TRUE if timeout expired, otherwise %FALSE
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_connection_timeout_expired(struct timespec *start_time,
@@ -895,7 +895,7 @@ ags_ipc_connection_real_read_bytes(AgsIPCConnection *ipc_connection,
  * 
  * Returns: byte array read or %NULL if no data available
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 guchar*
 ags_ipc_connection_read_bytes(AgsIPCConnection *ipc_connection,
@@ -1005,7 +1005,7 @@ ags_ipc_connection_real_write_response(AgsIPCConnection *ipc_connection,
  * 
  * Returns: the count of bytes written
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gint64
 ags_ipc_connection_write_response(AgsIPCConnection *ipc_connection,
@@ -1067,7 +1067,7 @@ ags_ipc_connection_real_close(AgsIPCConnection *ipc_connection)
  * 
  * Close @ipc_connection.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_connection_close(AgsIPCConnection *ipc_connection)
@@ -1082,13 +1082,13 @@ ags_ipc_connection_close(AgsIPCConnection *ipc_connection)
 
 /**
  * ags_ipc_connection_new:
- * @ipc_server: the #AgsIPCMessageQueue
+ * @ipc_server: the #AgsIPCServer
  * 
  * Creates a new instance of #AgsIPCConnection
  *
  * Returns: the new #AgsIPCConnection
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCConnection*
 ags_ipc_connection_new(GObject *ipc_server)

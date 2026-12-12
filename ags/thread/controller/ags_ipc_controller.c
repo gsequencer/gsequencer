@@ -111,7 +111,7 @@ ags_ipc_controller_class_init(AgsIPCControllerClass *ipc_controller)
    *
    * The assigned #AgsIPCServer
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_object("ipc-server",
 				   i18n("assigned ipc server"),
@@ -127,7 +127,7 @@ ags_ipc_controller_class_init(AgsIPCControllerClass *ipc_controller)
    *
    * The context path provided.
    * 
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   param_spec = g_param_spec_string("context-path",
 				   i18n_pspec("context path to provide"),
@@ -291,7 +291,7 @@ ags_ipc_controller_finalize(GObject *gobject)
  * 
  * Returns: the #AgsIPCController
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCController*
 ags_ipc_controller_new()

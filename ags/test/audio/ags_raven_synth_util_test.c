@@ -130,6 +130,7 @@ void ags_raven_synth_util_test_compute_impulse_complex();
 
 #define AGS_RAVEN_SYNTH_UTIL_TEST_FRAME_COUNT (3192)
 #define AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET (64)
+#define AGS_RAVEN_SYNTH_UTIL_TEST_OFFSET_256TH (1024)
 
 /* The suite initialization function.
  * Opens the temporary file used by the tests.

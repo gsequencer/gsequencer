@@ -168,7 +168,7 @@ ags_ipc_front_controller_class_init(AgsIPCFrontControllerClass *ipc_front_contro
    *
    * The ::start-delegate signal is emited during start of delegating messages.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_front_controller_signals[START_DELEGATE] =
     g_signal_new("start-delegate",
@@ -185,7 +185,7 @@ ags_ipc_front_controller_class_init(AgsIPCFrontControllerClass *ipc_front_contro
    *
    * The ::stop-delegate signal is emited during stop of delegating messages.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_front_controller_signals[STOP_DELEGATE] =
     g_signal_new("stop-delegate",
@@ -205,7 +205,7 @@ ags_ipc_front_controller_class_init(AgsIPCFrontControllerClass *ipc_front_contro
    *
    * The ::do-request signal is emited during do request of front controller.
    *
-   * Since: 9.5.1
+   * Since: 9.6.0
    */
   ipc_front_controller_signals[DO_REQUEST] =
     g_signal_new("do-request",
@@ -523,7 +523,7 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
  * 
  * Returns: %TRUE if flags are set, else %FALSE
  *
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gboolean
 ags_ipc_front_controller_test_flags(AgsIPCFrontController *ipc_front_controller, AgsIPCFrontControllerFlags flags)
@@ -556,7 +556,7 @@ ags_ipc_front_controller_test_flags(AgsIPCFrontController *ipc_front_controller,
  *
  * Set flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_set_flags(AgsIPCFrontController *ipc_front_controller, AgsIPCFrontControllerFlags flags)
@@ -585,7 +585,7 @@ ags_ipc_front_controller_set_flags(AgsIPCFrontController *ipc_front_controller, 
  *
  * Unset flags.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_unset_flags(AgsIPCFrontController *ipc_front_controller, AgsIPCFrontControllerFlags flags)
@@ -614,7 +614,7 @@ ags_ipc_front_controller_unset_flags(AgsIPCFrontController *ipc_front_controller
  * 
  * Add @message to @ipc_front_controller.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_add_message(AgsIPCFrontController *ipc_front_controller,
@@ -649,7 +649,7 @@ ags_ipc_front_controller_add_message(AgsIPCFrontController *ipc_front_controller
  * 
  * Remove @message from @ipc_front_controller.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_remove_message(AgsIPCFrontController *ipc_front_controller,
@@ -710,7 +710,7 @@ ags_ipc_front_controller_real_start_delegate(AgsIPCFrontController *ipc_front_co
  * 
  * Start delegating.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_start_delegate(AgsIPCFrontController *ipc_front_controller)
@@ -749,7 +749,7 @@ ags_ipc_front_controller_real_stop_delegate(AgsIPCFrontController *ipc_front_con
  * 
  * Stop delegating.
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 void
 ags_ipc_front_controller_stop_delegate(AgsIPCFrontController *ipc_front_controller)
@@ -768,14 +768,25 @@ ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_contro
 					 AgsIPCConnection *ipc_connection,
 					 guchar *packet, gsize packet_size)
 {
+  AgsIPCMessage *ipc_message;
+  
   gsize offset;
 
   if(packet == NULL ||
      packet_size < 0){
     return(NULL);
   }
-  
-  //TODO:JK: implement me
+
+  ipc_message = ags_ipc_message_new();
+
+  g_object_set(ipc_message,
+	       "ipc-connection", ipc_connection,
+	       "message-size", packet_size,
+	       "message", packet,
+	       NULL);    
+
+  ags_ipc_front_controller_add_message(ipc_front_controller,
+				       (GObject *) ipc_message);
   
   return(NULL);
 }
@@ -791,7 +802,7 @@ ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_contro
  * 
  * Returns: %NULL
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 gpointer
 ags_ipc_front_controller_do_request(AgsIPCFrontController *ipc_front_controller,
@@ -822,7 +833,7 @@ ags_ipc_front_controller_do_request(AgsIPCFrontController *ipc_front_controller,
  * 
  * Returns: the #AgsIPCFrontController
  * 
- * Since: 9.5.1
+ * Since: 9.6.0
  */
 AgsIPCFrontController*
 ags_ipc_front_controller_new()

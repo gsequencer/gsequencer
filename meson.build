@@ -9,7 +9,7 @@ project('gsequencer', 'c', 'cpp',
         license: 'GPL3',
         default_options: [ 'buildtype=release', 'c_std=gnu11'],
         meson_version: '>=0.56.0',
-        version: '9.5.0')
+        version: '9.6.0')
 
 #note:jk: specify --buildtype=debug if needed
 gsequencer_debug = get_option('buildtype').contains('debug')
@@ -67,8 +67,13 @@ if gsequencer_debug
 endif
 m_dependency = compiler.find_library('m', required: true)
 dl_dependency = compiler.find_library('dl', required: true)
-crypt_dependency = compiler.find_library('crypt', required: true)
-uuid_dependency = compiler.find_library('uuid', required: true)
+if host_machine.system() == 'darwin'
+    crypt_dependency = declare_dependency()
+    uuid_dependency = declare_dependency()
+else
+    crypt_dependency = compiler.find_library('crypt', required: true)
+    uuid_dependency = compiler.find_library('uuid', required: true)
+endif
 lv2_dependency = dependency('lv2')
 
 includes = include_directories(

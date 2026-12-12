@@ -8,10 +8,10 @@
 # Process this file with autoconf to produce a configure script.
 
 LT_CURRENT=9
-LT_REVISION=5
+LT_REVISION=6
 LT_AGE=0
 
-m4_define([ags_version], [9.5.0])
+m4_define([ags_version], [9.6.0])
 
 AC_PREREQ([2.69])
 AC_INIT([gsequencer],m4_defn([ags_version]),[jkraehemann@gmail.com])
@@ -268,6 +268,7 @@ AC_ARG_WITH([tooltips],
             [with_tooltips=no])
 
 # Checks for programs.
+AC_PROG_OBJC
 AC_PROG_CXX
 AC_PROG_AWK
 AC_PROG_CC
@@ -1081,17 +1082,17 @@ AS_IF([test "x$LIBGSEQUENCER_API_DIR" != x],
 gl_INIT
 
 AS_IF([test "x$enable_swift" = "xyes"], [
-  AC_PROG_OBJC
   AC_PATH_PROG([SWIFTC], [swiftc])
   AC_PATH_PROG([SWIFT], [swift])
 
   AS_IF([test -z "$SWIFT"], [
     AC_MSG_ERROR([Swift compiler not found])
   ])
+  
+  AC_SUBST([SWIFT])
 ])
 
 AM_CONDITIONAL([BUILD_SWIFT], [test "x$enable_swift" = "xyes"])
-AC_SUBST([SWIFT])
 
 # AM_EXTRA_RECURSIVE_TARGETS([ags-docs])
 AC_CONFIG_FILES([

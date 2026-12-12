@@ -28,6 +28,7 @@
 #include <ags/app/ags_gsequencer_resource.h>
 #include <ags/app/ags_window.h>
 #include <ags/app/ags_composite_editor.h>
+#include <ags/app/ags_app_action_util.h>
 
 #include <ags/i18n.h>
 
@@ -1189,15 +1190,202 @@ ags_gsequencer_application_refresh_window_menu(AgsGSequencerApplication *app)
 
 void
 ags_gsequencer_application_check_message_callback(GObject *application_context, AgsGSequencerApplication *gsequencer_app)
-{
-#ifdef AGS_WITH_GSTREAMER
-  AgsGstreamerPipelineManager *gst_pipeline_manager;
-  
+{  
   AgsMessageDelivery *message_delivery;
 
+  AgsIPCServer *ipc_server;
+  AgsIPCSendController *ipc_send_controller;
+
+  GList *start_controller, *controller;
   GList *start_message_envelope, *message_envelope;
 
   message_delivery = ags_message_delivery_get_instance();
+
+  ipc_server = ags_concurrency_provider_get_ipc_server(AGS_CONCURRENCY_PROVIDER(application_context));
+
+  controller = 
+    start_controller = ags_ipc_server_get_controller(ipc_server);
+  
+  ipc_send_controller = NULL;
+
+  while(controller != NULL){
+    if(AGS_IS_IPC_SEND_CONTROLLER(controller->data)){
+      ipc_send_controller = controller->data;
+
+      break;
+    }
+
+    controller = controller->next;
+  }
+
+  g_list_free_full(start_controller,
+		   (GDestroyNotify) g_object_unref);
+  
+  message_envelope =
+    start_message_envelope = ags_message_delivery_find_sender(message_delivery,
+							      "libags",
+							      (GObject *) ipc_send_controller);
+  
+  while(message_envelope != NULL){
+    xmlNode *root_node;
+
+    xmlChar *method;
+
+    root_node = xmlDocGetRootElement(AGS_MESSAGE_ENVELOPE(message_envelope->data)->doc);
+      
+    if(!xmlStrncmp(root_node->name,
+		   BAD_CAST "ags-command",
+		   12)){
+      method = xmlGetProp(root_node,
+			  BAD_CAST "method");
+      
+      if(!xmlStrncmp(method,
+		     BAD_CAST "AgsIPCSendController::open",
+		     27)){
+	gchar *filename;
+	
+	gint position;
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "filename");
+	filename = g_value_get_string(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	ags_app_action_util_open_with_filename(filename);
+	
+	g_free(filename);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::save",
+			   27)){
+	ags_app_action_util_save();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::save-as",
+			   30)){
+	gchar *filename;
+	
+	gint position;
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "filename");
+	filename = g_value_get_string(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	ags_app_action_util_save_as_with_filename(filename);
+	
+	g_free(filename);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::export",
+			   29)){
+	ags_app_action_util_export();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::preferences",
+			   34)){
+	ags_app_action_util_preferences();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::about",
+			   28)){
+	ags_app_action_util_about();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::quit",
+			   27)){
+	ags_app_action_util_quit();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-panel",
+			   32)){
+	ags_app_action_util_add_panel();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-spectrometer",
+			   39)){
+	ags_app_action_util_add_spectrometer();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-equalizer",
+			   36)){
+	ags_app_action_util_add_equalizer();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-mixer",
+			   31)){
+	ags_app_action_util_add_mixer();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-drum",
+			   30)){
+	ags_app_action_util_add_drum();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-hybrid-synth",
+			   39)){
+	ags_app_action_util_add_hybrid_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-hybrid-fm-synth",
+			   41)){
+	ags_app_action_util_add_hybrid_fm_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-stargazer-synth",
+			   41)){
+	ags_app_action_util_add_stargazer_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-quantum-synth",
+			   40)){
+	ags_app_action_util_add_quantum_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-raven-synth",
+			   38)){
+	ags_app_action_util_add_raven_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-modular-synth",
+			   40)){
+	ags_app_action_util_add_modular_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-abyss-synth",
+			   38)){
+	ags_app_action_util_add_abyss_synth();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::add-audiorec",
+			   35)){
+	ags_app_action_util_add_audiorec();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::set-bpm",
+			   33)){
+	gdouble bpm;
+	gint position;
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "filename");
+	bpm = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	ags_app_action_util_set_bpm(bpm);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::show-notation-editor",
+			   43)){
+	ags_app_action_util_edit_notation();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::show-wave-editor",
+			   39)){
+	ags_app_action_util_edit_wave();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::show-automation-editor",
+			   45)){
+	ags_app_action_util_edit_automation();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::show-tempo-editor",
+			   40)){
+	ags_app_action_util_edit_tempo();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::start",
+			   28)){
+	ags_app_action_util_start();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::stop",
+			   28)){
+	ags_app_action_util_stop();
+      }
+    }
+    
+    message_envelope = message_envelope->next;
+  }
+  
+  g_list_free_full(start_message_envelope,
+		   (GDestroyNotify) g_object_unref);
+  
+  /* libgsequencer */
+#ifdef AGS_WITH_GSTREAMER
+  AgsGstreamerPipelineManager *gst_pipeline_manager;
   
   gst_pipeline_manager = ags_gstreamer_pipeline_manager_get_instance();
   

@@ -15,3 +15,7 @@
 <!ELEMENT ags-ipc-message-list (ags-ipc-message*)>
 
 <!ELEMENT ags-ipc-message (#PCDATA)>
+<!ATTLIST ags-ipc-message
+	  action          CDATA      #REQUIRED
+	  parameter    CDATA      #REQUIRED
+	  >

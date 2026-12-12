@@ -389,6 +389,17 @@ ags_recall_channel_dispose(GObject *gobject)
 
   recall_channel = AGS_RECALL_CHANNEL(gobject);
   
+  /* recall audio */
+  if(recall_channel->recall_audio != NULL){
+    gpointer tmp;
+
+    tmp = recall_channel->recall_audio;
+    
+    recall_channel->recall_audio = NULL;
+
+    g_object_unref(tmp);
+  }
+  
   /* source */
   if(recall_channel->source != NULL){
     gpointer tmp;
@@ -422,6 +433,17 @@ ags_recall_channel_finalize(GObject *gobject)
 
   recall_channel = AGS_RECALL_CHANNEL(gobject);
 
+  /* recall audio */
+  if(recall_channel->recall_audio != NULL){
+    gpointer tmp;
+
+    tmp = recall_channel->recall_audio;
+    
+    recall_channel->recall_audio = NULL;
+
+    g_object_unref(tmp);
+  }
+  
   /* source */
   if(recall_channel->source != NULL){
     gpointer tmp;

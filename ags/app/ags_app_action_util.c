@@ -465,6 +465,133 @@ ags_app_action_util_open_response_callback(AgsFileDialog *file_dialog,
 }
 
 void
+ags_app_action_util_open_with_filename(gchar *filename)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  gchar *str;
+#if defined(AGS_W32API)
+  gchar *app_dir;
+#elif defined(AGS_OSXAPI)
+  gchar *app_dir;
+  gchar *application_id;
+#endif
+
+  gint strv_length;
+    
+  GError *error;
+
+  application_context = ags_application_context_get_instance();
+
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  application_context = ags_application_context_get_instance();
+
+#if defined(AGS_W32API)
+  app_dir = g_path_get_dirname(application_context->argv[0]);
+
+  if(g_path_is_absolute(app_dir)){
+    str = g_strdup_printf("%s --filename %s",
+			  application_context->argv[0],
+			  filename);
+  }else{
+    str = g_strdup_printf("%s\\%s --filename %s",
+			  g_get_current_dir(),
+			  application_context->argv[0],
+			  filename);
+  }
+    
+  g_free(app_dir);
+
+  {
+    STARTUPINFO si;
+    PROCESS_INFORMATION pi;
+
+    ZeroMemory(&si, sizeof(si));
+    si.cb = sizeof(si);
+    ZeroMemory(&pi, sizeof(pi));
+
+    g_message("launch %s", str);
+      
+    CreateProcess(NULL,
+		  str,
+		  NULL,
+		  NULL,
+		  FALSE,
+		  0,
+		  NULL,
+		  NULL,
+		  &si,
+		  &pi);
+  }
+
+  g_free(str);
+#elif defined(AGS_OSXAPI)
+#if !defined(AGS_MACOS_SANDBOX)
+  application_id = "org.nongnu.gsequencer.gsequencer";
+#else
+  application_id = "com.gsequencer.GSequencer";
+#endif
+
+  //FIXME:JK: macos open project files sandbox work-around
+#if 1
+  GFile* file[2];
+    
+  g_message("open %s", filename);
+
+  file[0] = g_file_new_for_path(filename);
+  file[1] = NULL;
+    
+  g_application_open(G_APPLICATION(ags_ui_provider_get_app(AGS_UI_PROVIDER(application_context))),
+		     file,
+		     1,
+		     "local command line");
+#else
+#if defined(AGS_OSX_DMG_ENV)
+  app_dir = [[NSBundle mainBundle] bundlePath].UTF8String;
+
+  str = g_strdup_printf("%s/Contents/MacOS/%s --filename '%s'",
+			app_dir,
+			application_id,
+			filename);
+#else
+  str = g_strdup_printf("%s --filename '%s'",
+			application_context->argv[0],
+			filename);
+#endif
+    
+  g_spawn_command_line_async(str,
+			     &error);
+
+  if(error != NULL){
+    g_message("%s", error->message);
+
+    g_error_free(error);
+  }    
+
+  g_free(str);
+#endif
+#else
+  str = g_strdup_printf("%s --filename '%s'",
+			application_context->argv[0],
+			filename);
+
+  g_spawn_command_line_async(str,
+			     &error);
+
+  if(error != NULL){
+    g_message("%s", error->message);
+
+    g_error_free(error);
+  }
+
+  g_free(str);
+#endif
+}
+
+void
 ags_app_action_util_save()
 {
   AgsApplicationContext *application_context;
@@ -800,6 +927,83 @@ ags_app_action_util_save_as()
   g_signal_connect(file_dialog, "response",
 		   G_CALLBACK(ags_app_action_util_save_as_response_callback), NULL);
 
+}
+
+void
+ags_app_action_util_save_as_with_filename(gchar *filename)
+{
+  AgsWindow *window;
+  GtkLabel *label;    
+  
+  AgsSimpleFile *simple_file;
+  
+  AgsApplicationContext *application_context;
+    
+#if defined(AGS_OSXAPI) || defined(AGS_W32API)
+#else
+  locale_t current;
+#endif
+    
+  gchar *window_title;
+
+  gint strv_length;
+    
+  GError *error;
+        
+  application_context = ags_application_context_get_instance();
+
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+        
+  g_mutex_lock(&locale_mutex);
+
+  if(!locale_initialized){
+#if defined(AGS_OSXAPI) || defined(AGS_W32API)
+    locale_env = getenv("LC_ALL");
+#else
+    c_utf8_locale = newlocale(LC_ALL_MASK, "C.UTF-8", (locale_t) 0);
+#endif
+    
+    locale_initialized = TRUE;
+  }
+
+  g_mutex_unlock(&locale_mutex);
+
+  simple_file = (AgsSimpleFile *) g_object_new(AGS_TYPE_SIMPLE_FILE,
+					       "filename", filename,
+					       NULL);
+      
+  error = NULL;
+  ags_simple_file_rw_open(simple_file,
+			  TRUE,
+			  &error);
+
+  if(error != NULL){
+    g_message("%s", error->message);
+
+    g_error_free(error);
+  }
+      
+  ags_simple_file_write(simple_file);
+  ags_simple_file_close(simple_file);
+
+  g_object_unref(G_OBJECT(simple_file));
+
+  window->loaded_filename = g_strdup(filename);
+
+  window_title = g_strdup_printf("GSequencer - %s", window->loaded_filename);
+  gtk_window_set_title((GtkWindow *) window,
+		       window_title);
+    
+  g_free(window_title);    
+
+  label = GTK_LABEL(gtk_header_bar_get_title_widget(window->header_bar));
+
+  window_title = g_strdup_printf("GSequencer\n<small>%s</small>", window->loaded_filename);
+
+  gtk_label_set_label(label,
+		      window_title);
+    
+  g_free(window_title);
 }
 
 void
@@ -2147,6 +2351,21 @@ ags_app_action_util_add_live_vst3_bridge(gchar *filename, gchar *effect)
 }
 
 void
+ags_app_action_util_set_bpm(gdouble bpm)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_spin_button_set_value(window->navigation->bpm,
+			    bpm);
+}
+
+void
 ags_app_action_util_edit_notation()
 {
   AgsApplicationContext *application_context;
@@ -2420,4 +2639,34 @@ ags_app_action_util_edit_tempo()
 			 toggle_visible);
 
   gtk_widget_queue_draw(GTK_WIDGET(composite_editor->tempo_edit->drawing_area));
+}
+
+void
+ags_app_action_util_start()
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_toggle_button_set_active(window->navigation->play,
+			       TRUE);
+}
+
+void
+ags_app_action_util_stop()
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  g_signal_emit_by_name(window->navigation->stop,
+			"activate");
 }

@@ -4,6 +4,8 @@
 # ex. meson configure -Dalsa=false
 option('alsa', type: 'boolean', value: false,
        description: 'Enable Linux alsa build')
+option('with-rt', type: 'boolean', value: false,
+       description: 'Enable Unix build enabling RT scheduler parameters')
 option('w32api', type: 'boolean', value: false,
        description: 'Enable Windows build')
 option('w32-exe-env', type: 'boolean', value: false,
