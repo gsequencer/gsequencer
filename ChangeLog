@@ -1,3 +1,9 @@
+ags (9.6.1)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed AgsIPCServer missing properties
+	* fixed Makefile.am swift targets
+
 ags (9.6.0)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

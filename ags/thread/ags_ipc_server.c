@@ -85,6 +85,9 @@ enum{
   PROP_0,
   PROP_MAX_CONNECTIONS,
   PROP_SOCKET_PATH,
+  PROP_CONNECTION,
+  PROP_FRONT_CONTROLLER,
+  PROP_CONTROLLER,
 };
 
 static gpointer ags_ipc_server_parent_class = NULL;
@@ -194,6 +197,52 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
 				   G_PARAM_READABLE | G_PARAM_WRITABLE);
   g_object_class_install_property(gobject,
 				  PROP_SOCKET_PATH,
+				  param_spec);
+  
+  /**
+   * AgsIPCServer:connection: (type GList(AgsIPCConnection)) (transfer full)
+   *
+   * The assigned #AgsIPCConnection.
+   * 
+   * Since: 9.6.1
+   */
+  param_spec = g_param_spec_pointer("connection",
+				    i18n_pspec("assigned connection"),
+				    i18n_pspec("The connection it is assigned with"),
+				    G_PARAM_READABLE | G_PARAM_WRITABLE);
+  g_object_class_install_property(gobject,
+				  PROP_CONNECTION,
+				  param_spec);
+
+  /**
+   * AgsIPCServer:front-controller:
+   *
+   * The assigned #AgsIPCFrontController.
+   * 
+   * Since: 9.6.1
+   */
+  param_spec = g_param_spec_object("front-controller",
+				   i18n_pspec("assigned IPC front controller"),
+				   i18n_pspec("The IPC front controller it is assigned with"),
+				   AGS_TYPE_IPC_FRONT_CONTROLLER,
+				   G_PARAM_READABLE | G_PARAM_WRITABLE);
+  g_object_class_install_property(gobject,
+				  PROP_FRONT_CONTROLLER,
+				  param_spec);
+  
+  /**
+   * AgsIPCServer:controller: (type GList(AgsIPCController)) (transfer full)
+   *
+   * The assigned #AgsIPCController.
+   * 
+   * Since: 9.6.1
+   */
+  param_spec = g_param_spec_pointer("controller",
+				    i18n_pspec("assigned controller"),
+				    i18n_pspec("The controller it is assigned with"),
+				    G_PARAM_READABLE | G_PARAM_WRITABLE);
+  g_object_class_install_property(gobject,
+				  PROP_CONTROLLER,
 				  param_spec);
 
   /* AgsIPCServerClass */
@@ -359,6 +408,73 @@ ags_ipc_server_set_property(GObject *gobject,
       ipc_server->socket_path = socket_path;
     }
     break;
+  case PROP_CONNECTION:
+    {
+      GObject *connection;
+
+      connection = g_value_get_pointer(value);
+
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      if(g_list_find(ipc_server->connection, connection) != NULL){
+	g_rec_mutex_unlock(ipc_server_mutex);
+	
+	return;
+      }
+
+      g_rec_mutex_unlock(ipc_server_mutex);
+
+      ags_ipc_server_add_connection(ipc_server,
+				    connection);
+    }
+    break;
+  case PROP_FRONT_CONTROLLER:
+    {
+      GObject *front_controller;
+
+      front_controller = g_value_get_object(value);
+
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      if(ipc_server->front_controller == front_controller){
+	g_rec_mutex_unlock(ipc_server_mutex);
+	
+	return;
+      }
+
+      if(ipc_server->front_controller != NULL){
+	g_object_unref(ipc_server->front_controller);
+      }
+      
+      if(front_controller != NULL){
+	g_object_ref(front_controller);
+      }
+      
+      ipc_server->front_controller = front_controller;
+
+      g_rec_mutex_unlock(ipc_server_mutex);
+    }
+    break;
+  case PROP_CONTROLLER:
+    {
+      GObject *controller;
+
+      controller = g_value_get_pointer(value);
+
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      if(g_list_find(ipc_server->controller, controller) != NULL){
+	g_rec_mutex_unlock(ipc_server_mutex);
+	
+	return;
+      }
+
+      g_rec_mutex_unlock(ipc_server_mutex);
+
+      ags_ipc_server_add_controller(ipc_server,
+				    controller);
+    }
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(gobject, prop_id, param_spec);
     break;
@@ -396,6 +512,39 @@ ags_ipc_server_get_property(GObject *gobject,
 
       g_value_set_string(value, ipc_server->socket_path);
   
+      g_rec_mutex_unlock(ipc_server_mutex);
+    }
+    break;
+  case PROP_CONNECTION:
+    {
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      g_value_set_pointer(value,
+			  g_list_copy_deep(ipc_server->connection,
+					   (GCopyFunc) g_object_ref,
+					   NULL));
+
+      g_rec_mutex_unlock(ipc_server_mutex);
+    }
+    break;
+  case PROP_FRONT_CONTROLLER:
+    {
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      g_value_set_object(value, ipc_server->front_controller);
+
+      g_rec_mutex_unlock(ipc_server_mutex);
+    }
+    break;
+  case PROP_CONTROLLER:
+    {
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      g_value_set_pointer(value,
+			  g_list_copy_deep(ipc_server->controller,
+					   (GCopyFunc) g_object_ref,
+					   NULL));
+
       g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
