@@ -3756,6 +3756,45 @@ endif
 gsequencer_audio_unit_test_c_sources = \
 	ags/gsequencer_audio_unit_test.c
 
+EXTRA_DIST += \
+	GSequencerSiriAI/Package.swift \
+	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h \
+	GSequencerSiriAI/integration/ags_siri_bridge.h \
+	GSequencerSiriAI/integration/ags_siri_controller.h \
+	GSequencerSiriAI/integration/AgsSiriAIC.h
+
+EXTRA_DIST += \
+	protocols.json \
+	GSequencerSiriAI/Artifacts/info.json \
+	GSequencerSiriAI/Artifacts/module.modulemap
+
+EXTRA_DIST += \
+	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
+	GSequencerSiriAI/integration/ags_siri_bridge.c \
+	GSequencerSiriAI/integration/ags_siri_controller.m \
+	GSequencerSiriAI/integration/AgsSiriAIC.c \
+	GSequencerSiriAI/integration/module.modulemap
+
+EXTRA_DIST += \
+	GSequencerSiriAI/GSequencerSiriAI/Package.swift
+
+EXTRA_DIST += \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerCommand.swift \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerShortcuts.swift \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIBridge.swift \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIError.swift \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAITypes.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerIntents.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerEditorIntent.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerMachineIntent.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerProjectIntent.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerTransportIntent.swift \
+	GSequencerSiriAI/Sources/Intents/GSequencerTempoIntent.swift
+
+EXTRA_DIST += \
+    GSequencerSiriAI/Artifacts/info.json \
+    GSequencerSiriAI/Artifacts/module.modulemap
+
 if BUILD_SWIFT
 
 BUILT_SOURCES = $(top_builddir)/libGSequencerSiriAI.dylib
@@ -3773,16 +3812,9 @@ noinst_LIBRARIES = libAgsSiriAI.a
 
 libAgsSiriAI_a_CFLAGS = $(CFLAGS) $(GOBJECT_CFLAGS) -framework Foundation
 libAgsSiriAI_a_OBJCFLAGS = $(OBJCFLAGS) -fobjc-arc $(GOBJECT_CFLAGS) -framework Foundation
-libAgsSiriAI_a_CPPFLAGS = $(CPPFLAGS)
+libAgsSiriAI_a_CPPFLAGS = $(CPPFLAGS) -x objective-c -framework Foundation
 libAgsSiriAI_a_LDFLAGS = $(LDFLAGS) $(GOBJECT_LIBS)
 libAgsSiriAI_a_LIBADD = 
-
-EXTRA_DIST += \
-	GSequencerSiriAI/Package.swift \
-	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h \
-	GSequencerSiriAI/integration/ags_siri_bridge.h \
-	GSequencerSiriAI/integration/ags_siri_controller.h \
-	GSequencerSiriAI/integration/AgsSiriAIC.h
 
 libAgsSiriAI_a_SOURCES = \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
@@ -3832,10 +3864,10 @@ output-file-map.json: $(SWIFT_SOURCES)
 all-local: $(SWIFT_LIBRARY)
 
 # GSequencerSiriAI/Package.swift
-# -I$(PM_PATH)
-# -L$(PM_PATH)
+# -sanitize=address
+# -Xcc -fsanitize=address
 
-$(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
+$(SWIFT_LIBRARY): libAgsSiriAI.a $(SWIFT_SOURCES) output-file-map.json
 	$(SWIFTC) \
 	    -swift-version 6 \
 	    -language-mode 5 \
@@ -3853,9 +3885,9 @@ $(SWIFT_LIBRARY): $(SWIFT_SOURCES) output-file-map.json
 	    -emit-const-values \
 	    -emit-const-values-path $(CONST_VALUES_DIR)/libGSequencerSiriAI.swiftconstvalues \
 	    -output-file-map $(abs_builddir)/output-file-map.json \
-	    -sanitize=address \
-	    -Xcc -fsanitize=address \
 	    -I$(top_srcdir)/GSequencerSiriAI/integration \
+	    -I$(PM_PATH) \
+	    -L$(PM_PATH) \
 	    -L$(top_builddir) \
 	    -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
 	    -lPackageDescription \
@@ -3869,11 +3901,6 @@ appintentsmetadataprocessor:
 	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Framework/
 	cp -v libGSequencerSiriAI.dylib $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Framework/
 	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name GSequencerSiriAI --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file libGSequencerSiriAI.dylib --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
-
-EXTRA_DIST += \
-    GSequencerSiriAI/Artifacts/info.json \
-    GSequencerSiriAI/Artifacts/module.modulemap
-
 endif
 
 ags-integration-unit-test: 
