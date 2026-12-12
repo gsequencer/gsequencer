@@ -1351,21 +1351,29 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 
 	ags_app_action_util_set_bpm(bpm);
       }else if(!xmlStrncmp(method,
-			   BAD_CAST "AgsIPCSendController::edit-notation",
-			   36)){
+			   BAD_CAST "AgsIPCSendController::show-notation-editor",
+			   43)){
 	ags_app_action_util_edit_notation();
       }else if(!xmlStrncmp(method,
-			   BAD_CAST "AgsIPCSendController::edit-wave",
-			   32)){
+			   BAD_CAST "AgsIPCSendController::show-wave-editor",
+			   39)){
 	ags_app_action_util_edit_wave();
       }else if(!xmlStrncmp(method,
-			   BAD_CAST "AgsIPCSendController::edit-automation",
-			   38)){
+			   BAD_CAST "AgsIPCSendController::show-automation-editor",
+			   45)){
 	ags_app_action_util_edit_automation();
       }else if(!xmlStrncmp(method,
-			   BAD_CAST "AgsIPCSendController::edit-tempo",
-			   33)){
+			   BAD_CAST "AgsIPCSendController::show-tempo-editor",
+			   40)){
 	ags_app_action_util_edit_tempo();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::start",
+			   28)){
+	ags_app_action_util_start();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::stop",
+			   28)){
+	ags_app_action_util_stop();
       }
     }
     

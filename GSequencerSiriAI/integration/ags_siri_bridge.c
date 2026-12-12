@@ -169,6 +169,10 @@ ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
   gchar *param;
   
   int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
   
   xmlInitParser();
   
@@ -179,11 +183,11 @@ ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
 
   xmlNewProp(root_node,
 	     BAD_CAST "version",
-	     BAD_CAST "9.6.0");
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
   
   xmlNewProp(root_node,
 	     BAD_CAST "build-id",
-	     BAD_CAST "Fri Dec 11 06:00:50 UTC 2026");
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
   
   xmlDocSetRootElement(doc, root_node);
   
@@ -225,6 +229,10 @@ ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
   if(doc != NULL){
     xmlFreeDoc(doc);
   }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -232,7 +240,69 @@ ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
 gboolean
 ags_siri_bridge_save(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "save");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -241,7 +311,79 @@ gboolean
 ags_siri_bridge_save_as(AgsSiriBridge *siri_bridge,
 			gchar *filename)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  gchar *param;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "save-as");
+
+  param = g_strdup_printf("filename=%s",
+			  filename);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "parameter",
+	     BAD_CAST param);
+
+  g_free(param);
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -249,7 +391,69 @@ ags_siri_bridge_save_as(AgsSiriBridge *siri_bridge,
 gboolean
 ags_siri_bridge_export(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "export");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -257,7 +461,69 @@ ags_siri_bridge_export(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "preferences");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -265,7 +531,69 @@ ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_about(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "about");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -273,7 +601,69 @@ ags_siri_bridge_about(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_quit(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "quit");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -281,7 +671,69 @@ ags_siri_bridge_quit(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-panel");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -289,7 +741,69 @@ ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-spectrometer");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -297,7 +811,69 @@ ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-equalizer");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -305,7 +881,69 @@ ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_mixer(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-mixer");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -313,7 +951,69 @@ ags_siri_bridge_add_mixer(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-drum");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -321,7 +1021,69 @@ ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_hybrid_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-hybrid-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -329,7 +1091,69 @@ ags_siri_bridge_add_hybrid_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_hybrid_fm_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-hybrid-fm-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -337,7 +1161,69 @@ ags_siri_bridge_add_hybrid_fm_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_stargazer_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-stargazer-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -345,7 +1231,69 @@ ags_siri_bridge_add_stargazer_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_quantum_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-quantum-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -353,7 +1301,69 @@ ags_siri_bridge_add_quantum_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_raven_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-raven-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -361,7 +1371,69 @@ ags_siri_bridge_add_raven_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_modular_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-modular-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -369,7 +1441,69 @@ ags_siri_bridge_add_modular_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_abyss_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-abyss-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -377,7 +1511,69 @@ ags_siri_bridge_add_abyss_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_sf2_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-sf2-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -385,7 +1581,69 @@ ags_siri_bridge_add_sf2_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_sfz_synth(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-sfz-synth");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -393,7 +1651,69 @@ ags_siri_bridge_add_sfz_synth(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "add-audiorec");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -401,7 +1721,69 @@ ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_show_notation_editor(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "show-notation-editor");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -409,7 +1791,69 @@ ags_siri_bridge_show_notation_editor(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_show_automation_editor(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "show-automation-editor");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -417,7 +1861,69 @@ ags_siri_bridge_show_automation_editor(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_show_wave_editor(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "show-wave-editor");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -425,7 +1931,69 @@ ags_siri_bridge_show_wave_editor(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_show_tempo_editor(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "show-tempo-editor");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -433,7 +2001,69 @@ ags_siri_bridge_show_tempo_editor(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_start(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "start");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -441,7 +2071,69 @@ ags_siri_bridge_start(AgsSiriBridge *siri_bridge)
 gboolean
 ags_siri_bridge_stop(AgsSiriBridge *siri_bridge)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "stop");
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
@@ -450,7 +2142,79 @@ gboolean
 ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
 			gdouble bpm)
 {
-  //TODO:JK: implement me
+  xmlDoc *doc;
+  xmlNode *root_node;
+  xmlNode *message_list_node;
+  xmlNode *message_node;
+
+  xmlChar *buffer;
+  gchar *param;
+  
+  int buffer_length;
+
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
+  g_return_val_if_fail(ags_siri_ai_ipc_client_test_flags(siri_bridge->ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED), FALSE);
+  
+  xmlInitParser();
+  
+  doc = xmlNewDoc(BAD_CAST "1.0");
+
+  root_node = xmlNewNode(NULL,
+			 BAD_CAST "ags-ipc-send");
+
+  xmlNewProp(root_node,
+	     BAD_CAST "version",
+	     BAD_CAST AGS_SIRI_BRIDGE_VERSION);
+  
+  xmlNewProp(root_node,
+	     BAD_CAST "build-id",
+	     BAD_CAST AGS_SIRI_BRIDGE_BUILD_ID);
+  
+  xmlDocSetRootElement(doc, root_node);
+  
+  message_list_node = xmlNewNode(NULL,
+				 BAD_CAST "ags-ipc-message-list");
+  xmlAddChild(root_node,
+	      message_list_node);
+
+  message_node = xmlNewNode(NULL,
+			    BAD_CAST "ags-ipc-message");
+  xmlAddChild(message_list_node,
+	      message_node);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "action",
+	     BAD_CAST "set-bpm");
+
+  param = g_strdup_printf("bpm=%Lf",
+			  bpm);
+  
+  xmlNewProp(message_node,
+	     BAD_CAST "parameter",
+	     BAD_CAST param);
+
+  g_free(param);
+  
+  buffer = NULL;
+  buffer_length = 0;
+  
+  xmlDocDumpFormatMemoryEnc(doc, &buffer, &buffer_length, encoding, TRUE);
+
+  ags_siri_ai_ipc_client_write(siri_bridge->ipc_client,
+			       mime_header,
+			       method,
+			       context_path,
+			       buffer,
+			       strlen(buffer));
+  
+  if(doc != NULL){
+    xmlFreeDoc(doc);
+  }
+
+  if(buffer != NULL){
+    xmlFree(buffer);
+  }
   
   return(TRUE);
 }
