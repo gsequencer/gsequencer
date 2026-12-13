@@ -957,8 +957,7 @@ AS_IF([test "x$MANPAGES_XSL" != x],
       [AC_SUBST(MANPAGES_XSL, /usr/share/xml/docbook/stylesheet/docbook-xsl/manpages/docbook.xsl)
        AC_MSG_NOTICE([MANPAGES_XSL = $MANPAGES_XSL])])
 
-AS_IF([test "x$enable_upstream_gtk_doc" != xno],
-[AS_IF([test "x$GOBJECT_API_DOC" != x],
+AS_IF([test "x$GOBJECT_API_DOC" != x],
       [AC_SUBST(GOBJECT_API_DOC, $GOBJECT_API_DOC)
        AC_MSG_NOTICE([GOBJECT_API_DOC = $GOBJECT_API_DOC])],
       [AC_SUBST(GOBJECT_API_DOC, '/usr/share/doc/libglib2.0-doc/gobject')
