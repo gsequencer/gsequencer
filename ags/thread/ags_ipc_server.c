@@ -27,6 +27,7 @@
 #include <ags/thread/ags_ipc_util.h>
 
 #include <ags/thread/controller/ags_ipc_front_controller.h>
+#include <ags/thread/controller/ags_ipc_send_controller.h>
 
 #include <ags/config.h>
 
@@ -946,6 +947,44 @@ ags_ipc_server_remove_controller(AgsIPCServer *ipc_server,
 		 "ipc-server", NULL,
 		 NULL);
   }
+}
+
+/**
+ * ags_ipc_server_add_default_controller:
+ * @ipc_server: the #AgsIPCServer
+ *
+ * Add default controlers to @ipc_server.
+ * 
+ * Since: 9.6.2
+ */
+void
+ags_ipc_server_add_default_controller(AgsIPCServer *ipc_server)
+{
+  AgsIPCFrontController *front_controller;
+  AgsIPCSendController *send_controller;
+  
+  if(!AGS_IS_IPC_SERVER(ipc_server)){
+    return;
+  }
+
+  /* front controller */
+  front_controller = ags_ipc_front_controller_new();
+  g_object_set(front_controller,
+	       "ipc-server", ipc_server,
+	       NULL);
+
+  g_object_set(ipc_server,
+	       "front-controller", front_controller,
+	       NULL);
+
+  /* send controller */
+  send_controller = ags_ipc_send_controller_new();
+  g_object_set(send_controller,
+	       "ipc-server", ipc_server,
+	       NULL);
+
+  ags_ipc_server_add_controller(ipc_server,
+				(GObject *) send_controller);
 }
 
 void
