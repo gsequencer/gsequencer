@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gsequencer 3.7.24\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
-"POT-Creation-Date: 2026-12-12 01:03+0100\n"
+"POT-Creation-Date: 2026-12-13 23:10+0100\n"
 "PO-Revision-Date: 2021-01-11 21:07+0100\n"
 "Last-Translator: Joël Krähemann <jkraehemann@gmail.com>\n"
 "Language-Team: français <jkraehemann@gmail.com>\n"
@@ -238,21 +238,21 @@ msgstr "intrant"
 msgid "bulk input"
 msgstr "lien intrant"
 
-#: ags/app/ags_gsequencer_application_context.c:4170
+#: ags/app/ags_gsequencer_application_context.c:4174
 #, c-format
 msgid "unknown soundcard backend - %s"
 msgstr "carte son backend inconnu - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4181
+#: ags/app/ags_gsequencer_application_context.c:4185
 msgid "unknown soundcard backend - NULL"
 msgstr "carte son backend inconnu - NULL"
 
-#: ags/app/ags_gsequencer_application_context.c:4379
+#: ags/app/ags_gsequencer_application_context.c:4383
 #, c-format
 msgid "unknown sequencer backend - %s"
 msgstr "séquencer backend inconnu - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4389
+#: ags/app/ags_gsequencer_application_context.c:4393
 msgid "unknown sequencer backend - NULL"
 msgstr "séquencer backend inconnu - NULL"
 

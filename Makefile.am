@@ -3804,6 +3804,8 @@ SIRI_STATIC_LIBRARY = $(top_builddir)/libGSequencerSiriAI.dylib
 
 noinst_LIBRARIES = libAgsSiriAI.a
 
+CLEANFILES += libAgsSiriAI.a
+
 libAgsSiriAI_a_CFLAGS = $(CFLAGS) $(GOBJECT_CFLAGS) -framework Foundation
 libAgsSiriAI_a_OBJCFLAGS = $(OBJCFLAGS) -fobjc-arc $(GOBJECT_CFLAGS) -framework Foundation
 libAgsSiriAI_a_CPPFLAGS = $(CPPFLAGS) -x objective-c -framework Foundation
@@ -3855,7 +3857,7 @@ output-file-map.json: $(SWIFT_SOURCES)
 	done
 	@echo '\n}' >> $@
 
-all-local: $(SWIFT_LIBRARY)
+# all-local: $(SWIFT_LIBRARY)
 
 # GSequencerSiriAI/Package.swift
 # -sanitize=address
