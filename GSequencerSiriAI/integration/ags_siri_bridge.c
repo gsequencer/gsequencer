@@ -47,7 +47,7 @@ static void ags_siri_bridge_finalize(GObject *gobject);
 
 static gpointer ags_siri_bridge_parent_class = NULL;
 
-static const gchar *mime_header = "MIME-Version: 1.0\nContent-type: application/ipc;\nframing=slip\nversion=1.0 | 1.1\n";
+static const gchar *mime_header = "MIME-Version: 1.0\nContent-type: application/ipc;\nframing=slip\nversion=1.0\n";
 static const gchar *method = "PUT";
 static const gchar *context_path = "/send-to-message-queue";
 static const gchar *encoding = "UTF-8";
@@ -116,7 +116,7 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
   
   siri_bridge->ipc_client = NULL;
   
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
   

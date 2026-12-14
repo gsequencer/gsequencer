@@ -3251,7 +3251,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = NULL;
   
 #if defined(AGS_OSXAPI)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
