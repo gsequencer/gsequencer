@@ -3251,7 +3251,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = NULL;
   
 #if defined(AGS_OSXAPI)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
@@ -3266,6 +3266,10 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
     g_object_ref(ipc_server);
     
     AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
+
+    ags_ipc_server_add_default_controller(ipc_server);
+
+    ags_ipc_server_start(ipc_server);
   }else{
     g_warning("Failed to create siri-ai.sock - could not access the App Group container.");
   }
