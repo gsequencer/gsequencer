@@ -255,7 +255,9 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		  
   GList *start_response;
   GList *start_message_queue, *message_queue;
-  
+
+  guchar *xml_start;
+
   gboolean success;
 
   GError *error;
@@ -293,7 +295,15 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 
   g_mutex_unlock(&regex_mutex);
 
-  doc = xmlParseDoc(strstr(message, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
+  xml_start = strnstr(message,
+		      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+		      message_size);
+
+  if(xml_start == NULL){
+    return(NULL);
+  }
+  
+  doc = xmlParseDoc(xml_start);
 
   if(doc == NULL){
     return(NULL);
@@ -333,12 +343,17 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 	      xmlChar *action;
 	      xmlChar *parameter;
 	      xmlChar *iter, *tmp;
+
+	      gsize parameter_length;
 	      
 	      action = xmlGetProp(message_node,
 				  BAD_CAST "action");
 
 	      parameter = xmlGetProp(message_node,
 				     BAD_CAST "parameter");
+
+
+	      parameter_length = strlen(parameter);
 	      
 	      if(message_queue != NULL &&
 		 action != NULL){
@@ -349,6 +364,8 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 
 		gchar *str;
 
+		gint start_offset;
+ 
 		/* parameter */
  		error = NULL;
 		success = ags_regex_util_execute(parameter_regex_util,
@@ -403,15 +420,27 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 
 		  if(parameter != NULL){
 		    for(i = 0; i < 16; i++){
+		      start_offset = match_arr[i].start_match_offset;
+		      
+		      if(start_offset < 0 ||
+			 (gsize) start_offset >= parameter_length){
+			continue;
+		      }
+		      
 		      if(filename == NULL &&
-			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "filename=", 9)){
+			 (gsize) start_offset + 9 <= parameter_len &&
+			 !g_ascii_strncasecmp(parameter + start_offset, "filename=", 9)){
 			gint length;
 			
 			length = -1;
 		      
 			if(i + 1 < 16 &&
-			   match_arr[i + 1].start_match_offset > match_arr[i].start_match_offset){
-			  length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
+			   match_arr[i + 1].start_match_offset >= 0 &&
+			   length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
+			   match_arr[i + 1].start_match_offset > start_offset &&
+			   (gsize) match_arr[i + 1].start_match_offset <= parameter_len &&
+			   match_arr[i + 1].start_match_offset > (start_offset + 9)){
+			  length = match_arr[i + 1].start_match_offset - (start_offset + 9) - 1;
 			}
 		      
 			filename = g_strndup(parameter + match_arr[i].start_match_offset + 9,
@@ -450,16 +479,25 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		      if(filename == NULL &&
 			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "filename=", 9)){
 			gint length;
+			gint value_start;
 
-			length = -1;
-		      
+			value_start = match_arr[i].start_match_offset + 9;
+
 			if(i + 1 < 16 &&
 			   match_arr[i + 1].start_match_offset > match_arr[i].start_match_offset){
-			  length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
+			  length = match_arr[i + 1].start_match_offset - value_start - 1;
+			}else{
+			  length = (gint) strlen(parameter + value_start);
 			}
-		      
+
+			if(length < 0){
+			  length = 0;
+			}	
+
 			filename = g_strndup(parameter + match_arr[i].start_match_offset + 9,
-					     length);
+					     filename = g_strndup(parameter + value_start,
+								  length);
+					     (gsize) length);
 		      
 			break;
 		      }
