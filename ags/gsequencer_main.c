@@ -412,19 +412,19 @@ main(int argc, char **argv)
   putenv(g_strdup_printf("AGS_CSS_FILENAME=%s/Contents/Resources/ags.css", app_dir));
   
   if((getenv("VST3_PATH")) == NULL){
-    putenv(g_strdup_printf("VST3_PATH=/Library/Audio/Plug-Ins/VST3:%s/Library/Audio/Plug-Ins/VST3:%s/Contents/Plugins/vst3", pw->pw_dir, app_dir));
+    putenv(g_strdup_printf("VST3_PATH=/Library/Audio/Plug-Ins/VST3:%s/Library/Audio/Plug-Ins/VST3:%s/Contents/PlugIns/vst3", pw->pw_dir, app_dir));
   }
   
   if((getenv("LADSPA_PATH")) == NULL){  
-    putenv(g_strdup_printf("LADSPA_PATH=%s/Contents/Plugins/ladspa", app_dir));
+    putenv(g_strdup_printf("LADSPA_PATH=%s/Contents/PlugIns/ladspa", app_dir));
   }
 
   if((getenv("DSSI_PATH")) == NULL){
-    putenv(g_strdup_printf("DSSI_PATH=%s/Contents/Plugins/dssi", app_dir));
+    putenv(g_strdup_printf("DSSI_PATH=%s/Contents/PlugIns/dssi", app_dir));
   }
   
   if((getenv("LV2_PATH")) == NULL){
-    putenv(g_strdup_printf("LV2_PATH=%s/Contents/Plugins/lv2", app_dir));
+    putenv(g_strdup_printf("LV2_PATH=%s/Contents/PlugIns/lv2", app_dir));
   }
 #endif
 
