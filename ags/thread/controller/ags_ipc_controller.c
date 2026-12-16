@@ -200,7 +200,15 @@ ags_ipc_controller_set_property(GObject *gobject,
       context_path = (char *) g_value_get_string(value);
 
       g_rec_mutex_lock(ipc_controller_mutex);
+      
+      if(ipc_controller->context_path == context_path){
+	g_rec_mutex_unlock(ipc_controller_mutex);
 
+	return;
+      }
+
+      g_free(ipc_controller->context_path);
+      
       ipc_controller->context_path = g_strdup(context_path);
 
       g_rec_mutex_unlock(ipc_controller_mutex);

@@ -3255,13 +3255,20 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
-  if(container_url != nil) {
+  if(container_url != nil){
+    //NOTE:JK: because of the socket path lenght limit of 104 chars, we chdir in gsequencer_main.c
+#if 0
     NSURL *file_url = [container_url URLByAppendingPathComponent:@"siri-ai.sock"];
     NSError *error = nil;
 
     NSString *filename = [file_url lastPathComponent];
-  
-    ipc_server = ags_ipc_server_new([filename UTF8String],
+
+    gchar *socket_path;
+
+    socket_path = [filename UTF8String];
+#endif
+    
+    ipc_server = ags_ipc_server_new("./siri-ai.sock",
 				    -1);
     g_object_ref(ipc_server);
     
@@ -4982,6 +4989,7 @@ ags_gsequencer_application_context_quit(AgsApplicationContext *application_conte
 
   AgsJackServer *jack_server;
 
+  AgsIPCServer *ipc_server;
   AgsTaskLauncher *task_launcher;
   AgsStopThread *stop_thread;
   
@@ -4989,6 +4997,12 @@ ags_gsequencer_application_context_quit(AgsApplicationContext *application_conte
   GList *jack_client;
   GList *start_list, *list;
 
+  /* IPC server */
+  ipc_server = ags_concurrency_provider_get_ipc_server(AGS_CONCURRENCY_PROVIDER(application_context));
+  
+  ags_ipc_server_stop(ipc_server);
+
+  /* task launcher */
   task_launcher = ags_concurrency_provider_get_task_launcher(AGS_CONCURRENCY_PROVIDER(application_context));
 
   stop_thread = ags_stop_thread_new();
@@ -5099,6 +5113,7 @@ ags_gsequencer_application_context_quit(AgsApplicationContext *application_conte
   g_list_free_full(start_list,
 		   g_object_unref);
 
+  /* call parent */
   g_application_quit(G_APPLICATION(ags_ui_provider_get_app(AGS_UI_PROVIDER(application_context))));
 }
 
