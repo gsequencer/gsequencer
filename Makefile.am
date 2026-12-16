@@ -3898,6 +3898,7 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
 	-framework Foundation \
 	-framework ExtensionFoundation \
 	-framework AppIntents \
+	-Xlinker -e -Xlinker _NSExtensionMain \
 	-o $(SWIFT_BINARY) 
 	touch $@
 
