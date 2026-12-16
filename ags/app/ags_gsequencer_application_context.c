@@ -3255,6 +3255,8 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
+  gchar *socket_path;
+
   if(container_url != nil){
     //NOTE:JK: because of the socket path lenght limit of 104 chars, we chdir in gsequencer_main.c
 #if 0
@@ -3263,12 +3265,16 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 
     NSString *filename = [file_url lastPathComponent];
 
-    gchar *socket_path;
-
     socket_path = [filename UTF8String];
 #endif
+
+#if !defined(GSEQUENCER_SIRI_AI_SOCKET_PATH)
+    socket_path = "./siri-ai.sock";
+#else
+    socket_path = GSEQUENCER_SIRI_AI_SOCKET_PATH;
+#endif
     
-    ipc_server = ags_ipc_server_new("./siri-ai.sock",
+    ipc_server = ags_ipc_server_new(socket_path,
 				    -1);
     g_object_ref(ipc_server);
     
