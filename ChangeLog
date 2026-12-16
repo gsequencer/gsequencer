@@ -1,3 +1,29 @@
+ags (9.6.6)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved macOS chdir to container dir in gsequencer_main.c allows you to use relative paths
+	* fixed missing call to g_unlink() on IPC unix socket
+
+ags (9.6.5)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed IPC send controller
+
+ags (9.6.4)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved build of GSequencerSiriAI
+
+ags (9.6.3)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved build of GSequencerSiriAI
+
+ags (9.6.2)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed AgsIPCServer missing default controller
+
 ags (9.6.1)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

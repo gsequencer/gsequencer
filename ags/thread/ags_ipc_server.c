@@ -27,10 +27,13 @@
 #include <ags/thread/ags_ipc_util.h>
 
 #include <ags/thread/controller/ags_ipc_front_controller.h>
+#include <ags/thread/controller/ags_ipc_send_controller.h>
 
 #include <ags/config.h>
 
 #include <gio/gio.h>
+
+#include <glib/gstdio.h>
 
 #include <sys/types.h>
 #include <stdlib.h>
@@ -403,9 +406,19 @@ ags_ipc_server_set_property(GObject *gobject,
 
       socket_path = g_value_get_string(value);
 
+      g_rec_mutex_lock(ipc_server_mutex);
+
+      if(ipc_server->socket_path == socket_path){
+	g_rec_mutex_unlock(ipc_server_mutex);
+	
+	return;
+      }
+      
       g_free(ipc_server->socket_path);
 
-      ipc_server->socket_path = socket_path;
+      ipc_server->socket_path = g_strdup(socket_path);
+      
+      g_rec_mutex_unlock(ipc_server_mutex);
     }
     break;
   case PROP_CONNECTION:
@@ -948,6 +961,44 @@ ags_ipc_server_remove_controller(AgsIPCServer *ipc_server,
   }
 }
 
+/**
+ * ags_ipc_server_add_default_controller:
+ * @ipc_server: the #AgsIPCServer
+ *
+ * Add default controlers to @ipc_server.
+ * 
+ * Since: 9.6.2
+ */
+void
+ags_ipc_server_add_default_controller(AgsIPCServer *ipc_server)
+{
+  AgsIPCFrontController *front_controller;
+  AgsIPCSendController *send_controller;
+  
+  if(!AGS_IS_IPC_SERVER(ipc_server)){
+    return;
+  }
+
+  /* front controller */
+  front_controller = ags_ipc_front_controller_new();
+  g_object_set(front_controller,
+	       "ipc-server", ipc_server,
+	       NULL);
+
+  g_object_set(ipc_server,
+	       "front-controller", front_controller,
+	       NULL);
+
+  /* send controller */
+  send_controller = ags_ipc_send_controller_new();
+  g_object_set(send_controller,
+	       "ipc-server", ipc_server,
+	       NULL);
+
+  ags_ipc_server_add_controller(ipc_server,
+				(GObject *) send_controller);
+}
+
 void
 ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 {
@@ -967,7 +1018,7 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   /* create socket */
-  g_rec_mutex_lock(ipc_server_mutex);
+  //  g_rec_mutex_lock(ipc_server_mutex);
 
   error = NULL;
   ipc_server->unix_socket = g_socket_new(G_SOCKET_FAMILY_UNIX,
@@ -977,25 +1028,33 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   ipc_server->unix_fd = g_socket_get_fd(ipc_server->unix_socket);
   
   if(error != NULL){
+    //    g_rec_mutex_unlock(ipc_server_mutex);
+    
     g_critical("AgsIPCServer - %s", error->message);
 
     g_error_free(error);
+
+    return;
   }
+
+  g_message("AgsIPCServer: socket path = %s", ipc_server->socket_path);
   
   ipc_server->socket_address = g_unix_socket_address_new(ipc_server->socket_path);
   
-  g_rec_mutex_unlock(ipc_server_mutex);
+  //  g_rec_mutex_unlock(ipc_server_mutex);
 
   error = NULL;
   g_socket_bind(ipc_server->unix_socket,
 		ipc_server->socket_address,
-		TRUE,
+		FALSE,
 		&error);
   
   if(error != NULL){
     g_critical("AgsIPCServer - %s", error->message);
 
     g_error_free(error);
+
+    return;
   }
   
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_RUNNING);
@@ -1012,6 +1071,8 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 					     ipc_server);
 
   /* controller */
+  ipc_front_controller = NULL;
+  
   g_object_get(ipc_server,
 	       "front-controller", &ipc_front_controller,
 	       NULL);
@@ -1063,13 +1124,13 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
   ags_ipc_server_unset_flags(ipc_server, AGS_IPC_SERVER_RUNNING);
 
   //TODO:JK: this was disabled as a work-around
-#if 1
+#if 0
   g_thread_join(ipc_server->listen_thread);
   g_thread_join(ipc_server->dispatch_thread);
 #endif
   
   /* close fd */
-  g_rec_mutex_lock(ipc_server_mutex);
+  //  g_rec_mutex_lock(ipc_server_mutex);
 
   if(ipc_server->unix_fd != -1){
     error = NULL;
@@ -1081,7 +1142,13 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
     ipc_server->unix_fd = -1;
   }
 
-  g_rec_mutex_unlock(ipc_server_mutex);
+  if(g_unlink(ipc_server->socket_path) != 0){
+    g_warning("AgsIPCServer: failed to unlink %s: %s",
+              ipc_server->socket_path,
+              g_strerror(errno));
+  }
+
+  //  g_rec_mutex_unlock(ipc_server_mutex);
 
   ags_ipc_server_unset_flags(ipc_server, (AGS_IPC_SERVER_STARTED |
 					  AGS_IPC_SERVER_TERMINATING));
@@ -1123,13 +1190,13 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   if(ipc_server->unix_fd != -1){
-    g_rec_mutex_lock(ipc_server_mutex);
+    //    g_rec_mutex_lock(ipc_server_mutex);
 
     error = NULL;
     g_socket_listen(ipc_server->unix_socket,
 		    &error);
     
-    g_rec_mutex_unlock(ipc_server_mutex);
+    //    g_rec_mutex_unlock(ipc_server_mutex);
 
     if(error != NULL){
       g_critical("AgsIPCServer - %s", error->message);
@@ -1143,14 +1210,14 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
   if(ipc_server->unix_fd != -1){
     GSocket *connection_socket;
     
-    g_rec_mutex_lock(ipc_server_mutex);
+    //    g_rec_mutex_lock(ipc_server_mutex);
 
     error = NULL;
     connection_socket = g_socket_accept(ipc_server->unix_socket,
 					NULL,
 					&error);
 
-    g_rec_mutex_unlock(ipc_server_mutex);
+    //    g_rec_mutex_unlock(ipc_server_mutex);
 
     if(error != NULL){
       if(!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
@@ -1241,11 +1308,11 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
     ipc_connection_mutex = AGS_IPC_CONNECTION_GET_OBJ_MUTEX(list->data);
     
     /* get fd */
-    g_rec_mutex_lock(ipc_connection_mutex);
+    //    g_rec_mutex_lock(ipc_connection_mutex);
 
     fd = AGS_IPC_CONNECTION(list->data)->fd;
     
-    g_rec_mutex_unlock(ipc_connection_mutex);
+    //    g_rec_mutex_unlock(ipc_connection_mutex);
 
     if(fd == -1){
       ags_ipc_server_remove_connection(ipc_server,
@@ -1286,12 +1353,14 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
       //      g_list_free_full(start_ipc_response,
       //	       g_object_unref);
 
-      /* free packet */
+      /* free packet */      
       if(packet != NULL){
 	free(packet);
       }
     }
-    
+
+    g_object_unref(list->data);
+
     list = list->next;
   }
       
@@ -1326,7 +1395,9 @@ ags_ipc_server_listen_thread(void *ptr)
   gboolean created_connection;
 
   ipc_server = AGS_IPC_SERVER(ptr);
-
+  
+  usleep(1000000);
+  
   while(ags_ipc_server_test_flags(ipc_server, AGS_IPC_SERVER_RUNNING)){    
     created_connection = ags_ipc_server_listen(ipc_server);
 
@@ -1346,6 +1417,8 @@ ags_ipc_server_dispatch_thread(void *ptr)
   AgsIPCServer *ipc_server;
 
   ipc_server = AGS_IPC_SERVER(ptr);
+  
+  usleep(1000000);
   
   while(ags_ipc_server_test_flags(ipc_server, AGS_IPC_SERVER_RUNNING)){
     ags_ipc_server_dispatch(ipc_server);

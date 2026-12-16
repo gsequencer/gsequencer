@@ -9,9 +9,9 @@
 
 LT_CURRENT=9
 LT_REVISION=6
-LT_AGE=1
+LT_AGE=6
 
-m4_define([ags_version], [9.6.1])
+m4_define([ags_version], [9.6.6])
 
 AC_PREREQ([2.69])
 AC_INIT([gsequencer],m4_defn([ags_version]),[jkraehemann@gmail.com])
@@ -856,7 +856,7 @@ AM_CONDITIONAL([FAST_TEST_MODE], [test "x$enable_fast_test_mode" = xyes])
 AC_FUNC_MALLOC
 AC_FUNC_REALLOC
 AC_FUNC_STRTOD
-AC_CHECK_FUNCS([atexit clock_gettime floor memmove memset pow putenv realpath regcomp setlocale sqrt strchr strdup strerror strrchr strstr strtoul uname])
+AC_CHECK_FUNCS([atexit clock_gettime floor memmove memset pow putenv realpath regcomp setlocale sqrt strchr strdup strerror strrchr strstr strnstr strtoul uname])
 
 AC_CANONICAL_HOST
 
@@ -957,8 +957,7 @@ AS_IF([test "x$MANPAGES_XSL" != x],
       [AC_SUBST(MANPAGES_XSL, /usr/share/xml/docbook/stylesheet/docbook-xsl/manpages/docbook.xsl)
        AC_MSG_NOTICE([MANPAGES_XSL = $MANPAGES_XSL])])
 
-AS_IF([test "x$enable_upstream_gtk_doc" != xno],
-[AS_IF([test "x$GOBJECT_API_DOC" != x],
+AS_IF([test "x$GOBJECT_API_DOC" != x],
       [AC_SUBST(GOBJECT_API_DOC, $GOBJECT_API_DOC)
        AC_MSG_NOTICE([GOBJECT_API_DOC = $GOBJECT_API_DOC])],
       [AC_SUBST(GOBJECT_API_DOC, '/usr/share/doc/libglib2.0-doc/gobject')
@@ -1023,61 +1022,6 @@ AS_IF([test "x$GOBJECT_API_DOC" != x],
        AC_MSG_NOTICE([GOBJECT_API_DOC = $GOBJECT_API_DOC])],
       [AC_SUBST(GOBJECT_API_DOC, '../gobject')
        AC_MSG_NOTICE([GOBJECT_API_DOC = $GOBJECT_API_DOC])])
-
-AS_IF([test "x$GTK_API_DOC" != x],
-      [AC_SUBST(GTK_API_DOC, $GTK_API_DOC)
-       AC_MSG_NOTICE([GTK_API_DOC = $GTK_API_DOC])],
-      [AC_SUBST(GTK_API_DOC, '../gtk3')
-       AC_MSG_NOTICE([GTK_API_DOC = $GTK_API_DOC])])
-
-AS_IF([test "x$LIBAGS_API_DOC" != x],
-      [AC_SUBST(LIBAGS_API_DOC, $LIBAGS_API_DOC)
-       AC_MSG_NOTICE([LIBAGS_API_DOC = $LIBAGS_API_DOC])],
-      [AC_SUBST(LIBAGS_API_DOC, '../libags')
-       AC_MSG_NOTICE([LIBAGS_API_DOC = $LIBAGS_API_DOC])])
-
-AS_IF([test "x$LIBAGS_AUDIO_API_DOC" != x],
-      [AC_SUBST(LIBAGS_AUDIO_API_DOC, $LIBAGS_AUDIO_API_DOC)
-       AC_MSG_NOTICE([LIBAGS_AUDIO_API_DOC = $LIBAGS_AUDIO_API_DOC])],
-      [AC_SUBST(LIBAGS_AUDIO_API_DOC, '../libags_audio')
-       AC_MSG_NOTICE([LIBAGS_AUDIO_API_DOC = $LIBAGS_AUDIO_API_DOC])])
-
-AS_IF([test "x$LIBAGS_GUI_API_DOC" != x],
-      [AC_SUBST(LIBAGS_GUI_API_DOC, $LIBAGS_GUI_API_DOC)
-       AC_MSG_NOTICE([LIBAGS_GUI_API_DOC = $LIBAGS_GUI_API_DOC])],
-      [AC_SUBST(LIBAGS_GUI_API_DOC, '../libags_gui')
-       AC_MSG_NOTICE([LIBAGS_GUI_API_DOC = $LIBAGS_GUI_API_DOC])])
-
-AS_IF([test "x$LIBGSEQUENCER_API_DOC" != x],
-      [AC_SUBST(LIBGSEQUENCER_API_DOC, $LIBGSEQUENCER_API_DOC)
-       AC_MSG_NOTICE([LIBGSEQUENCER_API_DOC = $LIBGSEQUENCER_API_DOC])],
-      [AC_SUBST(LIBGSEQUENCER_API_DOC, '../libgsequencer')
-       AC_MSG_NOTICE([LIBGSEQUENCER_API_DOC = $LIBGSEQUENCER_API_DOC])])
-
-AS_IF([test "x$LIBAGS_API_DIR" != x],
-      [AC_SUBST(LIBAGS_API_DIR, $LIBAGS_API_DIR)
-       AC_MSG_NOTICE([LIBAGS_API_DIR = $LIBAGS_API_DIR])],
-      [AC_SUBST(LIBAGS_API_DIR, $datadir/gtk-doc/html/libags)
-       AC_MSG_NOTICE([LIBAGS_API_DIR = $LIBAGS_API_DIR])])
-
-AS_IF([test "x$LIBAGS_AUDIO_API_DIR" != x],
-      [AC_SUBST(LIBAGS_AUDIO_API_DIR, $LIBAGS_AUDIO_API_DIR)
-       AC_MSG_NOTICE([LIBAGS_AUDIO_API_DIR = $LIBAGS_AUDIO_API_DIR])],
-      [AC_SUBST(LIBAGS_AUDIO_API_DIR, $datadir/gtk-doc/html/libags_audio)
-       AC_MSG_NOTICE([LIBAGS_AUDIO_API_DIR = $LIBAGS_AUDIO_API_DIR])])
-
-AS_IF([test "x$LIBAGS_GUI_API_DIR" != x],
-      [AC_SUBST(LIBAGS_GUI_API_DIR, $LIBAGS_GUI_API_DIR)
-       AC_MSG_NOTICE([LIBAGS_GUI_API_DIR = $LIBAGS_GUI_API_DIR])],
-      [AC_SUBST(LIBAGS_GUI_API_DIR, $datadir/gtk-doc/html/libags_gui)
-       AC_MSG_NOTICE([LIBAGS_GUI_API_DIR = $LIBAGS_GUI_API_DIR])])
-
-AS_IF([test "x$LIBGSEQUENCER_API_DIR" != x],
-      [AC_SUBST(LIBGSEQUENCER_API_DIR, $LIBGSEQUENCER_API_DIR)
-       AC_MSG_NOTICE([LIBGSEQUENCER_API_DIR = $LIBGSEQUENCER_API_DIR])],
-      [AC_SUBST(LIBGSEQUENCER_API_DIR, $datadir/gtk-doc/html/libgsequencer)
-       AC_MSG_NOTICE([LIBGSEQUENCER_API_DIR = $LIBGSEQUENCER_API_DIR])])
-])
 
 gl_INIT
 

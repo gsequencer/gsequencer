@@ -122,6 +122,8 @@ void ags_ipc_server_add_controller(AgsIPCServer *ipc_server,
 void ags_ipc_server_remove_controller(AgsIPCServer *ipc_server,
 				      GObject *ipc_controller);
 
+void ags_ipc_server_add_default_controller(AgsIPCServer *ipc_server);
+
 /* events */
 void ags_ipc_server_start(AgsIPCServer *ipc_server);
 void ags_ipc_server_stop(AgsIPCServer *ipc_server);
