@@ -375,7 +375,7 @@ main(int argc, char **argv)
     pw = getpwuid(uid);
 
 #if defined(AGS_MACOS_SANDBOX)
-    putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run");
+    putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
     putenv(g_strdup_printf("XDG_CACHE_HOME=%./cache"));
 
