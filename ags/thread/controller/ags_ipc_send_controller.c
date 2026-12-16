@@ -428,7 +428,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		      }
 		      
 		      if(filename == NULL &&
-			 (gsize) start_offset + 9 <= parameter_len &&
+			 (gsize) start_offset + 9 <= parameter_length &&
 			 !g_ascii_strncasecmp(parameter + start_offset, "filename=", 9)){
 			gint length;
 			
@@ -436,9 +436,8 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		      
 			if(i + 1 < 16 &&
 			   match_arr[i + 1].start_match_offset >= 0 &&
-			   length = match_arr[i + 1].start_match_offset - (match_arr[i].start_match_offset + 9) - 1;
 			   match_arr[i + 1].start_match_offset > start_offset &&
-			   (gsize) match_arr[i + 1].start_match_offset <= parameter_len &&
+			   (gsize) match_arr[i + 1].start_match_offset <= parameter_length &&
 			   match_arr[i + 1].start_match_offset > (start_offset + 9)){
 			  length = match_arr[i + 1].start_match_offset - (start_offset + 9) - 1;
 			}
@@ -494,10 +493,8 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 			  length = 0;
 			}	
 
-			filename = g_strndup(parameter + match_arr[i].start_match_offset + 9,
-					     filename = g_strndup(parameter + value_start,
-								  length);
-					     (gsize) length);
+			filename = g_strndup(parameter + value_start,
+					     length);
 		      
 			break;
 		      }
