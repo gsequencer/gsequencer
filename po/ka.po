@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gsequencer 8.3.12\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
-"POT-Creation-Date: 2026-12-14 11:54+0100\n"
+"POT-Creation-Date: 2026-12-16 23:46+0100\n"
 "PO-Revision-Date: 2026-04-12 06:57+0200\n"
 "Last-Translator: Ekaterine Papava <papava.e@gtu.ge>\n"
 "Language-Team: \n"
@@ -229,21 +229,21 @@ msgstr "შეტანა"
 msgid "bulk input"
 msgstr "მასიური შემოტანა"
 
-#: ags/app/ags_gsequencer_application_context.c:4174
+#: ags/app/ags_gsequencer_application_context.c:4187
 #, c-format
 msgid "unknown soundcard backend - %s"
 msgstr "უცნობი ხმის ბარათის უკანაბოლო - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4185
+#: ags/app/ags_gsequencer_application_context.c:4198
 msgid "unknown soundcard backend - NULL"
 msgstr "უცნობი ხმის ბარათის უკანაბოლო - NULL"
 
-#: ags/app/ags_gsequencer_application_context.c:4383
+#: ags/app/ags_gsequencer_application_context.c:4396
 #, c-format
 msgid "unknown sequencer backend - %s"
 msgstr "უცნობი სეკვენსერის უკანაბოლო - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4393
+#: ags/app/ags_gsequencer_application_context.c:4406
 msgid "unknown sequencer backend - NULL"
 msgstr "უცნობი სეკვენსერის უკანაბოლო - NULL"
 
