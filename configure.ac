@@ -9,9 +9,9 @@
 
 LT_CURRENT=9
 LT_REVISION=6
-LT_AGE=4
+LT_AGE=5
 
-m4_define([ags_version], [9.6.4])
+m4_define([ags_version], [9.6.5])
 
 AC_PREREQ([2.69])
 AC_INIT([gsequencer],m4_defn([ags_version]),[jkraehemann@gmail.com])
@@ -856,7 +856,7 @@ AM_CONDITIONAL([FAST_TEST_MODE], [test "x$enable_fast_test_mode" = xyes])
 AC_FUNC_MALLOC
 AC_FUNC_REALLOC
 AC_FUNC_STRTOD
-AC_CHECK_FUNCS([atexit clock_gettime floor memmove memset pow putenv realpath regcomp setlocale sqrt strchr strdup strerror strrchr strstr strtoul uname])
+AC_CHECK_FUNCS([atexit clock_gettime floor memmove memset pow putenv realpath regcomp setlocale sqrt strchr strdup strerror strrchr strstr strnstr strtoul uname])
 
 AC_CANONICAL_HOST
 

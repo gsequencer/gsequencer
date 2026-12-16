@@ -40,6 +40,8 @@
 #include <sys/types.h>
 #include <regex.h>
 
+#include <ags/config.h>
+
 #include <ags/i18n.h>
 
 static void ags_ipc_send_controller_class_init(AgsIPCSendControllerClass *ipc_send_controller);
@@ -55,6 +57,10 @@ static void ags_ipc_send_controller_get_property(GObject *gobject,
 static void ags_ipc_send_controller_dispose(GObject *gobject);
 static void ags_ipc_send_controller_finalize(GObject *gobject);
 
+#if !defined(HAVE_STRNSTR)
+static char* strnstr(char *haystack, char *needle, size_t length);
+#endif
+  
 static gpointer ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller,
 						       AgsIPCConnection *ipc_connection,
 						       guchar *message, guint message_size);
@@ -237,6 +243,61 @@ ags_ipc_send_controller_finalize(GObject *gobject)
   G_OBJECT_CLASS(ags_ipc_send_controller_parent_class)->finalize(gobject);
 }
 
+#if !defined(HAVE_STRNSTR)
+char*
+strnstr(char *haystack, char *needle, size_t length)
+{
+  int needle_length;
+  int offset;
+  int i, j;
+  
+  if(haystack == NULL){
+    return(NULL);
+  }
+
+  if(needle == NULL){
+    return(NULL);
+  }
+
+  if(length <= 0){
+    return(NULL);
+  }
+
+  needle_length = strlen(needle);
+
+  if(needle_length == 0){
+    return(NULL);
+  }
+
+  offset = -1;
+  
+  for(i = 0, j = 0; haystack[i] != '\0' && i < length; i++){
+    if(haystack[i] == needle[j]){
+      if(j == 0){
+	offset = i;
+      }
+      
+      j++;
+    }else{
+      offset = -1;
+      
+      j == 0;
+    }
+
+    if(j == needle_length){
+      break;
+    }
+  }
+
+  if(offset < 0 ||
+     j != needle_length){
+    return(NULL);
+  }
+
+  return(haystack + offset);
+}
+#endif
+
 gpointer
 ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller,
 				       AgsIPCConnection *ipc_connection,
@@ -294,7 +355,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
   }
 
   g_mutex_unlock(&regex_mutex);
-
+  
   xml_start = strnstr(message,
 		      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
 		      message_size);
