@@ -3842,7 +3842,7 @@ CLEANFILES += $(SWIFT_OBJECTS)
 
 SWIFT_STAMP = $(builddir)/swift-build.stamp
 
-SWIFT_BINARY = com.gsequencer.GSequencerIntents
+SWIFT_BINARY = com.gsequencer.GSequencer.GSequencerIntents
 
 CONST_VALUES_DIR = $(abs_builddir)/constvalues
 
@@ -3877,6 +3877,7 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
 	-language-mode 5 \
 	-target $(XCODE_ARCH)-apple-macosx26.0 \
 	-sdk $(SDK_PATH) \
+	-parse-as-library \
 	-c $(SWIFT_SOURCES) \
 	-emit-executable \
         -emit-module \
@@ -3895,16 +3896,18 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
         -lAgsSiriAI \
 	-lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
 	-framework Foundation \
+	-framework ExtensionFoundation \
+	-framework AppIntents \
 	-o $(SWIFT_BINARY) 
 	touch $@
 
 $(SWIFT_BINARY): $(SWIFT_STAMP)
 
 appintentsmetadataprocessor:
-	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Plugins/GSequencerIntents.appex/Contents/MacOS
-	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Plugins/GSequencerIntents.appex/Contents/Resources
-	cp -v $(SWIFT_BINARY) $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Plugins/GSequencerIntents.appex/Contents/MacOS
-	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Plugins/GSequencerIntents.appex/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name $(SWIFT_MODULE) --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file $(SWIFT_BINARY) --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
+	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/MacOS
+	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/Resources
+	cp -v $(SWIFT_BINARY) $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/MacOS
+	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name $(SWIFT_MODULE) --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file $(SWIFT_BINARY) --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
 endif
 
 ags-integration-unit-test: 
