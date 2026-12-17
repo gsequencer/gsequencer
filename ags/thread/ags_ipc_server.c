@@ -1103,9 +1103,11 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 	       "front-controller", &ipc_front_controller,
 	       NULL);
 
-  ags_ipc_front_controller_start_delegate(ipc_front_controller);
- 
-  g_object_unref(ipc_front_controller);
+  if(ipc_front_controller != NULL){
+    ags_ipc_front_controller_start_delegate(ipc_front_controller);
+    
+    g_object_unref(ipc_front_controller);
+  }
 }
 
 /**
@@ -1130,7 +1132,7 @@ ags_ipc_server_start(AgsIPCServer *ipc_server)
 void
 ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
 {
-  AgsIPCFrontController *front_controller;
+  AgsIPCFrontController *ipc_front_controller;
   
   GList *start_controller, *controller;
 
@@ -1155,10 +1157,17 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
   g_thread_join(ipc_server->dispatch_thread);
 #endif
   
-  front_controller = ipc_server->front_controller;
+  /* controller */
+  ipc_front_controller = NULL;
   
-  if(front_controller != NULL){
-    ags_ipc_front_controller_stop_delegate(front_controller);
+  g_object_get(ipc_server,
+	       "front-controller", &ipc_front_controller,
+	       NULL);
+  
+  if(ipc_front_controller != NULL){
+    ags_ipc_front_controller_stop_delegate(ipc_front_controller);
+    
+    g_object_unref(ipc_front_controller);
   }
 
   /* close fd */
@@ -1168,10 +1177,26 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
     error = NULL;
     g_socket_close(ipc_server->unix_socket,
 		   &error);
-    g_object_unref(ipc_server->unix_socket);
+
+    if(error != NULL){
+      g_critical("AgsIPCServer - %s", error->message);
+
+      g_error_free(error);
+    }
+  
+    if(ipc_server->unix_socket != NULL){
+      g_object_unref(ipc_server->unix_socket);  
+    }
+
+    if(ipc_server->socket_address != NULL){
+      g_object_unref(ipc_server->socket_address);      
+    }
 
     ipc_server->unix_socket = NULL;
+
     ipc_server->unix_fd = -1;
+
+    ipc_server->socket_address = NULL;
   }
 
   if(g_unlink(ipc_server->socket_path) != 0){
