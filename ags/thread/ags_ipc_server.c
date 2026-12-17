@@ -1025,10 +1025,18 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 					 G_SOCKET_TYPE_STREAM,
 					 G_SOCKET_PROTOCOL_DEFAULT,
 					 &error);
-  ipc_server->unix_fd = g_socket_get_fd(ipc_server->unix_socket);
-  
   if(error != NULL){
     //    g_rec_mutex_unlock(ipc_server_mutex);
+
+    ags_ipc_server_unset_flags(ipc_server, AGS_IPC_SERVER_STARTED);
+    
+    if(ipc_server->unix_socket != NULL){
+      g_object_unref(ipc_server->unix_socket);
+      
+      ipc_server->unix_socket = NULL;
+    }
+
+    ipc_server->unix_fd = -1;
     
     g_critical("AgsIPCServer - %s", error->message);
 
@@ -1037,6 +1045,8 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
     return;
   }
 
+  ipc_server->unix_fd = g_socket_get_fd(ipc_server->unix_socket);
+  
   g_message("AgsIPCServer: socket path = %s", ipc_server->socket_path);
   
   ipc_server->socket_address = g_unix_socket_address_new(ipc_server->socket_path);
@@ -1050,6 +1060,22 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 		&error);
   
   if(error != NULL){
+    ags_ipc_server_unset_flags(ipc_server, AGS_IPC_SERVER_STARTED);
+    
+    if(ipc_server->unix_socket != NULL){
+      g_object_unref(ipc_server->unix_socket);
+      
+      ipc_server->unix_socket = NULL;
+    }
+
+    ipc_server->unix_fd = -1;
+
+    if(ipc_server->socket_address != NULL){
+      g_object_unref(ipc_server->socket_address);
+      
+      ipc_server->socket_address = NULL;
+    }
+    
     g_critical("AgsIPCServer - %s", error->message);
 
     g_error_free(error);
@@ -1104,7 +1130,7 @@ ags_ipc_server_start(AgsIPCServer *ipc_server)
 void
 ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
 {
-  AgsIPCFrontController *ipc_front_controller;
+  AgsIPCFrontController *front_controller;
   
   GList *start_controller, *controller;
 
@@ -1129,6 +1155,12 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
   g_thread_join(ipc_server->dispatch_thread);
 #endif
   
+  front_controller = ipc_server->front_controller;
+  
+  if(front_controller != NULL){
+    ags_ipc_front_controller_stop_delegate(front_controller);
+  }
+
   /* close fd */
   //  g_rec_mutex_lock(ipc_server_mutex);
 

@@ -25,10 +25,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (instancetype) sharedController;
 
-- (BOOL) open:(NSString *)filename (NSError **)error;
+- (BOOL) open:(NSString *)filename error:(NSError **)error;
 
 - (BOOL) save:(NSError **)error;
-- (BOOL) saveAs:(NSString *)filename (NSError **)error;
+- (BOOL) saveAs:(NSString *)filename error:(NSError **)error;
 
 - (BOOL) export:(NSError **)error;
 

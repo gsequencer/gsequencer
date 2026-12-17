@@ -405,7 +405,8 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
 
   GError *error;
   
-  if(ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
+  if(!AGS_IS_SIRI_AI_IPC_CLIENT(siri_ai_ipc_client) ||
+     ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
     return;
   }
 
@@ -413,24 +414,61 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
   siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
 
   /* create socket */
-  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
   error = NULL;
   siri_ai_ipc_client->unix_socket = g_socket_new(G_SOCKET_FAMILY_UNIX,
 						 G_SOCKET_TYPE_STREAM,
 						 G_SOCKET_PROTOCOL_DEFAULT,
 						 &error);
-  siri_ai_ipc_client->unix_fd = g_socket_get_fd(siri_ai_ipc_client->unix_socket);
   
   if(error != NULL){
+    if(siri_ai_ipc_client->unix_socket != NULL){
+      g_object_unref(siri_ai_ipc_client->unix_socket);
+    }
+
+    siri_ai_ipc_client->unix_socket = NULL;
+    
     g_critical("AgsSiriAIIPCClient - %s", error->message);
 
     g_error_free(error);
+
+    return;
   }
   
-  siri_ai_ipc_client->socket_address = g_unix_socket_address_new(siri_ai_ipc_client->socket_path);
+  siri_ai_ipc_client->unix_fd = g_socket_get_fd(siri_ai_ipc_client->unix_socket);
   
-  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+  siri_ai_ipc_client->socket_address = g_unix_socket_address_new(siri_ai_ipc_client->socket_path);
+
+  error = NULL;
+  g_socket_connect(siri_ai_ipc_client->unix_socket,
+		   siri_ai_ipc_client->socket_address,
+		   NULL,
+		   &error);
+  
+  if(error != NULL){
+    if(siri_ai_ipc_client->unix_socket != NULL){
+      g_object_unref(siri_ai_ipc_client->unix_socket);
+    }
+
+    if(siri_ai_ipc_client->socket_address != NULL){
+      g_object_unref(siri_ai_ipc_client->socket_address);
+    }
+    
+    siri_ai_ipc_client->unix_socket = NULL;
+
+    siri_ai_ipc_client->unix_fd = -1;
+
+    siri_ai_ipc_client->socket_address = NULL;
+    
+    g_critical("AgsSiriAIIPCClient - %s", error->message);
+
+    g_error_free(error);
+
+    return;
+  }
+  
+  //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
   
   ags_siri_ai_ipc_client_set_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED);
 }
@@ -442,7 +480,8 @@ ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client)
 
   GError *error;
   
-  if(!ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
+  if(!AGS_IS_SIRI_AI_IPC_CLIENT(siri_ai_ipc_client) ||
+     !ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED)){
     return;
   }
 
@@ -452,13 +491,33 @@ ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client)
   siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
 
   /* create socket */
-  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
   error = NULL;
   g_socket_close(siri_ai_ipc_client->unix_socket,
 		 &error);
+    
+  if(error != NULL){    
+    g_critical("AgsSiriAIIPCClient - %s", error->message);
+
+    g_error_free(error);
+  }
   
-  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);  
+  if(siri_ai_ipc_client->unix_socket != NULL){
+    g_object_unref(siri_ai_ipc_client->unix_socket);
+  }
+
+  if(siri_ai_ipc_client->socket_address != NULL){
+    g_object_unref(siri_ai_ipc_client->socket_address);
+  }
+    
+  siri_ai_ipc_client->unix_socket = NULL;
+
+  siri_ai_ipc_client->unix_fd = -1;
+
+  siri_ai_ipc_client->socket_address = NULL;
+  
+  //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);  
 }
 
 guchar*
@@ -584,6 +643,14 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
       g_error_free(error);
     }
 
+    if(bytes_sent < 0){
+      break;
+    }
+
+    if(bytes_sent == 0){
+      break;
+    }
+    
     offset += bytes_sent;
   }
   
