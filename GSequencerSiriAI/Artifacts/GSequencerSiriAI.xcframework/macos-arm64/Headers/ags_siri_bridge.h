@@ -23,11 +23,7 @@
 #include <glib.h>
 #include <glib-object.h>
 
-#include <gtk/gtk.h>
-
-#include <ags/libags.h>
-#include <ags/libags-audio.h>
-#include <ags/libags-gui.h>
+#include <GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h>
 
 G_BEGIN_DECLS
 
@@ -38,6 +34,9 @@ G_BEGIN_DECLS
 #define AGS_IS_SIRI_BRIDGE_CLASS(class)     (G_TYPE_CHECK_CLASS_TYPE ((class), AGS_TYPE_SIRI_BRIDGE))
 #define AGS_SIRI_BRIDGE_GET_CLASS(obj)      (G_TYPE_INSTANCE_GET_CLASS(obj, AGS_TYPE_SIRI_BRIDGE, AgsSiriBridgeClass))
 
+#define AGS_SIRI_BRIDGE_VERSION "9.6.0"
+#define AGS_SIRI_BRIDGE_BUILD_ID "Fri Dec 11 06:00:50 UTC 2026"
+
 typedef struct _AgsSiriBridge AgsSiriBridge;
 typedef struct _AgsSiriBridgeClass AgsSiriBridgeClass;
 
@@ -46,6 +45,8 @@ struct _AgsSiriBridge
   GObject gobject;
 
   guint flags;
+
+  AgsSiriAIIPCClient *ipc_client;
 };
 
 struct _AgsSiriBridgeClass
@@ -55,62 +56,70 @@ struct _AgsSiriBridgeClass
 
 GType ags_siri_bridge_get_type();
 
-gboolean ags_siri_bridge_open(gchar *filename);
+gboolean ags_siri_bridge_open(AgsSiriBridge *siri_bridge,
+			      gchar *filename);
 
-gboolean ags_siri_bridge_save(void);
-gboolean ags_siri_bridge_save_as(void);
+gboolean ags_siri_bridge_save(AgsSiriBridge *siri_bridge);
+gboolean ags_siri_bridge_save_as(AgsSiriBridge *siri_bridge,
+				 gchar *filename);
 
-gboolean ags_siri_bridge_export(void);
+gboolean ags_siri_bridge_export(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_preferences(void);
+gboolean ags_siri_bridge_preferences(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_about_dialog(void);
+gboolean ags_siri_bridge_about(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_quit(void);
+gboolean ags_siri_bridge_quit(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_panel(void);
+gboolean ags_siri_bridge_add_panel(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_drum(void);
+gboolean ags_siri_bridge_add_spectrometer(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_spectrometer(void);
+gboolean ags_siri_bridge_add_equalizer(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_equalizer(void);
+gboolean ags_siri_bridge_add_mixer(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_hybrid_synth(void);
+gboolean ags_siri_bridge_add_drum(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_hybrid_fm_synth(void);
+gboolean ags_siri_bridge_add_hybrid_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_stargazer_synth(void);
+gboolean ags_siri_bridge_add_hybrid_fm_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_quantum_synth(void);
+gboolean ags_siri_bridge_add_stargazer_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_raven_synth(void);
+gboolean ags_siri_bridge_add_quantum_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_modular_synth(void);
+gboolean ags_siri_bridge_add_raven_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_abyss_synth(void);
+gboolean ags_siri_bridge_add_modular_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_sf2_synth(void);
+gboolean ags_siri_bridge_add_abyss_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_sfz_synth(void);
+gboolean ags_siri_bridge_add_sf2_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_add_audiorec(void);
+gboolean ags_siri_bridge_add_sfz_synth(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_notation(void);
+gboolean ags_siri_bridge_add_audiorec(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_automation(void);
+gboolean ags_siri_bridge_show_notation_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_wave(void);
+gboolean ags_siri_bridge_show_automation_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_edit_tempo(void);
+gboolean ags_siri_bridge_show_wave_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_start(void);
+gboolean ags_siri_bridge_show_tempo_editor(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_stop(void);
+gboolean ags_siri_bridge_start(AgsSiriBridge *siri_bridge);
 
-gboolean ags_siri_bridge_set_bpm(gdouble bpm);
+gboolean ags_siri_bridge_stop(AgsSiriBridge *siri_bridge);
 
-gchar* ags_siri_bridge_get_project_context(void);
+gboolean ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
+				 gdouble bpm);
+
+gboolean ags_siri_bridge_connect(AgsSiriBridge *siri_bridge);
+void ags_siri_bridge_disconnect(AgsSiriBridge *siri_bridge);
+
+gchar* ags_siri_bridge_get_project_context(AgsSiriBridge *siri_bridge);
 
 /* singleton */
 AgsSiriBridge* ags_siri_bridge_get_instance();

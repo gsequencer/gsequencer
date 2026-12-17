@@ -369,7 +369,10 @@ main(int argc, char **argv)
   putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));
   
   if(container_url != nil){
-    chdir([container_url lastPathComponent]);
+    gchar *container_path;
+
+    container_path = [[container_url lastPathComponent] UTF8String];
+    chdir(container_path);
 
     uid = getuid();
     pw = getpwuid(uid);
@@ -377,7 +380,7 @@ main(int argc, char **argv)
 #if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
-    putenv(g_strdup_printf("XDG_CACHE_HOME=%./cache"));
+    putenv(g_strdup_printf("XDG_CACHE_HOME=./cache"));
 
     putenv(g_strdup_printf("XDG_DATA_HOME=./local/share"));
     putenv(g_strdup_printf("XDG_CONFIG_HOME=./config"));

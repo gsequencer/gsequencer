@@ -117,6 +117,8 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
   NSURL *container_url;
   
   NSString *app_group_id;
+
+  gchar *container_path;
   
   static const gchar *socket_path = "./siri-ai.sock";
     
@@ -128,8 +130,10 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 
   container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
   
-  if(container_url != nil) {
-    chdir([container_url lastPathComponent]);
+  if(container_url != nil){
+    container_path = [[container_url lastPathComponent] UTF8String];
+    
+    chdir(container_path);
   
     siri_bridge->ipc_client = ags_siri_ai_ipc_client_new(socket_path);
 

@@ -319,6 +319,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 
   guchar *xml_start;
 
+  gsize xml_length;
   gboolean success;
 
   GError *error;
@@ -364,7 +365,17 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
     return(NULL);
   }
   
-  doc = xmlParseDoc(xml_start);
+  xml_length = message_size - (xml_start - message);
+
+  if(xml_length <= 0){
+    return(NULL);
+  }
+  
+  doc = xmlReadMemory(xml_start,
+		      (int) xml_length,
+		      NULL,
+		      "UTF-8",
+		      0);
 
   if(doc == NULL){
     return(NULL);
