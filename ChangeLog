@@ -1,3 +1,9 @@
+ags (9.6.8)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed ags_siri_bridge_init() missing open IPC client
+	* fixed ags_siri_bridge_init() chdir to container dir, allows you to use relative paths
+
 ags (9.6.7)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

@@ -30,6 +30,8 @@
 #include <libxml/xmlmemory.h>
 #include <libxml/xmlsave.h>
 
+#include <unistd.h>
+
 static void ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge);
 static void ags_siri_bridge_init(AgsSiriBridge *siri_bridge);
 static void ags_siri_bridge_dispose(GObject *gobject);
@@ -112,25 +114,28 @@ ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge)
 void
 ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 {
+  NSURL *container_url;
+  
+  NSString *app_group_id;
+  
+  static const gchar *socket_path = "./siri-ai.sock";
+    
   siri_bridge->flags = 0;
   
   siri_bridge->ipc_client = NULL;
   
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
+  app_group_id = @"8527HF78YR.com.gsequencer.shared";
 
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+  container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
   
   if(container_url != nil) {
-    NSURL *file_url = [container_url URLByAppendingPathComponent:@"siri-ai.sock"];
-    NSError *error = nil;
-
-    NSString *filename = [file_url lastPathComponent];
+    chdir([container_url lastPathComponent]);
   
-    siri_bridge->ipc_client = ags_siri_ai_ipc_client_new([filename UTF8String]);
+    siri_bridge->ipc_client = ags_siri_ai_ipc_client_new(socket_path);
 
-    g_object_ref(siri_bridge->ipc_client);
+    ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
   }else{
-    g_warning("Failed to create siri-ai.sock - could not access the App Group container.");
+    g_warning("Failed to open siri-ai.sock - could not access the App Group container.");
   }
 }
 
@@ -140,6 +145,14 @@ ags_siri_bridge_dispose(GObject *gobject)
   AgsSiriBridge *siri_bridge;
 
   siri_bridge = AGS_SIRI_BRIDGE(gobject);
+
+  if(siri_bridge->ipc_client != NULL){
+    ags_siri_ai_ipc_client_close(siri_bridge->ipc_client);
+
+    g_object_unref(siri_bridge->ipc_client);
+    
+    siri_bridge->ipc_client = NULL;
+  }
   
   /* call parent */
   G_OBJECT_CLASS(ags_siri_bridge_parent_class)->dispose(gobject);
@@ -152,6 +165,12 @@ ags_siri_bridge_finalize(GObject *gobject)
 
   siri_bridge = AGS_SIRI_BRIDGE(gobject);
 
+  if(siri_bridge->ipc_client != NULL){
+    ags_siri_ai_ipc_client_close(siri_bridge->ipc_client);
+
+    g_object_unref(siri_bridge->ipc_client);
+  }
+  
   /* call parent */
   G_OBJECT_CLASS(ags_siri_bridge_parent_class)->finalize(gobject);
 }

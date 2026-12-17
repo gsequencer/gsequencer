@@ -19,7 +19,7 @@
 
 import AppIntents
 
-@available(macOS 13, *)
+@available(macOS 27.3, *)
 struct GSequencerShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] {
