@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct ShowNotationGSequencerEditorIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Show notation in GSequencer Editor"
@@ -21,6 +23,8 @@ struct ShowNotationGSequencerEditorIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct ShowAutomationGSequencerEditorIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Show automation in GSequencer Editor"
@@ -41,6 +45,8 @@ struct ShowAutomationGSequencerEditorIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct ShowWaveGSequencerEditorIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Show wave in GSequencer Editor"
@@ -61,6 +67,8 @@ struct ShowWaveGSequencerEditorIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct ShowTempoGSequencerEditorIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Show tempo in GSequencer Editor"

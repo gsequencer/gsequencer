@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerPanelIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Panel to GSequencer"
@@ -22,6 +24,8 @@ struct AddGSequencerPanelIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerSpectrometerIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Spectrometer to GSequencer"
@@ -43,6 +47,8 @@ struct AddGSequencerSpectrometerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerEqualizerIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Equalizer to GSequencer"
@@ -64,6 +70,8 @@ struct AddGSequencerEqualizerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerMixerIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Mixer to GSequencer"
@@ -85,6 +93,8 @@ struct AddGSequencerMixerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerDrumIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Drum to GSequencer"
@@ -106,6 +116,8 @@ struct AddGSequencerDrumIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerHybridSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Hybrid Synth to GSequencer"
@@ -127,6 +139,8 @@ struct AddGSequencerHybridSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerHybridFMSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Hybrid FM Synth to GSequencer"
@@ -148,6 +162,8 @@ struct AddGSequencerHybridFMSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerStargazerSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Stargazer Synth to GSequencer"
@@ -169,6 +185,8 @@ struct AddGSequencerStargazerSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerQuantumSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Quantum Synth to GSequencer"
@@ -190,6 +208,8 @@ struct AddGSequencerQuantumSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerRavenSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Raven Synth to GSequencer"
@@ -211,6 +231,8 @@ struct AddGSequencerRavenSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerModularSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Modular Synth to GSequencer"
@@ -232,6 +254,8 @@ struct AddGSequencerModularSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerAbyssSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Abyss Synth to GSequencer"
@@ -253,6 +277,8 @@ struct AddGSequencerAbyssSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerSF2SynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add SF2 Synth to GSequencer"
@@ -274,6 +300,8 @@ struct AddGSequencerSF2SynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerSFZSynthIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add SFZ Synth to GSequencer"
@@ -295,6 +323,8 @@ struct AddGSequencerSFZSynthIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AddGSequencerAudiorecIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Add Audiorec to GSequencer"

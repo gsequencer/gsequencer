@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct SetGSequencerTempoIntent: AppIntent {
 
     static let title: LocalizedStringResource = "Set GSequencer Tempo [BPM]"

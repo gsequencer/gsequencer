@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct StartGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -21,6 +23,8 @@ struct StartGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct StopGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =

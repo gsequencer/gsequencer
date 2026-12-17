@@ -7,7 +7,8 @@
 
 import AppIntents
 
-@available(macOS 13, *)
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct GSequencerStatusIntent: AppIntent {
 
     static let title: LocalizedStringResource =

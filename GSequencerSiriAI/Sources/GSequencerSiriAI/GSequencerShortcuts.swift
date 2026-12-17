@@ -13,5 +13,26 @@ struct GSequencerShortcuts: AppShortcutsProvider {
             shortTitle: "Set Tempo",
             systemImageName: "metronome"
         )
+	
+	AppShortcut(
+            intent: StartGSequencerIntent(),
+            phrases: [
+                "Start \(.applicationName)",
+                "Start playback in \(.applicationName)"
+            ],
+            shortTitle: "Start Playback",
+            systemImageName: "play.fill"
+        )
+	
+	AppShortcut(
+            intent: StopGSequencerIntent(),
+            phrases: [
+                "Stop \(.applicationName)",
+                "Stop playback in \(.applicationName)"
+            ],
+            shortTitle: "Stop Playback",
+            systemImageName: "stop.fill"
+        )
+
     }
 }

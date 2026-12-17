@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct OpenGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -30,6 +32,8 @@ struct OpenGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct SaveGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -50,6 +54,8 @@ struct SaveGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct SaveAsGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -79,6 +85,8 @@ struct SaveAsGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct ExportGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -99,6 +107,8 @@ struct ExportGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct AboutGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =
@@ -119,6 +129,8 @@ struct AboutGSequencerIntent: AppIntent {
     }
 }
 
+@available(macOS 27.3, *)
+@AppIntent(.tool)
 struct QuitGSequencerIntent: AppIntent {
 
     static var title: LocalizedStringResource =

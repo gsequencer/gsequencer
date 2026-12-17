@@ -1,3 +1,9 @@
+ags (9.6.7)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* added @available(macOS 27.3, *) to .swift files
+	* added @AppIntent(.tool) to .swift files
+
 ags (9.6.6)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
