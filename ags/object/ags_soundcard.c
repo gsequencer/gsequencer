@@ -375,7 +375,7 @@ ags_soundcard_get_start_note_offset(AgsSoundcard *soundcard)
  *
  * Get the frame clock.
  *
- * Returns: the #AgsFrameClock
+ * Returns: (transfer none): the #AgsFrameClock
  *
  * Since: 9.0.0
  */

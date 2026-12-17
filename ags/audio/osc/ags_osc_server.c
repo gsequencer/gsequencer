@@ -235,7 +235,7 @@ ags_osc_server_class_init(AgsOscServerClass *osc_server)
   /**
    * AgsOscServer:connection: (type GList(AgsOscConnection)) (transfer full)
    *
-   * The assigned #AgsOscConnection providing default settings.
+   * The assigned #AgsOscConnection.
    * 
    * Since: 3.0.0
    */
@@ -266,7 +266,7 @@ ags_osc_server_class_init(AgsOscServerClass *osc_server)
   /**
    * AgsOscServer:controller: (type GList(AgsOscController)) (transfer full)
    *
-   * The assigned #AgsOscController providing default settings.
+   * The assigned #AgsOscController.
    * 
    * Since: 3.0.0
    */

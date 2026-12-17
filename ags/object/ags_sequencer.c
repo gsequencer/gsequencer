@@ -237,7 +237,7 @@ ags_sequencer_set_start_note_offset(AgsSequencer *sequencer,
  *
  * Get the frame clock.
  *
- * Returns: the #AgsFrameClock
+ * Returns: (transfer none): the #AgsFrameClock
  *
  * Since: 9.0.0
  */

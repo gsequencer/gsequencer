@@ -199,9 +199,17 @@ ags_siri_ai_ipc_client_set_property(GObject *gobject,
 
       socket_path = g_value_get_string(value);
 
+      if(socket_path == siri_ai_ipc_client->socket_path){
+	return;
+      }
+      
+      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+
       g_free(siri_ai_ipc_client->socket_path);
 
-      siri_ai_ipc_client->socket_path = socket_path;
+      siri_ai_ipc_client->socket_path = g_strdup(socket_path);
+
+      g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
     }
     break;
   default:
@@ -534,7 +542,8 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
   }
 
   gssize bytes_sent;
-
+  gsize offset;
+  
   GError *error;
 
   if(buffer_length < 0){
@@ -561,19 +570,23 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
 						   data_length,
 						   &slip_buffer_length);
 
-  error = NULL;
-  bytes_sent = g_socket_send(siri_ai_ipc_client->unix_socket,
-			     (gchar *) slip_buffer,
-			     slip_buffer_length,
-			     NULL,
-			     &error);
+  for(offset = 0; offset < slip_buffer_length;){
+    error = NULL;
+    bytes_sent = g_socket_send(siri_ai_ipc_client->unix_socket,
+			       (gchar *) slip_buffer,
+			       slip_buffer_length,
+			       NULL,
+			       &error);
+    
+    if(error != NULL){
+      g_critical("AgsSiriAIIPCClient - %s", error->message);
+      
+      g_error_free(error);
+    }
 
-  if(error != NULL){
-    g_critical("AgsSiriAIIPCClient - %s", error->message);
-
-    g_error_free(error);
+    offset += bytes_sent;
   }
-
+  
   if(bytes_sent != slip_buffer_length){
     g_warning("bytes sent doesn't match buffer length");
   }

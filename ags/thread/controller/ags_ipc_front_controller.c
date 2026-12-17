@@ -499,9 +499,7 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
 
     /* free messages */
     g_list_free_full(start_message,
-		     (GDestroyNotify) g_object_unref);
-    
-    g_rec_mutex_unlock(ipc_controller_mutex);
+		     (GDestroyNotify) g_object_unref);  
   }
 
   g_object_unref(ipc_server);
@@ -787,6 +785,8 @@ ags_ipc_front_controller_real_do_request(AgsIPCFrontController *ipc_front_contro
 
   ags_ipc_front_controller_add_message(ipc_front_controller,
 				       (GObject *) ipc_message);
+  		
+  g_object_unref(ipc_message);
   
   return(NULL);
 }

@@ -358,14 +358,45 @@ main(int argc, char **argv)
 #endif
 
 #if defined(AGS_OSX_DMG_ENV)
-  uid = getuid();
-  pw = getpwuid(uid);
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
 
-  app_dir = [[NSBundle mainBundle] bundlePath].UTF8String;
+  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
   
+  app_dir = [[NSBundle mainBundle] bundlePath].UTF8String;
+    
   putenv(g_strdup_printf("GIO_MODULE_DIR=%s/Contents/Resources/lib/gio/modules", app_dir));
 
-  putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));  
+  putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));
+  
+  if(container_url != nil){
+    chdir([container_url lastPathComponent]);
+
+    uid = getuid();
+    pw = getpwuid(uid);
+
+#if defined(AGS_MACOS_SANDBOX)
+    putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
+
+    putenv(g_strdup_printf("XDG_CACHE_HOME=%./cache"));
+
+    putenv(g_strdup_printf("XDG_DATA_HOME=./local/share"));
+    putenv(g_strdup_printf("XDG_CONFIG_HOME=./config"));
+    putenv(g_strdup_printf("XDG_STATE_HOME=./local/state"));
+#endif
+  }else{
+    uid = getuid();
+    pw = getpwuid(uid);
+  
+#if defined(AGS_MACOS_SANDBOX)
+    putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Library/Containers/%s/Data/var/run", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
+
+    putenv(g_strdup_printf("XDG_CACHE_HOME=%s/Library/Containers/%s/Data/.cache", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
+
+    putenv(g_strdup_printf("XDG_DATA_HOME=%s/Library/Containers/%s/Data/.local/share", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
+    putenv(g_strdup_printf("XDG_CONFIG_HOME=%s/Library/Containers/%s/Data/.config", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
+    putenv(g_strdup_printf("XDG_STATE_HOME=%s/Library/Containers/%s/Data/.local/state", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
+#endif
+  }
   
 #if !defined(AGS_MACOS_SANDBOX)
   putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Contents/Resources/var/run", app_dir));
@@ -378,19 +409,11 @@ main(int argc, char **argv)
   
   putenv(g_strdup_printf("XDG_DATA_DIRS=%s/Contents/Resources/share", app_dir));
   putenv(g_strdup_printf("XDG_CONFIG_DIRS=%s/Contents/Resources/etc", app_dir));
-#else
-  putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Library/Containers/%s/Data/var/run", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-
-  putenv(g_strdup_printf("XDG_CACHE_HOME=%s/Library/Containers/%s/Data/.cache", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-
-  putenv(g_strdup_printf("XDG_DATA_HOME=%s/Library/Containers/%s/Data/.local/share", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-  putenv(g_strdup_printf("XDG_CONFIG_HOME=%s/Library/Containers/%s/Data/.config", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-  putenv(g_strdup_printf("XDG_STATE_HOME=%s/Library/Containers/%s/Data/.local/state", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-  
+#else  
   putenv(g_strdup_printf("XDG_DATA_DIRS=%s/Contents/Resources/share", app_dir));
   putenv(g_strdup_printf("XDG_CONFIG_DIRS=%s/Contents/Resources/etc", app_dir));
 #endif
-  
+
   putenv(g_strdup_printf("GDK_PIXBUF_MODULE_FILE=%s/Contents/Resources/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache", app_dir));
 
   putenv(g_strdup_printf("GTK_EXE_PREFIX=%s/Contents/Resources", app_dir));
