@@ -329,7 +329,7 @@ main(int argc, char **argv)
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
-  if(continer_url != nil){
+  if(container_url != nil){
     gchar *container_path;
     
     container_path = [[container_url lastPathComponent] UTF8String];
@@ -384,20 +384,16 @@ main(int argc, char **argv)
 #endif
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
-
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
-  
   app_dir = [[NSBundle mainBundle] bundlePath].UTF8String;
     
   putenv(g_strdup_printf("GIO_MODULE_DIR=%s/Contents/Resources/lib/gio/modules", app_dir));
 
   putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));
   
-  if(container_url != nil){
-    uid = getuid();
-    pw = getpwuid(uid);
+  uid = getuid();
+  pw = getpwuid(uid);
 
+  if(container_url != nil){
 #if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
@@ -408,9 +404,6 @@ main(int argc, char **argv)
     putenv(g_strdup_printf("XDG_STATE_HOME=./local/state"));
 #endif
   }else{
-    uid = getuid();
-    pw = getpwuid(uid);
-  
 #if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Library/Containers/%s/Data/var/run", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
 

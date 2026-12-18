@@ -3967,6 +3967,7 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
         -I$(PM_PATH) \
         -L$(PM_PATH) \
         -L$(top_builddir) \
+        -L$(top_builddir)/.libs \
         -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
         -lAgsSiriAI \
 	-lags_log -lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
@@ -3983,7 +3984,7 @@ appintentsmetadataprocessor:
 	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/MacOS
 	mkdir -p $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/Resources
 	cp -v $(SWIFT_BINARY) $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/MacOS
-	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/GSequencerIntents.appex/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name $(SWIFT_MODULE) --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file $(SWIFT_BINARY) --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
+	xcrun appintentsmetadataprocessor --output $(HOME)/workspace/GSequencer/gsequencer-macos/build/$(XCODE_ARCH)/com.gsequencer.GSequencer.app/Contents/Extensions/com.gsequencer.GSequencer.GSequencerIntents.appex/Contents/Resources --target-triple $(XCODE_ARCH)-apple-macos23.0 --module-name $(SWIFT_MODULE) --toolchain-dir `xcode-select -p`/Toolchains/XcodeDefault.xctoolchain --sdk-root `xcrun --show-sdk-path` --xcode-version "$XCODE_VER" --binary-file $(SWIFT_BINARY) --source-files $(SWIFT_SOURCES) --swift-const-vals $(wildcard $(CONST_VALUES_DIR)/*.swiftconstvalues)
 endif
 
 ags-integration-unit-test: 

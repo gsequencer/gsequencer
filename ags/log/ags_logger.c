@@ -28,6 +28,8 @@
 #elif defined(_WIN32)
 #include <windows.h>
 #elif defined(__APPLE__)
+#include <Foundation/Foundation.h>
+
 #include <fcntl.h>
 #endif
 

@@ -19,6 +19,8 @@
 
 #include <GSequencerSiriAI/integration/ags_siri_bridge.h>
 
+#include <ags/libags-log.h>
+
 #include <Foundation/Foundation.h>
 
 #include <libxml/tree.h>
