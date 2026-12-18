@@ -327,7 +327,7 @@ main(int argc, char **argv)
   logger = ags_logger_get_instance();
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
 
   NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 

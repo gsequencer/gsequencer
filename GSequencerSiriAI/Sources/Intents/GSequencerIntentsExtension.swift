@@ -32,7 +32,7 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
         print("GSequencer App Intents extension initialized")
 
 	let containerURL = FileManager.default.containerURL(
-	   forSecurityApplicationGroupIdentifier: "8527HF78YR.com.gsequencer.shared"
+	   forSecurityApplicationGroupIdentifier: "8527HF78YR.com.gsequencer.GSequencer"
 	 )
 	    
 	if let containerURL = containerURL {
