@@ -140,6 +140,13 @@ void ags_logger_set_targets(AgsLogger *logger,
 void ags_logger_unset_targets(AgsLogger *logger,
 			      AgsLoggerTargets targets);
 
+/* fields */
+void ags_logger_set_filename(AgsLogger *logger,
+			     gchar *filename);
+
+gchar* ags_logger_get_log(AgsLogger *logger,
+			  gint64 *current_length);
+
 /* generic scope log */
 void ags_logger_message(AgsLogger *logger,
 			gchar *message);

@@ -1,3 +1,9 @@
+ags (9.7.1)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* new gsequencer parameter --ipc-socket allows to specify socket from command line
+	* new gsequencer parameter --ags-log allows to specify log from command line
+
 ags (9.7.0)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

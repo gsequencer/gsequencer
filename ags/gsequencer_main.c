@@ -281,6 +281,8 @@ main(int argc, char **argv)
 
   gchar *application_id;
   gchar *filename;
+  gchar *log_filename;
+  gchar *ipc_socket_filename;
 #if defined(AGS_W32API) || defined(AGS_OSXAPI)
   gchar *app_dir;
   gchar *path;
@@ -606,6 +608,10 @@ main(int argc, char **argv)
   /* parse command line parameter */
   filename = NULL;
 
+  ipc_socket_filename = NULL;
+  
+  log_filename = NULL;
+  
   has_file = FALSE;
   handles_command_line = FALSE;
   force_menu_bar = FALSE;
@@ -620,6 +626,8 @@ main(int argc, char **argv)
       printf("Usage:\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\n",
 	     "Report bugs to <jkraehemann@gmail.com>\n",
 	     "--filename file     open file",
+	     "--ipc-socket file   ags-siri-ai.sock IPC UNIX socket file",
+	     "--ags-log file      ags.log file",
 	     "--no-config         disable config from file",
 	     "--no-builtin-theme  disable built-in theme",
 	     "--non-unique        don't attach to any existing application ID",
@@ -667,6 +675,42 @@ main(int argc, char **argv)
 	handles_command_line = TRUE;
 	
 	has_file = TRUE;
+      }
+    }else if(!strncmp(argv[i], "--ipc-socket", 12)){
+      if(i + 1 < argc){
+	if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '\''){
+	  ipc_socket_filename = g_strndup(argv[i + 1] + 1,
+					  strlen(argv[i + 1]) - 2);
+	}else if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '"'){
+	  ipc_socket_filename = g_strndup(argv[i + 1] + 1,
+					  strlen(argv[i + 1]) - 2);
+	}else{
+	  ipc_socket_filename = g_strdup(argv[i + 1]);
+	}
+      
+	i++;
+      }
+
+      //NOTE:JK: missing application context
+    }else if(!strncmp(argv[i], "--ags-log", 9)){
+      if(i + 1 < argc){
+	if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '\''){
+	  log_filename = g_strndup(argv[i + 1] + 1,
+				   strlen(argv[i + 1]) - 2);
+	}else if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '"'){
+	  log_filename = g_strndup(argv[i + 1] + 1,
+				   strlen(argv[i + 1]) - 2);
+	}else{
+	  log_filename = g_strdup(argv[i + 1]);
+	}
+      
+	i++;
+      }
+
+      if(log_filename != NULL){
+	g_object_set(logger,
+		     "filename", log_filename,
+		     NULL);
       }
     }else if(!strncmp(argv[i], "--no-config", 12)){
       no_config = TRUE;
@@ -889,6 +933,9 @@ main(int argc, char **argv)
   is_remote = FALSE;
 
   application_context = ags_application_context_get_instance();
+
+  //NOTE:JK: IPC server not yet ready
+  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(ipc_socket_filename);
   
   if(g_application_get_is_remote(G_APPLICATION(gsequencer_app))){    
     is_remote = TRUE;
