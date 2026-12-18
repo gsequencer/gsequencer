@@ -19,6 +19,8 @@
 
 #include <ags/thread/controller/ags_ipc_front_controller.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/object/ags_marshal.h>
 
 #include <ags/thread/ags_atomic.h>
@@ -83,6 +85,8 @@ enum{
 
 static gpointer ags_ipc_front_controller_parent_class = NULL;
 static guint ipc_front_controller_signals[LAST_SIGNAL];
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_ipc_front_controller_get_type()
@@ -218,6 +222,11 @@ ags_ipc_front_controller_class_init(AgsIPCFrontControllerClass *ipc_front_contro
 		 G_TYPE_OBJECT,
 		 G_TYPE_POINTER,
 		 G_TYPE_INT64);
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_IPC_FRONT_CONTROLLER);
 }
 
 void
@@ -417,7 +426,7 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
       gchar *iter;
       gchar *path;
 
-      static const gchar *method_put_context_path = "\nmethod=PUT\ncontext-path=";
+      static const gchar *method_put_context_path = "\nmethod=POST\ncontext-path=";
 
       current = AGS_IPC_MESSAGE(message->data);
 	  
@@ -470,6 +479,11 @@ ags_ipc_front_controller_delegate_thread(void *ptr)
 	if(success){
 	  /* delegate */
 	  if(AGS_IS_IPC_SEND_CONTROLLER(controller->data)){
+	    ags_logger_flog(logger,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    AGS_LOGGER_MESSAGE,		      
+			    "AgsIPCFrontController: delegate -> AgsIPCSendController::send-data()");
+
 	    start_ipc_response = ags_ipc_send_controller_send_data(controller->data,
 								   current->ipc_connection,
 								   current->message, current->message_size);

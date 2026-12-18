@@ -24,8 +24,7 @@
 #include <stdlib.h>
 
 #if defined(__linux__)
-#define _GNU_SOURCE
-#include <errno.h>
+#include <fcntl.h>
 #elif defined(_WIN32)
 #include <windows.h>
 #elif defined(__APPLE__)
@@ -38,6 +37,8 @@
 #include <unistd.h>
 
 #include <sys/time.h>
+
+#include <ags/i18n.h>
 
 static void ags_logger_class_init(AgsLoggerClass *logger);
 static void ags_logger_init (AgsLogger *logger);
@@ -68,6 +69,7 @@ enum{
   PROP_0,
   PROP_FILENAME,
   PROP_SCOPE,
+  PROP_LOG_LEVEL,
   PROP_PROGRAM_NAME,
   PROP_GTYPE_LOGGER,
   PROP_LOG,
@@ -112,6 +114,8 @@ ags_logger_class_init(AgsLoggerClass *logger)
 {
   GObjectClass *gobject;
   
+  GParamSpec *param_spec;
+
   ags_logger_parent_class = g_type_class_peek_parent(logger);
 
   /* GObjectClass */
@@ -226,7 +230,7 @@ void
 ags_logger_init(AgsLogger *logger)
 {
   logger->flags = 0;
-  logger->logger_targets = 0;
+  logger->targets = AGS_LOGGER_CONSOLE_LOG;
 
   /* create mutex */
   g_rec_mutex_init(&(logger->obj_mutex));
@@ -235,8 +239,6 @@ ags_logger_init(AgsLogger *logger)
   
   logger->filename = NULL;
   logger->scope = NULL;
-
-  logger->target = NULL;
 
   logger->log_level = AGS_LOGGER_DEFAULT_LOG_LEVEL;
 
@@ -247,14 +249,26 @@ ags_logger_init(AgsLogger *logger)
   logger->log_formatter = NULL; //NOTE:JK: not used yet
 
   logger->offset = 0;
-  logger->length = AGS_LOGGER_MAXIMUM_MESSAGE_LENGTH;
+  logger->length = 0;
   
-  logger->log = (gchar *) g_malloc(AGS_LOGGER_MAXIMUM_MESSAGE_LENGTH * sizeof(gchar));
-
-  memset(logger->log, 0, AGS_LOGGER_MAXIMUM_MESSAGE_LENGTH * sizeof(gchar));
+  logger->log = NULL;
 
   logger->application_log = NULL;
   logger->application_log_func = NULL;
+
+  /* singleton */
+  if(ags_logger != NULL &&
+     logger != ags_logger){
+    ags_logger_set_flags(logger,
+			 ags_logger->flags);
+    
+    ags_logger_set_targets(logger,
+			   ags_logger->targets);
+
+    logger->filename = g_strdup(ags_logger->filename);
+
+    logger->program_name = g_strdup(ags_logger->program_name);
+  }
 }
 
 void
@@ -882,42 +896,49 @@ ags_logger_log(AgsLogger *logger,
 						   AGS_LOGGER_MESSAGE);
   
   prefix_length = strlen(prefix_str);
-  
-  /* write log buffer */
+
+  /* lock */
   g_rec_mutex_lock(logger_mutex);
 
-  prev_length = logger->length;
+  /* memory log */
+  if(ags_logger_test_targets(logger, AGS_LOGGER_MEMORY_LOG)){
+    prev_length = logger->length;
   
-  if(logger->offset + message_length + prefix_length + 2 >= logger->length){
-    logger->length += AGS_LOGGER_LOG_MESSAGE_CHUNK_LENGTH;
+    if(logger->offset + message_length + prefix_length + 2 >= logger->length){
+      logger->length += AGS_LOGGER_LOG_MESSAGE_CHUNK_LENGTH;
 
-    logger->log = (gchar *) g_realloc(logger->log,
-				      logger->length * sizeof(gchar));
+      if(logger->log == NULL){
+	logger->log = (gchar *) g_malloc(logger->length * sizeof(gchar));
+
+	memset(logger->log, 0, logger->length * sizeof(gchar));
+      }else{
+	logger->log = (gchar *) g_realloc(logger->log,
+					  logger->length * sizeof(gchar));
+	
+	memset(logger->log + prev_length, 0, sizeof(AGS_LOGGER_LOG_MESSAGE_CHUNK_LENGTH));
+      }
+    }
+  
+    memcpy(logger->log + logger->offset, prefix_str, prefix_length * sizeof(gchar));
+
+    logger->offset += prefix_length;
+  
+    memcpy(logger->log + logger->offset, message, message_length * sizeof(gchar));
+
+    logger->offset += message_length;
+
+    logger->log[logger->offset] = '\n';
+  
+    logger->offset += 1;
+  
+    if(short_message){
+      memcpy(logger->log + logger->offset, short_buf, 4 * sizeof(gchar));
+
+      logger->offset += 4;
+    }
     
-    memset(logger->log + prev_length, 0, sizeof(AGS_LOGGER_LOG_MESSAGE_CHUNK_LENGTH));
+    logger->log[logger->offset] = '\0';
   }
-  
-  memcpy(logger->log + logger->offset, prefix_str, prefix_length * sizeof(gchar));
-
-  logger->offset += prefix_length;
-  
-  memcpy(logger->log + logger->offset, message, message_length * sizeof(gchar));
-
-  logger->offset += message_length;
-
-  logger->log[logger->offset] = '\n';
-  
-  logger->offset += 1;
-  
-  if(short_message){
-    memcpy(logger->log + logger->offset, short_buf, 4 * sizeof(gchar));
-
-    logger->offset += 4
-  }
-  
-  logger->log[logger->offset] = '\0';
-  
-  g_rec_mutex_unlock(logger_mutex);
 
   /* system log */
   if(ags_logger_test_targets(logger, AGS_LOGGER_SYSTEM_LOG)){
@@ -993,6 +1014,9 @@ ags_logger_log(AgsLogger *logger,
 		message);
     }
   }
+
+  /* unlock */
+  g_rec_mutex_unlock(logger_mutex);
 }
 
 /**
@@ -1057,7 +1081,7 @@ ags_logger_get_instance()
     program_name = NULL;
 
 #if defined(__linux__)
-    program_name = program_invocation_short_name;
+    program_name = NULL; // program_invocation_short_name
 #elif defined(_WIN32)
     static char path[MAX_PATH];
     
@@ -1086,6 +1110,10 @@ ags_logger_get_instance()
 
 /**
  * ags_logger_new:
+ * @filename: the filename to log to, if %NULL defaults to singleton
+ * @scope: the scope to use for logging
+ * @program_name: the program name, if %NULL defaults to singleton
+ * @gtype_logger: the GType to use for logging
  *
  * Instantiate a new #AgsLogger.
  *
@@ -1102,11 +1130,21 @@ ags_logger_new(gchar *filename,
   AgsLogger *logger;
   
   logger = g_object_new(AGS_TYPE_LOGGER,
-			"filename", filename,
 			"scope", scope,
-			"program-name", program_name,
 			"gtype-logger", gtype_logger,
 			NULL);
 
+  if(filename != NULL){
+    g_object_set(logger,
+		 "filename", filename,
+		 NULL);
+  }
+
+  if(program_name != NULL){
+    g_object_set(logger,
+		 "program-name", program_name,
+		 NULL);
+  }
+		 
   return(logger);
 }

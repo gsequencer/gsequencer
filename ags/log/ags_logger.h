@@ -73,6 +73,7 @@ typedef enum{
   AGS_LOGGER_FILE_LOG         = 1 <<  1,
   AGS_LOGGER_APPLICATION_LOG  = 1 <<  2,
   AGS_LOGGER_CONSOLE_LOG      = 1 <<  3,
+  AGS_LOGGER_MEMORY_LOG       = 1 <<  4,
 }AgsLoggerTargets;
 
 typedef enum{
@@ -101,7 +102,7 @@ struct _AgsLogger
 
   gchar *program_name;
   
-  G_TYPE gtype_logger;
+  GType gtype_logger;
   
   GObject *log_formatter;
 

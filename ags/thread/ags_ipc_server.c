@@ -19,6 +19,8 @@
 
 #include <ags/thread/ags_ipc_server.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/lib/ags_time.h>
 
 #include <ags/object/ags_marshal.h>
@@ -95,6 +97,8 @@ enum{
 
 static gpointer ags_ipc_server_parent_class = NULL;
 static guint ipc_server_signals[LAST_SIGNAL];
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_ipc_server_get_type()
@@ -326,6 +330,11 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
 		 NULL, NULL,
 		 g_cclosure_marshal_VOID__VOID,
 		 G_TYPE_NONE, 0);
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_IPC_SERVER);
 }
 
 void
@@ -1047,7 +1056,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 
   ipc_server->unix_fd = g_socket_get_fd(ipc_server->unix_socket);
   
-  g_message("AgsIPCServer: socket path = %s", ipc_server->socket_path);
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "AgsIPCServer: socket path = %s", ipc_server->socket_path);
   
   ipc_server->socket_address = g_unix_socket_address_new(ipc_server->socket_path);
   
@@ -1085,7 +1097,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_RUNNING);
 
-  g_message("starting IPC listen and dispatch threads");
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "starting IPC listen and dispatch threads");
 
   /* create listen and dispatch thread */
   ipc_server->listen_thread = g_thread_new("Advanced Gtk+ Sequencer IPC Server - listen thread",
@@ -1289,6 +1304,11 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
 
       created_connection = TRUE;
 
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,		      
+		      "AgsIPCServer: created connection");
+
       ipc_connection = ags_ipc_connection_new((GObject *) ipc_server);
 
       ipc_connection->socket = connection_socket;
@@ -1390,6 +1410,11 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
       guchar *packet;
 
       guint packet_size;
+
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,		      
+		      "AgsIPCServer: ipc-front-controller-do-request()");
 
       packet = ags_ipc_util_slip_decode(slip_buffer,
 					data_length,

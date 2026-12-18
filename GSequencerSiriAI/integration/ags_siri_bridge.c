@@ -50,7 +50,7 @@ static void ags_siri_bridge_finalize(GObject *gobject);
 static gpointer ags_siri_bridge_parent_class = NULL;
 
 static const gchar *mime_header = "MIME-Version: 1.0\nContent-type: application/ipc;\nframing=slip\nversion=1.0\n";
-static const gchar *method = "PUT";
+static const gchar *method = "POST";
 static const gchar *context_path = "/send-to-message-queue";
 static const gchar *encoding = "UTF-8";
 
@@ -65,6 +65,8 @@ __attribute__((visibility("default"))) AgsSiriBridge *ags_siri_bridge = NULL;
 #else
 AgsSiriBridge *ags_siri_bridge = NULL;
 #endif
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_siri_bridge_get_type()
@@ -109,6 +111,11 @@ ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge)
   
   gobject->dispose = ags_siri_bridge_dispose;
   gobject->finalize = ags_siri_bridge_finalize;
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_SIRI_BRIDGE);
 }
 
 void

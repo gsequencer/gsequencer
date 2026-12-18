@@ -19,6 +19,8 @@
 
 #include <ags/thread/controller/ags_ipc_send_controller.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/lib/ags_regex_util.h>
 
 #include <ags/object/ags_marshal.h>
@@ -88,6 +90,8 @@ static gpointer ags_ipc_send_controller_parent_class = NULL;
 static guint ipc_send_controller_signals[LAST_SIGNAL];
 
 static GMutex regex_mutex = {0,};
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_ipc_send_controller_get_type()
@@ -167,6 +171,11 @@ ags_ipc_send_controller_class_init(AgsIPCSendControllerClass *ipc_send_controlle
 		 G_TYPE_OBJECT,
 		 G_TYPE_POINTER,
 		 G_TYPE_UINT);
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_IPC_SEND_CONTROLLER);
 }
 
 void
@@ -333,6 +342,11 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
   static const size_t max_matches = 16;
 
   start_response = NULL;
+
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "AgsIPCSendController: send data and forward to message queue");
   
   g_mutex_lock(&regex_mutex);
 
@@ -623,6 +637,11 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		}
     
 		/* add message */
+		ags_logger_flog(logger,
+				AGS_LOGGER_GENERIC_SCOPE,
+				AGS_LOGGER_MESSAGE,		      
+				"AgsIPCSendController: add message envelope to delivery");
+		
 		ags_message_delivery_add_message_envelope(message_delivery,
 							  "libags",
 							  (GObject *) message);

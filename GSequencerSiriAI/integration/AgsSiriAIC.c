@@ -20,7 +20,74 @@
 #include "AgsSiriAIC.h"
 #include "ags_siri_bridge.h"
 
+#include <ags/libags-log.h>
+
 #include <stddef.h>
+
+void
+ags_siri_ai_setup_logger_instance(char *filename,
+				  char *program_name)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+
+  ags_logger_set_targets(logger,
+			 AGS_LOGGER_FILE_LOG);
+
+  logger->filename = g_strdup(filename);
+  logger->program_name = g_strdup(program_name);
+}
+
+void
+ags_siri_ai_logger_message(char *message)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+  ags_logger_message(logger,
+		     message);
+}
+
+void
+ags_siri_ai_logger_info(char *message)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+  ags_logger_info(logger,
+		  message);
+}
+
+void
+ags_siri_ai_logger_warning(char *message)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+  ags_logger_warning(logger,
+		     message);
+}
+
+void
+ags_siri_ai_logger_critical(char *message)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+  ags_logger_critical(logger,
+		      message);
+}
+
+void
+ags_siri_ai_logger_error(char *message)
+{
+  AgsLogger *logger;
+
+  logger = ags_logger_get_instance();
+  ags_logger_error(logger,
+		   message);
+}
 
 AgsSiriAIStatus
 ags_siri_ai_open(char *filename)

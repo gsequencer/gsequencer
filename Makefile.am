@@ -99,7 +99,7 @@ DEFS = -DLOCALEDIR=\"$(localedir)\" @DEFS@
 
 # this lists the binaries to produce, the (non-PHONY, binary) targets in
 # the previous manual Makefile
-lib_LTLIBRARIES = libags.la libags_thread.la libags_server.la
+lib_LTLIBRARIES = libags_log.la libags.la libags_thread.la libags_server.la
 
 if WITH_VST3
 lib_LTLIBRARIES += libags_vst.la 
@@ -365,7 +365,7 @@ INTROSPECTION_COMPILER_ARGS = --includedir=$(top_srcdir) --includedir=$(top_buil
 include $(top_srcdir)/introspection.mk
 
 if HAVE_INTROSPECTION
-introspection_sources = $(libags_la_SOURCES) $(libags_thread_la_SOURCES) $(libags_server_la_SOURCES) $(libags_audio_la_SOURCES) $(libags_gui_la_SOURCES)
+introspection_sources = $(libags_log_la_SOURCES) $(libags_la_SOURCES) $(libags_thread_la_SOURCES) $(libags_server_la_SOURCES) $(libags_audio_la_SOURCES) $(libags_gui_la_SOURCES)
 
 AgsLog-9.0.gir: libags_log.la
 AgsLog_9_0_gir_INCLUDES = GObject-2.0
@@ -378,7 +378,7 @@ AgsLog_9_0_gir_VERSION = 9.0
 AgsLog_9_0_gir_SCANNERFLAGS = --add-include-path=$(top_srcdir) --add-include-path=$(top_builddir) -I$(top_srcdir) -I$(top_builddir) --warn-all --include=GObject-2.0 --include=libxml2-2.0 --namespace=AgsLog --nsversion=9.0 --identifier-prefix=Ags --symbol-prefix=ags_ --output=$(top_builddir)/AgsLog-9.0.gir
 INTROSPECTION_GIRS += AgsLog-9.0.gir
 
-Ags-9.0.gir: libags.la libags_thread.la libags_server.la
+Ags-9.0.gir: libags.la libags_thread.la libags_server.la $(top_builddir)/AgsLog-9.0.gir
 Ags_9_0_gir_INCLUDES = libxml2-2.0 GObject-2.0 Soup-3.0
 Ags_9_0_gir_C_INCLUDES = ags/libags.h
 Ags_9_0_gir_CFLAGS = $(INCLUDES) $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(LIBSOUP_CFLAGS)
@@ -389,7 +389,7 @@ Ags_9_0_gir_VERSION = 9.0
 Ags_9_0_gir_SCANNERFLAGS = --add-include-path=$(top_srcdir) --add-include-path=$(top_builddir) -I$(top_srcdir) -I$(top_builddir) --warn-all --include=Soup-3.0 --include=GObject-2.0 --include=libxml2-2.0 --namespace=Ags --nsversion=9.0 --identifier-prefix=Ags --symbol-prefix=ags_ --output=$(top_builddir)/Ags-9.0.gir
 INTROSPECTION_GIRS += Ags-9.0.gir
 
-AgsAudio-9.0.gir: libags_audio.la $(top_builddir)/Ags-9.0.gir
+AgsAudio-9.0.gir: libags_audio.la $(top_builddir)/Ags-9.0.gir $(top_builddir)/AgsLog-9.0.gir
 AgsAudio_9_0_gir_INCLUDES = libxml2-2.0 GObject-2.0 Soup-3.0 Gst-1.0 GstBase-1.0 GstAudio-1.0 Ags-9.0
 AgsAudio_9_0_gir_C_INCLUDES = ags/libags-audio.h
 AgsAudio_9_0_gir_CFLAGS = $(INCLUDES) $(LIBASOUND2_CFLAGS) $(LIBDSSIALSACOMPAT_CFLAGS) $(LIBXML2_CFLAGS) $(SAMPLERATE_CFLAGS) $(SNDFILE_CFLAGS) $(FFTW_CFLAGS) $(LIBINSTPATCH_CFLAGS) $(GOBJECT_CFLAGS) $(JSON_GLIB_CFLAGS) $(LIBSOUP_CFLAGS) $(JACK_CFLAGS) $(PULSE_CFLAGS) $(GSTREAMER_CFLAGS)
@@ -423,13 +423,13 @@ endif
 
 # pkg-config
 pkgconfigdir = $(libdir)/pkgconfig
-pkgconfig_DATA = libags.pc libags_audio.pc libags_gui.pc
+pkgconfig_DATA = libags_log.pc libags.pc libags_audio.pc libags_gui.pc
 
 if AGS_WITH_PUBLIC_LIBGSEQUENCER
 pkgconfig_DATA += libgsequencer.pc
 endif
 
-EXTRA_DIST += libags.pc.in libags_audio.pc.in libags_gui.pc.in libgsequencer.pc.in
+EXTRA_DIST += libags_log.pc.in libags.pc.in libags_audio.pc.in libags_gui.pc.in libgsequencer.pc.in
 
 # desktop file
 appdatadir = $(datadir)/applications
@@ -446,6 +446,17 @@ CLEANFILES += $(appdata_DATA) $(pkgconfig_DATA)
 
 # extra
 EXTRA_DIST += Doxyfile.in
+
+EXTRA_DIST += \
+	docs/reference/libags-log/git.mk \
+	docs/reference/libags-log/gtk-doc.make \
+	docs/reference/libags-log/Makefile.am \
+	docs/reference/libags-log/Makefile.in
+
+EXTRA_DIST += \
+	docs/reference/libags-log/libags_log-overrides.txt \
+	docs/reference/libags-log/libags_log.types \
+	docs/reference/libags-log/libags_log.xml.in
 
 EXTRA_DIST += \
 	docs/reference/libags-log/git.mk \
@@ -828,7 +839,7 @@ libags_log_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_LOG_CPPFLAGS)
 libags_log_la_CFLAGS =  $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_log_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_log_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_log_la_LIBADD = -lm
+libags_log_la_LIBADD = -lc -lm
 libags_log_la_LDFLAGS += $(UUID_LIBS) $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(GIO_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -859,7 +870,7 @@ libags_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_CPPFLAGS)
 libags_la_CFLAGS =  $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_la_LIBADD = -lm
+libags_la_LIBADD = libags_log.la -lm
 libags_la_LDFLAGS += $(UUID_LIBS) $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(GIO_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -890,7 +901,7 @@ libags_thread_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_THREAD_CPPFLAGS)
 libags_thread_la_CFLAGS = $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(W32API_CFLAGS)
 libags_thread_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(W32API_CFLAGS)
 libags_thread_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_thread_la_LIBADD = libags.la -lm
+libags_thread_la_LIBADD = libags.la libags_log.la -lm
 libags_thread_la_LDFLAGS += $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -921,7 +932,7 @@ libags_server_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_SERVER_CPPFLAGS)
 libags_server_la_CFLAGS = $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(W32API_CFLAGS)
 libags_server_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(W32API_CFLAGS)
 libags_server_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_server_la_LIBADD = -lm libags_thread.la libags.la
+libags_server_la_LIBADD = -lm libags_thread.la libags.la libags_log.la
 libags_server_la_LDFLAGS += $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(LIBSOUP_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -981,7 +992,7 @@ libags_audio_la_LIBADD += -ldl
 endif
 endif
 
-libags_audio_la_LIBADD += libags_server.la libags_thread.la libags.la
+libags_audio_la_LIBADD += libags_server.la libags_thread.la libags.la libags_log.la
 
 libags_audio_la_LIBADD += -lm
 libags_audio_la_LDFLAGS += $(CORE_AUDIO_LIBS) $(WASAPI_LIBS) $(LIBASOUND2_LIBS) $(LIBDSSIALSACOMPAT_LIBS) $(LIBXML2_LIBS) $(SAMPLERATE_LIBS) $(SNDFILE_LIBS) $(LIBINSTPATCH_LIBS) $(FFTW_LIBS) $(GOBJECT_LIBS) $(JSON_GLIB_LIBS) $(LIBSOUP_LIBS) $(JACK_LIBS) $(PULSE_LIBS) $(GSTREAMER_LIBS) $(W32API_LIBS)
@@ -3958,7 +3969,7 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
         -L$(top_builddir) \
         -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
         -lAgsSiriAI \
-	-lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
+	-lags_log -lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
 	-framework Foundation \
 	-framework ExtensionFoundation \
 	-framework AppIntents \
@@ -4066,6 +4077,7 @@ sphinx:
 	pandoc -f docbook $(top_builddir)/xml/oscBook.xml -o $(top_builddir)/sphinx/oscBook.rst
 
 gi-docgen:
+	gi-docgen generate --add-include-path ./ -C docs/reference/libags-log/AgsLog.conf --output-dir docs/reference/libags/ AgsLog-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags/Ags.conf --output-dir docs/reference/libags/ Ags-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags-audio/AgsAudio.conf --output-dir docs/reference/libags-audio/ AgsAudio-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags-gui/AgsGui.conf --output-dir docs/reference/libags-gui/ AgsGui-9.0.gir
@@ -4348,6 +4360,7 @@ clean-local:
 	rm -rf pdf
 	rm -rf xml
 	rm -rf sphinx
+	rm -f docs/reference/libags-log/Makefile
 	rm -f docs/reference/libags/Makefile
 	rm -f docs/reference/libags-audio/Makefile
 	rm -f docs/reference/libags-gui/Makefile
