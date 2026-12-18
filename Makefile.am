@@ -99,7 +99,7 @@ DEFS = -DLOCALEDIR=\"$(localedir)\" @DEFS@
 
 # this lists the binaries to produce, the (non-PHONY, binary) targets in
 # the previous manual Makefile
-lib_LTLIBRARIES = libags.la libags_thread.la libags_server.la
+lib_LTLIBRARIES = libags_log.la libags.la libags_thread.la libags_server.la
 
 if WITH_VST3
 lib_LTLIBRARIES += libags_vst.la 
@@ -127,11 +127,13 @@ endif
 GOBJECT_API_DOC = @GOBJECT_API_DOC@
 GTK_API_DOC = @GTK_API_DOC@
 
+LIBAGS_LOG_API_DOC = @LIBAGS_LOG_API_DOC@
 LIBAGS_API_DOC = @LIBAGS_API_DOC@
 LIBAGS_AUDIO_API_DOC = @LIBAGS_AUDIO_API_DOC@
 LIBAGS_GUI_API_DOC = @LIBAGS_GUI_API_DOC@
 LIBGSEQUENCER_API_DOC = @LIBGSEQUENCER_API_DOC@
 
+LIBAGS_LOG_API_DIR = @LIBAGS_LOG_API_DIR@
 LIBAGS_API_DIR = @LIBAGS_API_DIR@
 LIBAGS_AUDIO_API_DIR = @LIBAGS_AUDIO_API_DIR@
 LIBAGS_GUI_API_DIR = @LIBAGS_GUI_API_DIR@
@@ -226,6 +228,10 @@ EXTRA_DIST += \
 	functional-system-tests.mk.in
 
 EXTRA_DIST += \
+	docs/reference/libags-log/AgsLog.conf.in \
+	docs/reference/libags-log/version.xml.in \
+	docs/reference/libags-log/libags_log.types.in \
+	docs/reference/libags-log/libags_log.interfaces.in \
 	docs/reference/libags/Ags.conf.in \
 	docs/reference/libags/version.xml.in \
 	docs/reference/libags/libags.types.in \
@@ -328,6 +334,10 @@ CLEANFILES = \
 	docs/listings/thread_application_context.c \
 	docs/listings/thread_obj_mutex.c \
 	docs/listings/wave_concat.c \
+	docs/reference/libags-log/AgsLog.conf \
+	docs/reference/libags-log/libags_log-sections.txt \
+	docs/reference/libags-log/libags_log.types \
+	docs/reference/libags-log/libags_log.interfaces \
 	docs/reference/libags/Ags.conf \
 	docs/reference/libags/libags-sections.txt \
 	docs/reference/libags/libags.types \
@@ -355,9 +365,20 @@ INTROSPECTION_COMPILER_ARGS = --includedir=$(top_srcdir) --includedir=$(top_buil
 include $(top_srcdir)/introspection.mk
 
 if HAVE_INTROSPECTION
-introspection_sources = $(libags_la_SOURCES) $(libags_thread_la_SOURCES) $(libags_server_la_SOURCES) $(libags_audio_la_SOURCES) $(libags_gui_la_SOURCES)
+introspection_sources = $(libags_log_la_SOURCES) $(libags_la_SOURCES) $(libags_thread_la_SOURCES) $(libags_server_la_SOURCES) $(libags_audio_la_SOURCES) $(libags_gui_la_SOURCES)
 
-Ags-9.0.gir: libags.la libags_thread.la libags_server.la
+AgsLog-9.0.gir: libags_log.la
+AgsLog_9_0_gir_INCLUDES = GObject-2.0
+AgsLog_9_0_gir_C_INCLUDES = ags/libags-log.h
+AgsLog_9_0_gir_CFLAGS = $(INCLUDES) $(GOBJECT_CFLAGS) $(LIBXML2_CFLAGS)
+AgsLog_9_0_gir_LIBS = libags_log.la
+AgsLog_9_0_gir_FILES = $(libags_log_la_HEADERS_0) $(libags_log_la_SOURCES)
+AgsLog_9_0_gir_NAMESPACE = AgsLog
+AgsLog_9_0_gir_VERSION = 9.0
+AgsLog_9_0_gir_SCANNERFLAGS = --add-include-path=$(top_srcdir) --add-include-path=$(top_builddir) -I$(top_srcdir) -I$(top_builddir) --warn-all --include=GObject-2.0 --include=libxml2-2.0 --namespace=AgsLog --nsversion=9.0 --identifier-prefix=Ags --symbol-prefix=ags_ --output=$(top_builddir)/AgsLog-9.0.gir
+INTROSPECTION_GIRS += AgsLog-9.0.gir
+
+Ags-9.0.gir: libags.la libags_thread.la libags_server.la $(top_builddir)/AgsLog-9.0.gir
 Ags_9_0_gir_INCLUDES = libxml2-2.0 GObject-2.0 Soup-3.0
 Ags_9_0_gir_C_INCLUDES = ags/libags.h
 Ags_9_0_gir_CFLAGS = $(INCLUDES) $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(LIBSOUP_CFLAGS)
@@ -368,7 +389,7 @@ Ags_9_0_gir_VERSION = 9.0
 Ags_9_0_gir_SCANNERFLAGS = --add-include-path=$(top_srcdir) --add-include-path=$(top_builddir) -I$(top_srcdir) -I$(top_builddir) --warn-all --include=Soup-3.0 --include=GObject-2.0 --include=libxml2-2.0 --namespace=Ags --nsversion=9.0 --identifier-prefix=Ags --symbol-prefix=ags_ --output=$(top_builddir)/Ags-9.0.gir
 INTROSPECTION_GIRS += Ags-9.0.gir
 
-AgsAudio-9.0.gir: libags_audio.la $(top_builddir)/Ags-9.0.gir
+AgsAudio-9.0.gir: libags_audio.la $(top_builddir)/Ags-9.0.gir $(top_builddir)/AgsLog-9.0.gir
 AgsAudio_9_0_gir_INCLUDES = libxml2-2.0 GObject-2.0 Soup-3.0 Gst-1.0 GstBase-1.0 GstAudio-1.0 Ags-9.0
 AgsAudio_9_0_gir_C_INCLUDES = ags/libags-audio.h
 AgsAudio_9_0_gir_CFLAGS = $(INCLUDES) $(LIBASOUND2_CFLAGS) $(LIBDSSIALSACOMPAT_CFLAGS) $(LIBXML2_CFLAGS) $(SAMPLERATE_CFLAGS) $(SNDFILE_CFLAGS) $(FFTW_CFLAGS) $(LIBINSTPATCH_CFLAGS) $(GOBJECT_CFLAGS) $(JSON_GLIB_CFLAGS) $(LIBSOUP_CFLAGS) $(JACK_CFLAGS) $(PULSE_CFLAGS) $(GSTREAMER_CFLAGS)
@@ -402,13 +423,13 @@ endif
 
 # pkg-config
 pkgconfigdir = $(libdir)/pkgconfig
-pkgconfig_DATA = libags.pc libags_audio.pc libags_gui.pc
+pkgconfig_DATA = libags_log.pc libags.pc libags_audio.pc libags_gui.pc
 
 if AGS_WITH_PUBLIC_LIBGSEQUENCER
 pkgconfig_DATA += libgsequencer.pc
 endif
 
-EXTRA_DIST += libags.pc.in libags_audio.pc.in libags_gui.pc.in libgsequencer.pc.in
+EXTRA_DIST += libags_log.pc.in libags.pc.in libags_audio.pc.in libags_gui.pc.in libgsequencer.pc.in
 
 # desktop file
 appdatadir = $(datadir)/applications
@@ -425,6 +446,23 @@ CLEANFILES += $(appdata_DATA) $(pkgconfig_DATA)
 
 # extra
 EXTRA_DIST += Doxyfile.in
+
+EXTRA_DIST += \
+	docs/reference/libags-log/git.mk \
+	docs/reference/libags-log/gtk-doc.make \
+	docs/reference/libags-log/Makefile.am \
+	docs/reference/libags-log/Makefile.in
+
+EXTRA_DIST += \
+	docs/reference/libags-log/libags_log-overrides.txt \
+	docs/reference/libags-log/libags_log.types \
+	docs/reference/libags-log/libags_log.xml.in
+
+EXTRA_DIST += \
+	docs/reference/libags-log/git.mk \
+	docs/reference/libags-log/gtk-doc.make \
+	docs/reference/libags-log/Makefile.am \
+	docs/reference/libags-log/Makefile.in
 
 EXTRA_DIST += \
 	docs/reference/libags/git.mk \
@@ -473,7 +511,7 @@ EXTRA_DIST += \
 
 # include
 otherincludedir = $(includedir)/ags
-nobase_include_HEADERS = $(libags_la_HEADERS_0) $(libags_thread_la_HEADERS_0) $(libags_server_la_HEADERS_0) $(libags_audio_la_HEADERS_0) $(libags_vst_la_HEADERS_0) $(libags_gui_la_HEADERS_0)
+nobase_include_HEADERS = $(libags_log_la_HEADERS_0) $(libags_la_HEADERS_0) $(libags_thread_la_HEADERS_0) $(libags_server_la_HEADERS_0) $(libags_audio_la_HEADERS_0) $(libags_vst_la_HEADERS_0) $(libags_gui_la_HEADERS_0)
 # nobase_include_HEADERS += $(libgsequencer_la_HEADERS_0)
 
 # doc
@@ -668,6 +706,12 @@ EXTRA_DIST += \
 
 
 # libraries and gsequencer
+libags_log_la_SOURCES = \
+	ags/log/ags_logger.c
+libags_log_la_HEADERS_0 = \
+	ags/libags-log.h \
+	ags/log/ags_logger.h
+
 libags_la_SOURCES = \
 	$(libags_c_sources) \
 	$(libags_util_c_sources) \
@@ -783,6 +827,37 @@ endif
 defexecdir = $(libdir)
 defexec_DATA =
 
+# library libags-log
+if WITH_OSXAPI
+libags_log_la_CPPFLAGS = -x objective-c -framework Cocoa
+else
+libags_log_la_CPPFLAGS = -std=gnu11
+endif
+
+libags_log_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_LOG_CPPFLAGS)
+
+libags_log_la_CFLAGS =  $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
+libags_log_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
+libags_log_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
+libags_log_la_LIBADD = -lc -lm
+libags_log_la_LDFLAGS += $(UUID_LIBS) $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(GIO_LIBS) $(W32API_LIBS)
+
+if WITH_W32API
+libags_log_la_LDFLAGS += -Wl,--export-all-symbols,--out-implib=libags_log.dll.a
+
+libags_log_la_LDFLAGS += -Wl,--output-def,libags_log-$(DLL_VERSION).def
+
+libags_log-$(DLL_VERSION).def: libags_log.la
+defexec_DATA += libags_log-$(DLL_VERSION).def
+else
+if WITH_OSXAPI
+libags_log_la_LDFLAGS += -Wl,-headerpad_max_install_names -Wl,-install_name,libags_log.dylib
+else
+libags_log_la_LDFLAGS += -Wl,-soname,libags_log.so
+libags_log_la_LIBADD += -ldl
+endif
+endif
+
 # library libags
 if WITH_OSXAPI
 libags_la_CPPFLAGS = -x objective-c -framework Cocoa
@@ -795,7 +870,7 @@ libags_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_CPPFLAGS)
 libags_la_CFLAGS =  $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(UUID_CFLAGS) $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(GIO_CFLAGS) $(W32API_CFLAGS)
 libags_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_la_LIBADD = -lm
+libags_la_LIBADD = libags_log.la -lm
 libags_la_LDFLAGS += $(UUID_LIBS) $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(GIO_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -826,7 +901,7 @@ libags_thread_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_THREAD_CPPFLAGS)
 libags_thread_la_CFLAGS = $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(W32API_CFLAGS)
 libags_thread_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(W32API_CFLAGS)
 libags_thread_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_thread_la_LIBADD = libags.la -lm
+libags_thread_la_LIBADD = libags.la libags_log.la -lm
 libags_thread_la_LDFLAGS += $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -857,7 +932,7 @@ libags_server_la_CPPFLAGS += $(CPPFLAGS) $(LIBAGS_SERVER_CPPFLAGS)
 libags_server_la_CFLAGS = $(PICFLAGS) $(CFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(W32API_CFLAGS)
 libags_server_la_CXXFLAGS = $(PICFLAGS) $(CXXFLAGS) $(COMPILER_FLAGS) $(WARN_FLAGS) -O -I./ $(LIBXML2_CFLAGS) $(GOBJECT_CFLAGS) $(LIBSOUP_CFLAGS) $(W32API_CFLAGS)
 libags_server_la_LDFLAGS = $(LDFLAGS) -version-info 9:0:0 -pthread
-libags_server_la_LIBADD = -lm libags_thread.la libags.la
+libags_server_la_LIBADD = -lm libags_thread.la libags.la libags_log.la
 libags_server_la_LDFLAGS += $(LIBXML2_LIBS) $(GOBJECT_LIBS) $(LIBSOUP_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -917,7 +992,7 @@ libags_audio_la_LIBADD += -ldl
 endif
 endif
 
-libags_audio_la_LIBADD += libags_server.la libags_thread.la libags.la
+libags_audio_la_LIBADD += libags_server.la libags_thread.la libags.la libags_log.la
 
 libags_audio_la_LIBADD += -lm
 libags_audio_la_LDFLAGS += $(CORE_AUDIO_LIBS) $(WASAPI_LIBS) $(LIBASOUND2_LIBS) $(LIBDSSIALSACOMPAT_LIBS) $(LIBXML2_LIBS) $(SAMPLERATE_LIBS) $(SNDFILE_LIBS) $(LIBINSTPATCH_LIBS) $(FFTW_LIBS) $(GOBJECT_LIBS) $(JSON_GLIB_LIBS) $(LIBSOUP_LIBS) $(JACK_LIBS) $(PULSE_LIBS) $(GSTREAMER_LIBS) $(W32API_LIBS)
@@ -985,7 +1060,7 @@ libgsequencer_la_LIBADD += -ldl
 endif
 endif
 
-libgsequencer_la_LIBADD += libags_audio.la libags_server.la libags_gui.la libags_thread.la libags.la
+libgsequencer_la_LIBADD += libags_audio.la libags_server.la libags_gui.la libags_thread.la libags.la libags_log.la
 libgsequencer_la_LDFLAGS += $(CORE_AUDIO_LIBS) $(WASAPI_LIBS) $(LIBASOUND2_LIBS) $(LIBDSSIALSACOMPAT_LIBS) $(LIBXML2_LIBS) $(FFTW_LIBS) $(SNDFILE_LIBS) $(JACK_LIBS) $(PULSE_LIBS) $(GSTREAMER_LIBS) $(LIBINSTPATCH_LIBS) $(GOBJECT_LIBS) $(JSON_GLIB_LIBS) $(LIBSOUP_LIBS) $(CAIRO_LIBS) $(GTK_LIBS) $(GTK_UNIX_PRINT_LIBS) $(POPPLER_LIBS) $(VTE_LIBS) $(W32API_LIBS)
 
 # library libags-vst
@@ -1038,7 +1113,7 @@ if WITH_AUDIO_UNIT_PLUGINS
 gsequencer_LDADD += $(libags_audio_unit_plugins_LIBDIR) $(libags_audio_unit_plugins_LIBS)
 endif
 
-gsequencer_LDADD += libgsequencer.la libags_audio.la libags_server.la libags_gui.la libags_thread.la libags.la
+gsequencer_LDADD += libgsequencer.la libags_audio.la libags_server.la libags_gui.la libags_thread.la libags.la libags_log.la
 gsequencer_LDFLAGS +=  $(RT_LIBS) $(X11_LIBS) $(CORE_AUDIO_LIBS) $(WASAPI_LIBS) $(LIBASOUND2_LIBS) $(LIBDSSIALSACOMPAT_LIBS) $(LIBAO_LIBS) $(LIBXML2_LIBS) $(LIBSOUP_LIBS) $(SNDFILE_LIBS) $(JACK_LIBS) $(PULSE_LIBS) $(GSTREAMER_LIBS) $(LIBINSTPATCH_LIBS) $(GOBJECT_LIBS) $(JSON_GLIB_LIBS) $(CAIRO_LIBS) $(GTK_LIBS) $(GTK_UNIX_PRINT_LIBS) $(POPPLER_LIBS) $(VTE_LIBS) $(W32API_LIBS)
 
 if WITH_OSXAPI
@@ -1075,7 +1150,7 @@ if WITH_AUDIO_UNIT_PLUGINS
 midi2xml_LDADD += $(libags_audio_unit_plugins_LIBDIR) $(libags_audio_unit_plugins_LIBS)
 endif
 
-midi2xml_LDADD += libags_audio.la libags_server.la libags_thread.la libags.la
+midi2xml_LDADD += libags_audio.la libags_server.la libags_thread.la libags.la libags_log.la
 midi2xml_LDFLAGS += $(RT_LIBS) $(CORE_AUDIO_CFLAGS) $(WASAPI_CFLAGS) $(LIBASOUND2_LIBS) $(LIBDSSIALSACOMPAT_LIBS) $(LIBAO_LIBS) $(LIBXML2_LIBS) $(LIBSOUP_LIBS) $(SNDFILE_LIBS) $(JACK_LIBS) $(PULSE_LIBS) $(GSTREAMER_LIBS) $(LIBINSTPATCH_LIBS) $(GOBJECT_LIBS) $(JSON_GLIB_LIBS) $(W32API_LIBS)
 
 if WITH_W32API
@@ -3894,7 +3969,7 @@ $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
         -L$(top_builddir) \
         -L$(HOME)/workspace/GSequencer/gsequencer-macos/inst/$(XCODE_ARCH)/lib \
         -lAgsSiriAI \
-	-lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
+	-lags_log -lxml2 -lglib-2.0 -lgobject-2.0 -lgio-2.0 -lintl \
 	-framework Foundation \
 	-framework ExtensionFoundation \
 	-framework AppIntents \
@@ -4002,6 +4077,7 @@ sphinx:
 	pandoc -f docbook $(top_builddir)/xml/oscBook.xml -o $(top_builddir)/sphinx/oscBook.rst
 
 gi-docgen:
+	gi-docgen generate --add-include-path ./ -C docs/reference/libags-log/AgsLog.conf --output-dir docs/reference/libags/ AgsLog-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags/Ags.conf --output-dir docs/reference/libags/ Ags-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags-audio/AgsAudio.conf --output-dir docs/reference/libags-audio/ AgsAudio-9.0.gir
 	gi-docgen generate --add-include-path ./ -C docs/reference/libags-gui/AgsGui.conf --output-dir docs/reference/libags-gui/ AgsGui-9.0.gir
@@ -4062,6 +4138,7 @@ fix-local-html:
 	find $(top_builddir)/docs/reference/libags-gui/libags-gui-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../gtk4@$(GTK_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../gobject@$(GOBJECT_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../gtk4@$(GTK_API_DOC)@g' {} \;
+	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../libags-log-html@$(LIBAGS_LOG_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../libags-html@$(LIBAGS_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../libags-audio-html@$(LIBAGS_AUDIO_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i 's@../libags-gui-html@$(LIBAGS_GUI_API_DOC)@g' {} \;
@@ -4074,6 +4151,7 @@ fix-local-html-bsd:
 	find $(top_builddir)/docs/reference/libags-gui/libags-gui-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../gtk4@$(GTK_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../gobject@$(GOBJECT_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../gtk4@$(GTK_API_DOC)@g' {} \;
+	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../libags-log-html@$(LIBAGS_LOG_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../libags-html@$(LIBAGS_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../libags-audio-html@$(LIBAGS_AUDIO_API_DOC)@g' {} \;
 	find $(top_builddir)/docs/reference/libgsequencer/libgsequencer-html -name "*.html" -type f -exec $(AM_V_GEN)sed -i '' -e 's@../libags-gui-html@$(LIBAGS_GUI_API_DOC)@g' {} \;
@@ -4098,6 +4176,7 @@ install-html-mkdir-links: install-html-mkdir
 	echo "creating upstream API reference manual directory [$(AGS_WITH_UPSTREAM_GTK_DOC)]"
 if AGS_WITH_UPSTREAM_GTK_DOC
 if ENABLE_GTK_DOC
+	mkdir -p $(DESTDIR)$(LIBAGS_LOG_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_AUDIO_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_GUI_API_DIR)
@@ -4126,6 +4205,7 @@ endif
 if AGS_WITH_UPSTREAM_GTK_DOC
 else
 if ENABLE_GTK_DOC
+	mkdir -p $(DESTDIR)$(LIBAGS_LOG_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_AUDIO_API_DIR)
 	mkdir -p $(DESTDIR)$(LIBAGS_GUI_API_DIR)
@@ -4139,6 +4219,7 @@ if AGS_WITH_SINGLE_DOCDIR
 else
 if AGS_WITH_UPSTREAM_GTK_DOC
 if ENABLE_GTK_DOC
+	ln -s ../../doc/libags-log-doc/api $(DESTDIR)$(datadir)/gtk-doc/html/libags_log
 	ln -s ../../doc/libags-doc/api $(DESTDIR)$(datadir)/gtk-doc/html/libags
 	ln -s ../../doc/libags-audio-doc/api $(DESTDIR)$(datadir)/gtk-doc/html/libags_audio
 	ln -s ../../doc/libags-gui-doc/api $(DESTDIR)$(datadir)/gtk-doc/html/libags_gui
@@ -4170,6 +4251,7 @@ else
 	install -c -p -m 644 $(top_builddir)/docs/custom.css $(DESTDIR)$(datadir)/doc/libags-audio-doc/osc-server/
 endif
 if ENABLE_GTK_DOC
+	install -c -p -m 644 $(top_builddir)/docs/reference/libags-log/libags-log-html/* $(DESTDIR)$(LIBAGS_LOG_API_DIR)
 	install -c -p -m 644 $(top_builddir)/docs/reference/libags/libags-html/* $(DESTDIR)$(LIBAGS_API_DIR)
 	install -c -p -m 644 $(top_builddir)/docs/reference/libags-audio/libags-audio-html/* $(DESTDIR)$(LIBAGS_AUDIO_API_DIR)
 	install -c -p -m 644 $(top_builddir)/docs/reference/libags-gui/libags-gui-html/* $(DESTDIR)$(LIBAGS_GUI_API_DIR)
@@ -4208,10 +4290,12 @@ uninstall-hook:
 	rm -rf $(DESTDIR)$(datadir)/xml/gsequencer
 if AGS_WITH_SINGLE_DOCDIR
 else
+	rm -rf $(DESTDIR)$(datadir)/doc/libags-log-doc
 	rm -rf $(DESTDIR)$(datadir)/doc/libags-doc
 	rm -rf $(DESTDIR)$(datadir)/doc/libags-audio-doc
 	rm -rf $(DESTDIR)$(datadir)/doc/libags-gui-doc
 	rm -rf $(DESTDIR)$(datadir)/doc/libgsequencer-doc
+	rm -rf $(DESTDIR)$(datadir)/gtk-doc/html/libags_log
 	rm -rf $(DESTDIR)$(datadir)/gtk-doc/html/libags
 	rm -rf $(DESTDIR)$(datadir)/gtk-doc/html/libags_audio
 	rm -rf $(DESTDIR)$(datadir)/gtk-doc/html/libags_gui
@@ -4224,6 +4308,7 @@ endif
 	rm -f $(DESTDIR)$(datadir)/icons/hicolor/scalable/apps/gsequencer.svg
 	rm -f $(DESTDIR)$(datadir)/mime/packages/gsequencer.xml
 	rm -f $(DESTDIR)$(datadir)/metainfo/org.nongnu.gsequencer.gsequencer.appdata.xml
+	rm -f $(DESTDIR)$(pkgconfigdir)/libags_log.pc
 	rm -f $(DESTDIR)$(pkgconfigdir)/libags.pc
 	rm -f $(DESTDIR)$(pkgconfigdir)/libags_audio.pc
 	rm -f $(DESTDIR)$(pkgconfigdir)/libags_gui.pc
@@ -4234,11 +4319,17 @@ clean-local:
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/developersBook.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/oscBook.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/appa.xml; fi
+	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/reference/libags-log/libags_log.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/reference/libags/libags.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/reference/libags-audio/libags_audio.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/reference/libags-gui/libags_gui.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/docs/reference/libgsequencer/libgsequencer.xml; fi
 	@if test "$(top_builddir)" != "$(top_srcdir)" ; then rm -f "$(top_builddir)"/po/POTFILES.in; fi
+	rm -rf docs/reference/libags-log/version.xml
+	rm -rf docs/reference/libags-log/libags_log.xml
+	rm -rf docs/reference/libags-log/xml
+	rm -rf docs/reference/libags-log/libags-log-html
+	rm -rf docs/reference/libags-log/tmpl
 	rm -rf docs/reference/libags/version.xml
 	rm -rf docs/reference/libags/libags.xml
 	rm -rf docs/reference/libags/xml
@@ -4269,12 +4360,29 @@ clean-local:
 	rm -rf pdf
 	rm -rf xml
 	rm -rf sphinx
+	rm -f docs/reference/libags-log/Makefile
 	rm -f docs/reference/libags/Makefile
 	rm -f docs/reference/libags-audio/Makefile
 	rm -f docs/reference/libags-gui/Makefile
 	rm -f docs/reference/libgsequencer/Makefile
 	rm -f unit-system-tests.mk
 	rm -f functional-system-tests.mk
+	rm -f docs/reference/libags-log/libags_log-decl-list.txt
+	rm -f docs/reference/libags-log/libags_log-undeclared.txt
+	rm -f docs/reference/libags-log/libags_log-undocumented.txt
+	rm -f docs/reference/libags-log/libags_log-unused.txt
+	rm -f docs/reference/libags-log/libags_log.args
+	rm -f docs/reference/libags-log/libags_log.hierarchy
+	rm -f docs/reference/libags-log/libags_log.prerequisites
+	rm -f docs/reference/libags-log/libags_log.signals
+	rm -f docs/reference/libags/libags-decl-list.txt
+	rm -f docs/reference/libags/libags-undeclared.txt
+	rm -f docs/reference/libags/libags-undocumented.txt
+	rm -f docs/reference/libags/libags-unused.txt
+	rm -f docs/reference/libags/libags.args
+	rm -f docs/reference/libags/libags.hierarchy
+	rm -f docs/reference/libags/libags.prerequisites
+	rm -f docs/reference/libags/libags.signals
 	rm -f docs/reference/libags-audio/libags_audio-decl-list.txt
 	rm -f docs/reference/libags-audio/libags_audio-undeclared.txt
 	rm -f docs/reference/libags-audio/libags_audio-undocumented.txt
@@ -4291,14 +4399,6 @@ clean-local:
 	rm -f docs/reference/libags-gui/libags_gui.hierarchy
 	rm -f docs/reference/libags-gui/libags_gui.prerequisites
 	rm -f docs/reference/libags-gui/libags_gui.signals
-	rm -f docs/reference/libags/libags-decl-list.txt
-	rm -f docs/reference/libags/libags-undeclared.txt
-	rm -f docs/reference/libags/libags-undocumented.txt
-	rm -f docs/reference/libags/libags-unused.txt
-	rm -f docs/reference/libags/libags.args
-	rm -f docs/reference/libags/libags.hierarchy
-	rm -f docs/reference/libags/libags.prerequisites
-	rm -f docs/reference/libags/libags.signals
 	rm -f docs/reference/libgsequencer/libgsequencer-decl-list.txt
 	rm -f docs/reference/libgsequencer/libgsequencer-undeclared.txt
 	rm -f docs/reference/libgsequencer/libgsequencer-undocumented.txt
@@ -4307,138 +4407,6 @@ clean-local:
 	rm -f docs/reference/libgsequencer/libgsequencer.hierarchy
 	rm -f docs/reference/libgsequencer/libgsequencer.prerequisites
 	rm -f docs/reference/libgsequencer/libgsequencer.signals
-
-gen-symbols-ags:
-	rm -f libags.sym.in
-	touch libags.sym.in
-	cat license-notice-gnu-gpl-3-0+-sym.txt >> libags.sym.in
-	echo -e -n "\n" >> libags.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags.pl $(srcdir)
-else
-	find ags/util -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags.sym.in
-	find ags/lib -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags.sym.in
-endif
-	echo "ags_application_context" >> libags.sym.in
-if WITH_OSXAPI
-else
-	find ags/object -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags.sym.in
-	find ags/object -name "ags_marshal.h" | xargs grep --no-filename -o -P "(?<!#define )(ags_cclosure_marshal_[a-zA-Z0-9_]+)" >> libags.sym.in
-	find ags/file -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags.sym.in
-endif
-
-gen-symbols-ags-thread:
-	rm -f libags_thread.sym.in
-	touch libags_thread.sym.in
-	cat license-notice-gnu-gpl-3-0+-sym.txt >> libags_thread.sym.in
-	echo -e -n "\n" >> libags_thread.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags-thread.pl $(srcdir)
-else
-	find ags/thread -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_thread.sym.in
-endif
-
-gen-symbols-ags-server:
-	rm -f libags_server.sym.in
-	touch libags_server.sym.in
-	cat license-notice-gnu-agpl-3-0+-sym.txt >> libags_server.sym.in
-	echo -e -n "\n" >> libags_server.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags-server.pl $(srcdir)
-else
-	find ags/server -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_server.sym.in
-endif
-
-gen-symbols-ags-audio:
-	rm -f libags_audio.sym.in
-	touch libags_audio.sym.in
-	cat license-notice-gnu-gpl-3-0+-sym.txt >> libags_audio.sym.in
-	echo -e -n "\n" >> libags_audio.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags-audio.pl $(srcdir)
-else
-	find ags/plugin -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_audio.sym.in
-	find ags/audio -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_audio.sym.in
-endif
-
-gen-symbols-ags-vst:
-	rm -f libags_vst.sym.in
-	touch libags_vst.sym.in
-	cat license-notice-gnu-gpl-3-0+-sym.txt >> libags_vst.sym.in
-	echo -e -n "\n" >> libags_vst.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags-vst.pl $(srcdir)
-else
-	find ags/vst3-capi -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_vst.sym.in
-endif
-
-gen-symbols-ags-gui:
-	rm -f libags_gui.sym.in
-	touch libags_gui.sym.in
-	cat license-notice-gnu-gpl-3-0+-sym.txt >> libags_gui.sym.in
-	echo -e -n "\n" >> libags_gui.sym.in
-if WITH_OSXAPI
-	$(PERL) $(srcdir)/gen-sym-libags-gui.pl $(srcdir)
-else
-	find ags/widget -name "*.h" | xargs grep --no-filename -o -P "(?<!#define )(?<=\s)(ags_[a-z0-9_]+)(?=[\s]*\()" >> libags_gui.sym.in
-	find ags/widget -name "ags_widget_marshal.h" | xargs grep --no-filename -o -P "(?<!#define )(ags_widget_cclosure_marshal_[a-zA-Z0-9_]+)" >> libags_gui.sym.in
-endif
-
-gen-symbols-all: gen-symbols-ags gen-symbols-ags-thread gen-symbols-ags-server gen-symbols-ags-audio gen-symbols-ags-vst gen-symbols-ags-gui
-	echo "Generated all symbols"
-
-gen-symbols-all-bsd:
-	perl gen-symbols-all.pl
-	echo "Generated all symbols"
-
-fix-symbols-ags-audio:
-if !WITH_LIBINSTPATCH
-	${MAKE} rm-symbols-ags-audio-ipatch
-endif
-if !WITH_VST3
-	${MAKE} rm-symbols-ags-audio-vst3
-endif
-if !WITH_AUDIO_TOOLBOX
-	${MAKE} rm-symbols-ags-audio-audio-toolbox
-endif
-
-fix-symbols-ags-audio-bsd:
-if !WITH_LIBINSTPATCH
-	${MAKE} rm-symbols-ags-audio-ipatch-bsd
-endif
-if !WITH_VST3
-	${MAKE} rm-symbols-ags-audio-vst3-bsd
-endif
-if !WITH_AUDIO_TOOLBOX
-	${MAKE} rm-symbols-ags-audio-audio-toolbox-bsd
-endif
-
-rm-symbols-ags-audio-ipatch:
-	sed -i '/ipatch/d' libags_audio.sym.in
-	sed -i '/sf2/d' libags_audio.sym.in
-
-rm-symbols-ags-audio-ipatch-bsd:
-	sed -i '' '/ipatch/d' libags_audio.sym.in
-	sed -i '' '/sf2/d' libags_audio.sym.in
-
-rm-symbols-ags-audio-vst3:
-	sed -i '/vst3/d' libags_audio.sym.in
-
-rm-symbols-ags-audio-vst3-bsd:
-	sed -i '' '/vst3/d' libags_audio.sym.in
-
-rm-symbols-ags-audio-audio-toolbox:
-	sed -i '/audio_toolbox/d' libags_audio.sym.in
-
-rm-symbols-ags-audio-audio-toolbox-bsd:
-	sed -i '' '/audio_toolbox/d' libags_audio.sym.in
-
-
-fix-symbols-all: fix-symbols-ags-audio
-	echo "Fixed all symbols"
-
-fix-symbols-all-bsd: fix-symbols-ags-audio-bsd
-	echo "Fixed  all symbols"
 
 gen-marshallers:
 	cat ags_license_header > ags/object/ags_marshal.h

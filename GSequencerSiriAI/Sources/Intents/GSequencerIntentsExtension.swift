@@ -23,5 +23,17 @@ import AppIntents
 struct GSequencerIntentsExtension: AppIntentsExtension {
     init() {
         print("GSequencer App Intents extension initialized")
+
+	let containerURL = FileManager.default.containerURL(
+	    	forSecurityApplicationGroupIdentifier: "8527HF78YR.com.gsequencer.shared"
+	    )
+
+	FileManager.default.changeCurrentDirectoryPath(containerURL.path)
+
+	ags_siri_ai_setup_logger_instance("./ags-siri-ai.log",
+					  "GSequencerIntents")
+
+	ags_siri_ai_logger_message("GSequencerIntents launched")
+
     }
 }

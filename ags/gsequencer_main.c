@@ -33,6 +33,8 @@
 
 #include <gtk/gtk.h>
 
+#include <ags/libags-log.h>
+
 #include <ags/libags.h>
 
 #if defined(AGS_WITH_LIBINSTPATCH)
@@ -93,7 +95,9 @@
 
 #include <ags/i18n.h>
 
-void gsequencer_install_data();
+static void gsequencer_install_data();
+
+static AgsLogger *logger = NULL;
 
 void
 gsequencer_install_data()
@@ -317,7 +321,29 @@ main(int argc, char **argv)
 #endif
   
   builtin_theme_disabled = FALSE;
+  
+  logger = ags_logger_get_instance();
 
+#if defined(AGS_OSX_DMG_ENV)
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
+
+  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+
+  if(continer_url != nil){
+    gchar *container_path;
+    
+    container_path = [[container_url lastPathComponent] UTF8String];
+    chdir(container_path);
+
+    logger->filename = g_strdup("./ags.log");
+
+    ags_logger_set_targets(logger,
+			   AGS_LOGGER_FILE_LOG);
+  }
+#endif
+  
+  logger->program_name = g_strdup("GSequencer");
+  
 //  mtrace();
 
   /* env */
@@ -369,11 +395,6 @@ main(int argc, char **argv)
   putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));
   
   if(container_url != nil){
-    gchar *container_path;
-
-    container_path = [[container_url lastPathComponent] UTF8String];
-    chdir(container_path);
-
     uid = getuid();
     pw = getpwuid(uid);
 
@@ -936,7 +957,10 @@ main(int argc, char **argv)
 				     music_path,
 				     "/GSequencer/workspace/default");
 
-      g_message("check directory ~/Music/GSequencer/workspace/default [%s]", default_path);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,
+		      "check directory ~/Music/GSequencer/workspace/default [%s]", default_path);
     
       if(!g_file_test(default_path, G_FILE_TEST_IS_DIR)){
 	g_mkdir_with_parents(default_path,
@@ -947,7 +971,10 @@ main(int argc, char **argv)
 					 default_path,
 					 "/gsequencer-default.xml");
 
-      g_message("check default file ~/Music/GSequencer/workspace/default/gsequencer-default.xml [%s]", default_filename);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,
+		      "check default file ~/Music/GSequencer/workspace/default/gsequencer-default.xml [%s]", default_filename);
 
       if(!g_file_test(default_filename, G_FILE_TEST_EXISTS)){
 	gchar *macos_install_cmd;
@@ -980,7 +1007,10 @@ main(int argc, char **argv)
     if(is_remote){
       GFile* file[2];
 
-      g_message("open %s", filename);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,
+		      "open %s", filename);
 
       file[0] = g_file_new_for_path(filename);
       file[1] = NULL;

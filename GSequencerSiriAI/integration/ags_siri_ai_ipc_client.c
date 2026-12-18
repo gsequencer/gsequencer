@@ -73,6 +73,8 @@ enum{
 
 static gpointer ags_siri_ai_ipc_client_parent_class = NULL;
 
+static AgsLogger *logger = NULL;
+
 GType
 ags_siri_ai_ipc_client_get_type()
 {
@@ -159,6 +161,11 @@ ags_siri_ai_ipc_client_class_init(AgsSiriAIIPCClientClass *siri_ai_ipc_client)
 				  param_spec);
 
   /* AgsSiriAIIPCClientClass */
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_SIRI_AI_IPC_CLIENT);
 }
 
 void
@@ -437,7 +444,12 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
   }
   
   siri_ai_ipc_client->unix_fd = g_socket_get_fd(siri_ai_ipc_client->unix_socket);
-  
+
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "GSequencerIntents Siri AI IPC Client - socket path = %s", siri_ai_ipc_client->socket_path);
+
   siri_ai_ipc_client->socket_address = g_unix_socket_address_new(siri_ai_ipc_client->socket_path);
 
   error = NULL;
@@ -471,6 +483,11 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
   //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
   
   ags_siri_ai_ipc_client_set_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED);
+
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "GSequencerIntents Siri AI IPC Client - client connected");
 }
 
 void
@@ -518,6 +535,11 @@ ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client)
   siri_ai_ipc_client->socket_address = NULL;
   
   //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);  
+
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "GSequencerIntents Siri AI IPC Client - client closed");
 }
 
 guchar*
@@ -592,6 +614,11 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
   guint header_length;
   guint data_length;
   guint slip_buffer_length;
+
+  gssize bytes_sent;
+  gsize offset;
+  
+  GError *error;
   
   if(!ags_siri_ai_ipc_client_test_flags(siri_ai_ipc_client, AGS_SIRI_AI_IPC_CLIENT_CONNECTED) ||
      mime_header == NULL ||
@@ -600,10 +627,10 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
     return;
   }
 
-  gssize bytes_sent;
-  gsize offset;
-  
-  GError *error;
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "GSequencerIntents Siri AI IPC Client - client write method=%s", method);
 
   if(buffer_length < 0){
     buffer_length = strlen(buffer);

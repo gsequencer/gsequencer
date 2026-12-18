@@ -21,6 +21,9 @@
 AC_DEFUN([AGS_DOCS_API],
 [
   AC_MSG_NOTICE([generating resources for API Reference Manual])
+  `mkdir -p $PWD/docs/reference/libags-log`
+  `tail -n +19 $srcdir/docs/reference/libags-log/libags_log.types.in > $PWD/docs/reference/libags-log/libags_log.types`
+  `tail -n +19 $srcdir/docs/reference/libags-log/libags_log.interfaces.in > $PWD/docs/reference/libags-log/libags_log.interfaces`
   `mkdir -p $PWD/docs/reference/libags/`
   `tail -n +19 $srcdir/docs/reference/libags/libags.types.in > $PWD/docs/reference/libags/libags.types`
   `tail -n +19 $srcdir/docs/reference/libags/libags.interfaces.in > $PWD/docs/reference/libags/libags.interfaces`

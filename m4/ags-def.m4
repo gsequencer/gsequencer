@@ -18,6 +18,12 @@
 # You should have received a copy of the GNU General Public License
 # along with GSequencer.  If not, see <http://www.gnu.org/licenses/>.
 
+AC_DEFUN([LIBAGS_LOG_DEF],
+[
+  AC_MSG_NOTICE([generating libags_log.sym])
+  `tail -n +19 $srcdir/libags_log.sym.in > $PWD/libags_log-${DLL_VERSION}.def`
+])
+
 AC_DEFUN([LIBAGS_DEF],
 [
   AC_MSG_NOTICE([generating libags.sym])

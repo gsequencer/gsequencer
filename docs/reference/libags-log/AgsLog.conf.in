@@ -1,0 +1,23 @@
+[library]
+version = "@VERSION@"
+description = "Advanced Gtk+ Sequencer Log"
+authors = "AGS Development Team"
+license = "GPL-3-or-later"
+browse_url = "https://git.savannah.nongnu.org/cgit/gsequencer.git"
+repository_url = "https://git.savannah.nongnu.org/cgit/gsequencer.git"
+website_url = "https://nongnu.org/gsequencer"
+logo_url = "ags.svg"
+dependencies = [
+  "GObject-2.0",
+]
+devhelp = true
+search_index = true
+
+[source-location]
+# The base URL for the web UI
+base_url = "https://git.savannah.nongnu.org/cgit/gsequencer.git/tree"
+
+[dependencies."GObject-2.0"]
+name = "GObject"
+description = "The base type system library"
+docs_url = "https://docs.gtk.org/gobject/"

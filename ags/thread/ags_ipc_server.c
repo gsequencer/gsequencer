@@ -19,6 +19,8 @@
 
 #include <ags/thread/ags_ipc_server.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/lib/ags_time.h>
 
 #include <ags/object/ags_marshal.h>
@@ -96,6 +98,8 @@ enum{
 static gpointer ags_ipc_server_parent_class = NULL;
 static guint ipc_server_signals[LAST_SIGNAL];
 
+static AgsLogger *logger = NULL;
+
 GType
 ags_ipc_server_get_type()
 {
@@ -134,10 +138,10 @@ ags_ipc_server_flags_get_type()
 
   if(g_once_init_enter(&g_flags_type_id__static)){
     static const GFlagsValue values[] = {
-      { AGS_IPC_SERVER_STARTED, "AGS_IPC_SERVER_STARTED", "ipc-message-queue-started" },
-      { AGS_IPC_SERVER_RUNNING, "AGS_IPC_SERVER_RUNNING", "ipc-message-queue-running" },
-      { AGS_IPC_SERVER_TERMINATING, "AGS_IPC_SERVER_TERMINATING", "ipc-message-queue-terminating" },
-      { AGS_IPC_SERVER_AUTO_START, "AGS_IPC_SERVER_AUTO_START", "ipc-message-queue-auto-start" },
+      { AGS_IPC_SERVER_STARTED, "AGS_IPC_SERVER_STARTED", "ipc-server-started" },
+      { AGS_IPC_SERVER_RUNNING, "AGS_IPC_SERVER_RUNNING", "ipc-server-running" },
+      { AGS_IPC_SERVER_TERMINATING, "AGS_IPC_SERVER_TERMINATING", "ipc-server-terminating" },
+      { AGS_IPC_SERVER_AUTO_START, "AGS_IPC_SERVER_AUTO_START", "ipc-server-auto-start" },
       { 0, NULL, NULL }
     };
 
@@ -176,8 +180,8 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    * Since: 9.6.0
    */
   param_spec = g_param_spec_int("max-connections",
-				i18n_pspec("max connections of IPC message queue"),
-				i18n_pspec("The max connections of IPC message queue running"),
+				i18n_pspec("max connections of IPC server"),
+				i18n_pspec("The max connections of IPC server running"),
 				-G_MAXINT,
 				G_MAXINT,
 				AGS_IPC_SERVER_DEFAULT_MAX_CONNECTIONS,
@@ -194,8 +198,8 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    * Since: 9.6.0
    */
   param_spec = g_param_spec_string("socket-path",
-				   i18n_pspec("max connections of IPC message queue"),
-				   i18n_pspec("The max connections of IPC message queue running"),
+				   i18n_pspec("socket path"),
+				   i18n_pspec("The socket path in the filesystem"),
 				   NULL,
 				   G_PARAM_READABLE | G_PARAM_WRITABLE);
   g_object_class_install_property(gobject,
@@ -326,6 +330,11 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
 		 NULL, NULL,
 		 g_cclosure_marshal_VOID__VOID,
 		 G_TYPE_NONE, 0);
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_IPC_SERVER);
 }
 
 void
@@ -377,7 +386,7 @@ ags_ipc_server_set_property(GObject *gobject,
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
-  /* get IPC message queue mutex */
+  /* get IPC server mutex */
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
   
   switch(prop_id){
@@ -506,7 +515,7 @@ ags_ipc_server_get_property(GObject *gobject,
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
-  /* get IPC message queue mutex */
+  /* get IPC server mutex */
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   switch(prop_id){
@@ -1047,7 +1056,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
 
   ipc_server->unix_fd = g_socket_get_fd(ipc_server->unix_socket);
   
-  g_message("AgsIPCServer: socket path = %s", ipc_server->socket_path);
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "AgsIPCServer: socket path = %s", ipc_server->socket_path);
   
   ipc_server->socket_address = g_unix_socket_address_new(ipc_server->socket_path);
   
@@ -1085,7 +1097,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
   
   ags_ipc_server_set_flags(ipc_server, AGS_IPC_SERVER_RUNNING);
 
-  g_message("starting IPC listen and dispatch threads");
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "starting IPC listen and dispatch threads");
 
   /* create listen and dispatch thread */
   ipc_server->listen_thread = g_thread_new("Advanced Gtk+ Sequencer IPC Server - listen thread",
@@ -1289,6 +1304,11 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
 
       created_connection = TRUE;
 
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,		      
+		      "AgsIPCServer: created connection");
+
       ipc_connection = ags_ipc_connection_new((GObject *) ipc_server);
 
       ipc_connection->socket = connection_socket;
@@ -1390,6 +1410,11 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
       guchar *packet;
 
       guint packet_size;
+
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,		      
+		      "AgsIPCServer: ipc-front-controller-do-request()");
 
       packet = ags_ipc_util_slip_decode(slip_buffer,
 					data_length,

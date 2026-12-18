@@ -1,3 +1,9 @@
+ags (9.7.0)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* added libags-log logging for GSequencer
+	* implemented AgsLogger
+
 ags (9.6.9)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

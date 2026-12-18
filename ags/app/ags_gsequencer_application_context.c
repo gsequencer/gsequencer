@@ -21,6 +21,8 @@
 
 #include "config.h"
 
+#include <ags/libags-log.h>
+
 #include <ags/app/ags_ui_provider.h>
 #include <ags/app/ags_animation_window.h>
 #include <ags/app/ags_window.h>
@@ -316,6 +318,8 @@ static gboolean locale_initialized = FALSE;
 
 static gboolean ags_gsequencer_application_context_update_ui = TRUE;
 
+static AgsLogger *logger = NULL;
+
 GType
 ags_gsequencer_application_context_get_type()
 {
@@ -427,6 +431,7 @@ ags_gsequencer_application_context_class_init(AgsGSequencerApplicationContextCla
 {
   GObjectClass *gobject;
   AgsApplicationContextClass *application_context;
+
   GParamSpec *param_spec;
 
   ags_gsequencer_application_context_parent_class = g_type_class_peek_parent(gsequencer_application_context);
@@ -469,6 +474,11 @@ ags_gsequencer_application_context_class_init(AgsGSequencerApplicationContextCla
 
   application_context->write = ags_gsequencer_application_context_write;
   application_context->read = ags_gsequencer_application_context_read;
+
+  logger = ags_logger_new(NULL,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  NULL,
+			  AGS_TYPE_GSEQUENCER_APPLICATION_CONTEXT);
 }
 
 void
@@ -3768,7 +3778,8 @@ ags_gsequencer_application_context_setup(AgsApplicationContext *application_cont
 #else
 	if((str = getenv("AGS_TEST_CONFIG")) != NULL){
 	}else{
-	  g_message("no config defaults");
+	  ags_logger_message(logger,
+			     "no config defaults");
 	  
 	  ags_config_load_defaults(config);
 	}
@@ -5815,7 +5826,10 @@ ags_gsequencer_application_context_loader_timeout(AgsGSequencerApplicationContex
 	continue;
       }
 
-      g_message("quick scan turtle [Manifest] - %s", manifest_filename);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_MESSAGE,		      
+		      "quick scan turtle [Manifest] - %s", manifest_filename);
 	
       ags_lv2_turtle_scanner_quick_scan(lv2_turtle_scanner,
 					manifest_filename);
@@ -6212,7 +6226,10 @@ ags_gsequencer_application_context_update_ui_timeout(AgsGSequencerApplicationCon
 	   (!dark_mode &&
 	    (!g_strcmp0(has_theme, "Adwaita:dark") ||
 	     !g_strcmp0(has_theme, "HighContrast:dark")))){
-	  g_message("theme change %s -> theme", has_theme, theme);
+	  ags_logger_flog(logger,
+			  AGS_LOGGER_GENERIC_SCOPE,
+			  AGS_LOGGER_MESSAGE,		      
+			  "theme change %s -> theme %s", has_theme, theme);
       
 	  g_object_set(settings,
 		       "gtk-theme-name", theme,
