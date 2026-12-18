@@ -1,3 +1,14 @@
+ags (9.7.2)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* new environment variable GSEQUENCER_CHDIR
+	* new environment variable GSEQUENCER_INTENTS_CHDIR
+	* new environment variable GSEQUENCER_IPC_SOCKET
+	* new environment variable GSEQUENCER_LOG
+	* new environment variable GSEQUENCER_INTENTS_LOG
+	* fixed relocatable log file paths
+	* fixed relocatable IPC socket path
+
 ags (9.7.1)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

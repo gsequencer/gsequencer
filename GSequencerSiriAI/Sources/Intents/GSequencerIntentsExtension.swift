@@ -20,31 +20,74 @@
 import AppIntents
 import AgsSiriAIC
 
+import Foundation
+
+func resolveLogPath() -> String {
+    let environment = ProcessInfo.processInfo.environment
+
+    if let path = environment["GSEQUENCER_INTENTS_LOG"],
+       !path.isEmpty {
+        return path
+    }
+
+    return "./ags-siri-ai.log"
+}
+
+func resolveSocketPath() -> String {
+    let environment = ProcessInfo.processInfo.environment
+
+    if let path = environment["GSEQUENCER_IPC_SOCKET"],
+       !path.isEmpty {
+        return path
+    }
+
+    return "./siri-ai.sock"
+}
+
+func resolveChdir() -> String? {
+    let environment = ProcessInfo.processInfo.environment
+
+    // 1. Explicit environment override
+    if let path = environment["GSEQUENCER_INTENTS_CHDIR"],
+       !path.isEmpty {
+        return path
+    }
+
+    // 2. Shared configuration
+    guard let container = FileManager.default
+        .containerURL(
+            forSecurityApplicationGroupIdentifier:
+                "8527HF78YR.com.gsequencer.GSequencer"
+        ) else {
+        return nil
+    }
+
+    let config = container
+
+    return try? String(contentsOf: config, encoding: .utf8)
+}
+
 @main
 struct GSequencerIntentsExtension: AppIntentsExtension {
     init() {
-	var filename: String = "./ags-siri-ai.log"
+        print("GSequencer App Intents extension initialized")
+
+	var log_filename: String = resolveLogPath()
 
 	var program_name: String = "GSequencerIntents"
 	
 	var message: String = "GSequencerIntents launched"
 	
-        print("GSequencer App Intents extension initialized")
+	var working_dir: String? = resolveChdir()
 
-	let containerURL = FileManager.default.containerURL(
-	   forSecurityApplicationGroupIdentifier: "8527HF78YR.com.gsequencer.GSequencer"
-	 )
-	    
-	if let containerURL = containerURL {
-	  FileManager.default.changeCurrentDirectoryPath(containerURL.path)
-	} else {
-	  NSLog("Container URL is unavailable")
+	if let working_dir {
+	   FileManager.default.changeCurrentDirectoryPath(working_dir)
 	}
 	
-	var filename_cstr: [CChar] = Array(filename.utf8CString)
+	var log_filename_cstr: [CChar] = Array(log_filename.utf8CString)
 	var program_cstr: [CChar] = Array(program_name.utf8CString)
 	
-	ags_siri_ai_setup_logger_instance(&filename_cstr,
+	ags_siri_ai_setup_logger_instance(&log_filename_cstr,
 					  &program_cstr)
 
 	var message_cstr: [CChar] = Array(message.utf8CString)

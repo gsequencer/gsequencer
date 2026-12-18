@@ -293,6 +293,7 @@ main(int argc, char **argv)
   gchar *priority_filename;
   gchar *css_filename;
   gchar *str;
+  gchar *env_str;
   
   int gst_argc;
   gboolean has_file;
@@ -327,24 +328,34 @@ main(int argc, char **argv)
   logger = ags_logger_get_instance();
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  if((env_str = getenv("GSEQUENCER_CHDIR")) != NULL){
+    chdir(env_str);
+  }else{
+    NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
 
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+    NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
-  if(container_url != nil){
-    gchar *container_path;
+    if(container_url != nil){
+      gchar *container_path;
     
-    container_path = [[container_url lastPathComponent] UTF8String];
-    chdir(container_path);
+      container_path = [[container_url lastPathComponent] UTF8String];
+      chdir(container_path);
 
-    logger->filename = g_strdup("./ags.log");
+      logger->filename = g_strdup("./ags.log");
 
-    ags_logger_set_targets(logger,
-			   AGS_LOGGER_FILE_LOG);
+      ags_logger_set_targets(logger,
+			     AGS_LOGGER_FILE_LOG);
+    }
   }
 #endif
   
   logger->program_name = g_strdup("GSequencer");
+
+  if((env_str = getenv("GSEQUENCER_LOG")) != NULL){
+    g_object_set(logger,
+		 "filename", env_str,
+		NULL);
+  }
   
 //  mtrace();
 

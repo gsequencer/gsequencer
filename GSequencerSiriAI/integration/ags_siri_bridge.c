@@ -129,13 +129,20 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 
   gchar *container_path;
   
-  static const gchar *socket_path = "./siri-ai.sock";
-    
+  gchar *socket_path;
+  gchar *env_str;
+  
   siri_bridge->flags = 0;
   
   siri_bridge->ipc_client = NULL;
   
-  app_group_id = @"8527HF78YR.com.gsequencer.shared";
+  socket_path = "./siri-ai.sock";
+
+  if((env_str = getenv("GSEQUENCER_IPC_SOCKET")) != NULL){
+    socket_path = env_str;
+  } 
+  
+  app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
 
   container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
   
