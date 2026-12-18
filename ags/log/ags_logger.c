@@ -21,17 +21,23 @@
 
 #include <ags/config.h>
 
+#include <stdlib.h>
+
 #if defined(__linux__)
 #define _GNU_SOURCE
 #include <errno.h>
-#include <string.h>
 #elif defined(_WIN32)
 #include <windows.h>
-#include <string.h>
 #elif defined(__APPLE__)
-#include <stdlib.h>
 #include <fcntl.h>
 #endif
+
+#include <string.h>
+
+#include <time.h>
+#include <unistd.h>
+
+#include <sys/time.h>
 
 static void ags_logger_class_init(AgsLoggerClass *logger);
 static void ags_logger_init (AgsLogger *logger);
@@ -891,7 +897,7 @@ ags_logger_log(AgsLogger *logger,
     memset(logger->log + prev_length, 0, sizeof(AGS_LOGGER_LOG_MESSAGE_CHUNK_LENGTH));
   }
   
-  memcpy(logger->log, prefix_str, prefix_length * sizeof(gchar));
+  memcpy(logger->log + logger->offset, prefix_str, prefix_length * sizeof(gchar));
 
   logger->offset += prefix_length;
   
@@ -908,6 +914,8 @@ ags_logger_log(AgsLogger *logger,
 
     logger->offset += 4
   }
+  
+  logger->log[logger->offset] = '\0';
   
   g_rec_mutex_unlock(logger_mutex);
 

@@ -37,10 +37,12 @@ AC_ARG_VAR(MANPAGES_XSL, path to Docbook XML manpages XSL file)
 
 AC_ARG_VAR(GOBJECT_API_DOC, path for use with sed to GObject API Reference Manual)
 AC_ARG_VAR(GTK_API_DOC, path for use with sed to Gtk-4 API Reference Manual)
+AC_ARG_VAR(LIBAGS_LOG_API_DOC, path for use with sed to Libags-log API Reference Manual)
 AC_ARG_VAR(LIBAGS_API_DOC, path for use with sed to Libags API Reference Manual)
 AC_ARG_VAR(LIBAGS_AUDIO_API_DOC, path for use with sed to Libags-audio API Reference Manual)
 AC_ARG_VAR(LIBAGS_GUI_API_DOC, path for use with sed to Libags-gui API Reference Manual)
 
+AC_ARG_VAR(LIBAGS_LOG_API_DIR, install path of Libags-log API Reference Manual)
 AC_ARG_VAR(LIBAGS_API_DIR, install path of Libags API Reference Manual)
 AC_ARG_VAR(LIBAGS_AUDIO_API_DIR, install path of Libags-audio API Reference Manual)
 AC_ARG_VAR(LIBAGS_GUI_API_DIR, install path of Libags-gui API Reference Manual)
@@ -315,6 +317,7 @@ AC_SUBST([MIDI2XML_CFLAGS])
 AC_SUBST([MIDI2XML_CXXFLAGS])
 AC_SUBST([MIDI2XML_LDFLAGS])
 
+AC_SUBST([LIBAGS_LOG_CPPFLAGS])
 AC_SUBST([LIBAGS_CPPFLAGS])
 AC_SUBST([LIBAGS_THREAD_CPPFLAGS])
 AC_SUBST([LIBAGS_SERVER_CPPFLAGS])
@@ -911,7 +914,8 @@ AM_CONDITIONAL([WITH_EXPERIMENTAL], [test "x$enable_experimental" = xyes])
 AGS_POTFILES([])
 
 AS_IF([test "x$enable_w32api" != xno],
-      [LIBAGS_DEF([])
+      [LIBAGS_LOG_DEF([])
+       LIBAGS_DEF([])
        LIBAGS_THREAD_DEF([])
        LIBAGS_SERVER_DEF([])
        LIBAGS_AUDIO_DEF([])
@@ -969,6 +973,12 @@ AS_IF([test "x$GTK_API_DOC" != x],
       [AC_SUBST(GTK_API_DOC, '/usr/share/doc/libgtk-4-doc/gtk4')
        AC_MSG_NOTICE([GTK_API_DOC = $GTK_API_DOC])])
 
+AS_IF([test "x$LIBAGS_LOG_API_DOC" != x],
+      [AC_SUBST(LIBAGS_LOG_API_DOC, $LIBAGS_LOG_API_DOC)
+       AC_MSG_NOTICE([LIBAGS_LOG_API_DOC = $LIBAGS_LOG_API_DOC])],
+      [AC_SUBST(LIBAGS_LOG_API_DOC, '/usr/share/doc/libags-log-doc/api')
+       AC_MSG_NOTICE([LIBAGS_LOG_API_DOC = $LIBAGS_LOG_API_DOC])])
+
 AS_IF([test "x$LIBAGS_API_DOC" != x],
       [AC_SUBST(LIBAGS_API_DOC, $LIBAGS_API_DOC)
        AC_MSG_NOTICE([LIBAGS_API_DOC = $LIBAGS_API_DOC])],
@@ -992,6 +1002,12 @@ AS_IF([test "x$LIBGSEQUENCER_API_DOC" != x],
        AC_MSG_NOTICE([LIBGSEQUENCER_API_DOC = $LIBGSEQUENCER_API_DOC])],
       [AC_SUBST(LIBGSEQUENCER_API_DOC, '/usr/share/doc/libgsequencer-doc/api')
        AC_MSG_NOTICE([LIBGSEQUENCER_API_DOC = $LIBGSEQUENCER_API_DOC])])
+
+AS_IF([test "x$LIBAGS_LOG_API_DIR" != x],
+      [AC_SUBST(LIBAGS_LOG_API_DIR, $LIBAGS_LOG_API_DIR)
+       AC_MSG_NOTICE([LIBAGS_LOG_API_DIR = $LIBAGS_LOG_API_DIR])],
+      [AC_SUBST(LIBAGS_LOG_API_DIR, $datadir/doc/libags-log-doc/api)
+       AC_MSG_NOTICE([LIBAGS_LOG_API_DIR = $LIBAGS_LOG_API_DIR])])
 
 AS_IF([test "x$LIBAGS_API_DIR" != x],
       [AC_SUBST(LIBAGS_API_DIR, $LIBAGS_API_DIR)
@@ -1048,6 +1064,10 @@ po/Makefile.in
 po/Makefile
 unit-system-tests.mk
 functional-system-tests.mk
+docs/reference/libags-log/Makefile
+docs/reference/libags-log/AgsLog.conf
+docs/reference/libags-log/version.xml
+docs/reference/libags-log/libags_log.xml
 docs/reference/libags/Makefile
 docs/reference/libags/Ags.conf
 docs/reference/libags/version.xml
@@ -1063,6 +1083,7 @@ docs/reference/libags-gui/libags_gui.xml
 docs/reference/libgsequencer/Makefile
 docs/reference/libgsequencer/version.xml
 docs/reference/libgsequencer/libgsequencer.xml
+libags_log.pc
 libags.pc
 libags_audio.pc
 libags_gui.pc

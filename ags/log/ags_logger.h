@@ -26,11 +26,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-#include <time.h>
-#include <unistd.h>
-
-#include <sys/time.h>
-
 G_BEGIN_DECLS
 
 #define AGS_TYPE_LOGGER                (ags_logger_get_type())
