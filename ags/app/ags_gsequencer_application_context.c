@@ -474,11 +474,6 @@ ags_gsequencer_application_context_class_init(AgsGSequencerApplicationContextCla
 
   application_context->write = ags_gsequencer_application_context_write;
   application_context->read = ags_gsequencer_application_context_read;
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_GSEQUENCER_APPLICATION_CONTEXT);
 }
 
 void
@@ -641,6 +636,13 @@ ags_gsequencer_application_context_init(AgsGSequencerApplicationContext *gsequen
   
   if(ags_application_context == NULL){
     ags_application_context = (AgsApplicationContext *) gsequencer_application_context;
+  }
+
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_GSEQUENCER_APPLICATION_CONTEXT);
   }
   
   /* fundamental instances */

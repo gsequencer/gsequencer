@@ -330,16 +330,18 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
 		 NULL, NULL,
 		 g_cclosure_marshal_VOID__VOID,
 		 G_TYPE_NONE, 0);
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_IPC_SERVER);
 }
 
 void
 ags_ipc_server_init(AgsIPCServer *ipc_server)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_IPC_SERVER);
+  }
+
   ipc_server->flags = 0;
   
   g_rec_mutex_init(&(ipc_server->obj_mutex));
