@@ -134,10 +134,10 @@ ags_ipc_server_flags_get_type()
 
   if(g_once_init_enter(&g_flags_type_id__static)){
     static const GFlagsValue values[] = {
-      { AGS_IPC_SERVER_STARTED, "AGS_IPC_SERVER_STARTED", "ipc-message-queue-started" },
-      { AGS_IPC_SERVER_RUNNING, "AGS_IPC_SERVER_RUNNING", "ipc-message-queue-running" },
-      { AGS_IPC_SERVER_TERMINATING, "AGS_IPC_SERVER_TERMINATING", "ipc-message-queue-terminating" },
-      { AGS_IPC_SERVER_AUTO_START, "AGS_IPC_SERVER_AUTO_START", "ipc-message-queue-auto-start" },
+      { AGS_IPC_SERVER_STARTED, "AGS_IPC_SERVER_STARTED", "ipc-server-started" },
+      { AGS_IPC_SERVER_RUNNING, "AGS_IPC_SERVER_RUNNING", "ipc-server-running" },
+      { AGS_IPC_SERVER_TERMINATING, "AGS_IPC_SERVER_TERMINATING", "ipc-server-terminating" },
+      { AGS_IPC_SERVER_AUTO_START, "AGS_IPC_SERVER_AUTO_START", "ipc-server-auto-start" },
       { 0, NULL, NULL }
     };
 
@@ -176,8 +176,8 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    * Since: 9.6.0
    */
   param_spec = g_param_spec_int("max-connections",
-				i18n_pspec("max connections of IPC message queue"),
-				i18n_pspec("The max connections of IPC message queue running"),
+				i18n_pspec("max connections of IPC server"),
+				i18n_pspec("The max connections of IPC server running"),
 				-G_MAXINT,
 				G_MAXINT,
 				AGS_IPC_SERVER_DEFAULT_MAX_CONNECTIONS,
@@ -194,8 +194,8 @@ ags_ipc_server_class_init(AgsIPCServerClass *ipc_server)
    * Since: 9.6.0
    */
   param_spec = g_param_spec_string("socket-path",
-				   i18n_pspec("max connections of IPC message queue"),
-				   i18n_pspec("The max connections of IPC message queue running"),
+				   i18n_pspec("socket path"),
+				   i18n_pspec("The socket path in the filesystem"),
 				   NULL,
 				   G_PARAM_READABLE | G_PARAM_WRITABLE);
   g_object_class_install_property(gobject,
@@ -377,7 +377,7 @@ ags_ipc_server_set_property(GObject *gobject,
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
-  /* get IPC message queue mutex */
+  /* get IPC server mutex */
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
   
   switch(prop_id){
@@ -506,7 +506,7 @@ ags_ipc_server_get_property(GObject *gobject,
   
   ipc_server = AGS_IPC_SERVER(gobject);
 
-  /* get IPC message queue mutex */
+  /* get IPC server mutex */
   ipc_server_mutex = AGS_IPC_SERVER_GET_OBJ_MUTEX(ipc_server);
 
   switch(prop_id){
