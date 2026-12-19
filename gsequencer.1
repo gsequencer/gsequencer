@@ -33,7 +33,7 @@
 gsequencer \- Advanced Gtk+ Sequencer is an audio sequencer and composition editor
 .SH "SYNOPSIS"
 .HP \w'\fB/usr/bin/gsequencer\fR\ 'u
-\fB/usr/bin/gsequencer\fR [\-\-help] [\-\-version] [\-\-no\-builtin\-theme] [\-\-non\-unique] [\-\-menu\-bar] [\-\-filename\ \fIfile\fR] [\-\-no\-config]
+\fB/usr/bin/gsequencer\fR [\-\-help] [\-\-version] [\-\-no\-builtin\-theme] [\-\-non\-unique] [\-\-menu\-bar] [\-\-filename\ \fIfile\fR] [\-\-ipc\-socket\ \fIfile\fR] [\-\-ags\-log\ \fIfile\fR] [\-\-no\-config]
 .SH "DESCRIPTION"
 .PP
 Advanced GTK+ Sequencer is intended to use for music composition\&. It features a piano roll, as well a synth, matrix editor, drum machine, soundfont2 player, mixer and an output panel\&. It\(cqs designed to be highly configurable\&. You may add effects to its effect chain; and add or remove audio channels/pads\&. You may set up a fully functional network of engines, thus there is a link editor for linking audio lines\&.
@@ -67,6 +67,16 @@ Ignore gtk\-shell\-shows\-menubar from GtkSettings and force showing a tradition
 \fB\-\-filename file\fR
 .RS 4
 Open file from command line\&.
+.RE
+.PP
+\fB\-\-ipc\-socket file\fR
+.RS 4
+Use IPC socket file from command line\&.
+.RE
+.PP
+\fB\-\-ags\-log file\fR
+.RS 4
+Use log file from command line\&.
 .RE
 .PP
 \fB\-\-no\-config\fR
@@ -136,6 +146,21 @@ AGS_CONFIG
 .RS 4
 The config to read from environment instead of $HOME/\&.gsequencer/ags\&.conf
 .RE
+.PP
+GSEQUENCER_CHDIR
+.RS 4
+The working directory from environment
+.RE
+.PP
+GSEQUENCER_IPC_SOCKET
+.RS 4
+The IPC socket created from environment instead of $HOME/\&.gsequencer/ags\-ipc\&.sock
+.RE
+.PP
+GSEQUENCER_LOG
+.RS 4
+The config to read from environment instead of $HOME/\&.gsequencer/ags\&.conf
+.RE
 .SH "ALSA EXAMPLE CONFIGURATION FILE"
 .PP
 This example configuration file is using ALSA backend to play to "hw:CARD=PCH,DEV=0" and capture from "hw:CARD=CODEC,DEV=0" device\&.
@@ -151,6 +176,7 @@ segmentation=4/4
 engine\-mode=deterministic
 rt\-safe=false
 gui\-scale=1\&.0
+update\-ui\-timeout=0\&.2
 
 [soundcard\-0]
 backend=alsa
@@ -201,6 +227,7 @@ segmentation=4/4
 engine\-mode=deterministic
 rt\-safe=false
 gui\-scale=1\&.0
+update\-ui\-timeout=0\&.2
 
 [soundcard\-0]
 backend=oss

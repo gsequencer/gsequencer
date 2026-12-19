@@ -335,32 +335,46 @@ main(int argc, char **argv)
 
 #if defined(AGS_OSX_DMG_ENV)
   container_url = nil;
+#endif
+
+  env_str = getenv("GSEQUENCER_CHDIR");
   
-  if((env_str = getenv("GSEQUENCER_CHDIR")) != NULL){
+  if(env_str != NULL){
     chdir(env_str);
-  }else{
+  }
+  
+#if defined(AGS_OSX_DMG_ENV)
+  if(env_str == NULL){
     container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
     if(container_url != nil){
       gchar *container_path;
     
       container_path = [[container_url lastPathComponent] UTF8String];
+
       chdir(container_path);
-
-      logger->filename = g_strdup("./ags.log");
-
-      ags_logger_set_targets(logger,
-			     AGS_LOGGER_FILE_LOG);
     }
   }
 #endif
   
   logger->program_name = g_strdup("GSequencer");
 
-  if((env_str = getenv("GSEQUENCER_LOG")) != NULL){
+  env_str = getenv("GSEQUENCER_LOG");
+  
+  if(env_str != NULL){
     g_object_set(logger,
 		 "filename", env_str,
-		NULL);
+		 NULL);
+    
+    ags_logger_set_targets(logger,
+			   AGS_LOGGER_FILE_LOG);
+  }else{
+    g_object_set(logger,
+		 "filename", "./ags.log",
+		 NULL);
+    
+    ags_logger_set_targets(logger,
+			   AGS_LOGGER_FILE_LOG);
   }
   
 //  mtrace();
@@ -951,7 +965,22 @@ main(int argc, char **argv)
   application_context = ags_application_context_get_instance();
 
   //NOTE:JK: IPC server not yet ready
-  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(ipc_socket_filename);
+  if(ipc_socket_filename != NULL){
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(ipc_socket_filename);
+  }else{
+    env_str = getenv("GSEQUENCER_IPC_SOCKET");
+
+    if(env_str != NULL){
+      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(env_str);
+    }else{
+#if defined(AGS_OSX_DMG_ENV)
+      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./siri-ai.sock");
+#else
+      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/.gsequencer/ags-ipc.sock",
+													 pw->pw_dir);
+#endif
+    }
+  }
   
   if(g_application_get_is_remote(G_APPLICATION(gsequencer_app))){    
     is_remote = TRUE;
