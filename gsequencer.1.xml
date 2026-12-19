@@ -48,6 +48,8 @@
       <arg>--non-unique</arg>
       <arg>--menu-bar</arg>
       <arg>--filename <replaceable>file</replaceable></arg>
+      <arg>--ipc-socket <replaceable>file</replaceable></arg>
+      <arg>--ags-log <replaceable>file</replaceable></arg>
       <arg>--no-config</arg>
     </cmdsynopsis>
   </refsynopsisdiv>
@@ -105,6 +107,18 @@
         <term><option>--filename file</option></term>
         <listitem>
           <para>Open file from command line.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><option>--ipc-socket file</option></term>
+        <listitem>
+          <para>Use IPC socket file from command line.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><option>--ags-log file</option></term>
+        <listitem>
+          <para>Use log file from command line.</para>
         </listitem>
       </varlistentry>
       <varlistentry>
@@ -188,6 +202,24 @@
       </varlistentry>
       <varlistentry>
         <term>AGS_CONFIG</term>
+        <listitem>
+          <para>The config to read from environment instead of $HOME/.gsequencer/ags.conf</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>GSEQUENCER_CHDIR</term>
+        <listitem>
+          <para>The working directory from environment</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>GSEQUENCER_IPC_SOCKET</term>
+        <listitem>
+          <para>The IPC socket created from environment instead of $HOME/.gsequencer/ags-ipc.sock</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>GSEQUENCER_LOG</term>
         <listitem>
           <para>The config to read from environment instead of $HOME/.gsequencer/ags.conf</para>
         </listitem>

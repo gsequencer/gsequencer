@@ -35,8 +35,10 @@ ags_siri_ai_setup_logger_instance(char *filename,
   ags_logger_set_targets(logger,
 			 AGS_LOGGER_FILE_LOG);
 
-  logger->filename = g_strdup(filename);
-  logger->program_name = g_strdup(program_name);
+  g_object_set(logger,
+	       "program-name", program_name,
+	       "filename", filename,
+	      NULL);
 }
 
 void

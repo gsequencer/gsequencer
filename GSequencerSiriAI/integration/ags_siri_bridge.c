@@ -113,11 +113,6 @@ ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge)
   
   gobject->dispose = ags_siri_bridge_dispose;
   gobject->finalize = ags_siri_bridge_finalize;
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_SIRI_BRIDGE);
 }
 
 void
@@ -132,31 +127,34 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
   gchar *socket_path;
   gchar *env_str;
   
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_SIRI_BRIDGE);
+  }
+  
   siri_bridge->flags = 0;
   
   siri_bridge->ipc_client = NULL;
+
+  NSString *homeDirectory = NSHomeDirectory();
   
-  socket_path = "./siri-ai.sock";
+  socket_path = g_strdup_printf("%s/Library/Group Containers/group.com.gsequencer.GSequencer/Library/Caches/siri-ai.sock",
+			       [homeDirectory UTF8String]);
 
   if((env_str = getenv("GSEQUENCER_IPC_SOCKET")) != NULL){
     socket_path = env_str;
   } 
   
-  app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  siri_bridge->ipc_client = ags_siri_ai_ipc_client_new(socket_path);
 
-  container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
-  
-  if(container_url != nil){
-    container_path = [[container_url lastPathComponent] UTF8String];
-    
-    chdir(container_path);
-  
-    siri_bridge->ipc_client = ags_siri_ai_ipc_client_new(socket_path);
+  ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
 
-    ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
-  }else{
-    g_warning("Failed to open siri-ai.sock - could not access the App Group container.");
-  }
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,
+		  "Open IPC client with socket path %s", socket_path);
 }
 
 void

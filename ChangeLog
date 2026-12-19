@@ -1,3 +1,21 @@
+ags (9.7.5)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved environment variables in gsequencer_main.c
+	* improved environment variables in GSequencerIntentsExtension.swift
+	* improved environment variables in ags_siri_bridge.c
+
+ags (9.7.4)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved environemnt variables in gsequencer_main.c
+
+ags (9.7.3)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* improved environemnt variables in gsequencer_main.c
+	* updated gsequencer.1.xml
+
 ags (9.7.2)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
