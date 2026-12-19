@@ -276,6 +276,12 @@ main(int argc, char **argv)
   uid_t uid;
 #endif
   
+#if defined(AGS_OSX_DMG_ENV)
+  NSURL *container_url;
+  
+  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+#endif
+
   char **gst_argv;  
   gchar **iter;
 
@@ -328,12 +334,12 @@ main(int argc, char **argv)
   logger = ags_logger_get_instance();
 
 #if defined(AGS_OSX_DMG_ENV)
+  container_url = nil;
+  
   if((env_str = getenv("GSEQUENCER_CHDIR")) != NULL){
     chdir(env_str);
   }else{
-    NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
-
-    NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+    container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
     if(container_url != nil){
       gchar *container_path;
@@ -406,8 +412,9 @@ main(int argc, char **argv)
   uid = getuid();
   pw = getpwuid(uid);
 
-  if(container_url != nil){
 #if defined(AGS_MACOS_SANDBOX)
+  if(container_url != nil ||
+     getenv("GSEQUENCER_CHDIR") != NULL){
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
     putenv(g_strdup_printf("XDG_CACHE_HOME=./cache"));
@@ -415,9 +422,7 @@ main(int argc, char **argv)
     putenv(g_strdup_printf("XDG_DATA_HOME=./local/share"));
     putenv(g_strdup_printf("XDG_CONFIG_HOME=./config"));
     putenv(g_strdup_printf("XDG_STATE_HOME=./local/state"));
-#endif
   }else{
-#if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Library/Containers/%s/Data/var/run", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
 
     putenv(g_strdup_printf("XDG_CACHE_HOME=%s/Library/Containers/%s/Data/.cache", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
@@ -425,8 +430,8 @@ main(int argc, char **argv)
     putenv(g_strdup_printf("XDG_DATA_HOME=%s/Library/Containers/%s/Data/.local/share", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
     putenv(g_strdup_printf("XDG_CONFIG_HOME=%s/Library/Containers/%s/Data/.config", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
     putenv(g_strdup_printf("XDG_STATE_HOME=%s/Library/Containers/%s/Data/.local/state", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
-#endif
   }
+#endif
   
 #if !defined(AGS_MACOS_SANDBOX)
   putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Contents/Resources/var/run", app_dir));
