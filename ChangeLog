@@ -8,6 +8,7 @@ ags (9.7.2)
 	* new environment variable GSEQUENCER_INTENTS_LOG
 	* fixed relocatable log file paths
 	* fixed relocatable IPC socket path
+	* fixed meson
 
 ags (9.7.1)
 

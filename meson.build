@@ -9,7 +9,7 @@ project('gsequencer', 'c', 'cpp',
         license: 'GPL3',
         default_options: [ 'buildtype=release', 'c_std=gnu11'],
         meson_version: '>=0.56.0',
-        version: '9.7.1')
+        version: '9.7.2')
 
 #note:jk: specify --buildtype=debug if needed
 gsequencer_debug = get_option('buildtype').contains('debug')
@@ -155,6 +155,11 @@ pkgconfig_conf_data.set('exec_prefix', '${prefix}')
 pkgconfig_conf_data.set('libdir', gsequencer_libdir)
 pkgconfig_conf_data.set('includedir', gsequencer_includedir)
 pkgconfig_conf_data.set('PACKAGE_VERSION', meson.project_version())
+
+configure_file(input: 'libags_log.pc.in', output: 'libags_log.pc',
+  configuration: pkgconfig_conf_data,
+  install: true,
+  install_dir: gsequencer_libdir / 'pkgconfig')
 
 configure_file(input: 'libags.pc.in', output: 'libags.pc',
   configuration: pkgconfig_conf_data,
