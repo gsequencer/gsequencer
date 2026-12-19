@@ -36,7 +36,7 @@ ags_siri_ai_setup_logger_instance(char *filename,
 			 AGS_LOGGER_FILE_LOG);
 
   g_object_set(logger,
-	       "program-name", programe_name,
+	       "program-name", program_name,
 	       "filename", filename,
 	      NULL);
 }

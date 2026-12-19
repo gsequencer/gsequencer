@@ -278,8 +278,10 @@ main(int argc, char **argv)
   
 #if defined(AGS_OSX_DMG_ENV)
   NSURL *container_url;
+  NSURL *group_container_url;
   
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
+  NSString *app_id = @"com.gsequencer.GSequencer";
+  NSString *app_group_id = @"group.com.gsequencer.GSequencer";
 #endif
 
   char **gst_argv;  
@@ -352,6 +354,7 @@ main(int argc, char **argv)
 
 #if defined(AGS_OSX_DMG_ENV)
   container_url = nil;
+  group_container_url = nil;
 #endif
 
   /* application directory */
@@ -372,7 +375,11 @@ main(int argc, char **argv)
   
   home_dir = NULL;
 
-#if !defined(AGS_W32_EXE_ENV)
+#if defined(AGS_OSX_DMG_ENV)
+  NSString *homeDirectory = NSHomeDirectory();
+  
+  home_dir = [homeDirectory UTF8String];
+#elif !defined(AGS_W32_EXE_ENV)
   home_dir = g_strdup(pw->pw_dir);
 #else
   home_dir = g_strdup(app_dir);
@@ -386,16 +393,17 @@ main(int argc, char **argv)
   }
   
 #if defined(AGS_OSX_DMG_ENV)
+  container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_id];
+  
+  group_container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+
   if(env_str == NULL){
-    container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+    gchar *container_path;
 
-    if(container_url != nil){
-      gchar *container_path;
+    container_path = g_strdup_printf("%s/Library/Group Containers/group.com.gsequencer.GSequencer",
+				     home_dir);
     
-      container_path = [[container_url lastPathComponent] UTF8String];
-
-      chdir(container_path);
-    }
+    chdir(container_path);
   }
 #endif
 
@@ -418,8 +426,13 @@ main(int argc, char **argv)
 		 "filename", env_str,
 		 NULL);
   }else{
+#if defined(AGS_OSX_DMG_ENV)
+    log_filename = g_strdup_printf("%s/Library/Containers/com.gsequencer.GSequencer/Data/ags.log",
+				   home_dir);
+#else
     log_filename = g_strdup_printf("%s/.gsequencer/ags.log",
 				   home_dir);
+#endif
     
     g_object_set(logger,
 		 "filename", log_filename,
@@ -476,7 +489,7 @@ main(int argc, char **argv)
   pw = getpwuid(uid);
 
 #if defined(AGS_MACOS_SANDBOX)
-  if(container_url != nil ||
+  if(group_container_url != nil ||
      getenv("GSEQUENCER_CHDIR") != NULL){
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
@@ -900,7 +913,6 @@ main(int argc, char **argv)
   
   /* setup */
   if(!has_file){
-    
 #ifdef AGS_W32API
   app_dir = NULL;
 
@@ -1018,7 +1030,11 @@ main(int argc, char **argv)
       AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(env_str);
     }else{
 #if defined(AGS_OSX_DMG_ENV)
-      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./siri-ai.sock");
+      if(!g_file_test("./Library/Caches", G_FILE_TEST_IS_DIR)){
+	g_mkdir_with_parents("./Library/Caches", 0755);
+      }
+      
+      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./Library/Caches/siri-ai.sock");
 #else
       AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/.gsequencer/ags-ipc.sock",
 													 home_dir);

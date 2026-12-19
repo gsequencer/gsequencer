@@ -17,6 +17,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import Foundation
 import AppIntents
 import AgsSiriAIC
 
@@ -30,7 +31,17 @@ func resolveLogPath() -> String {
         return path
     }
 
-    return "./ags-siri-ai.log"
+    let homePath = NSHomeDirectory()
+
+    let path = homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data
+
+    try FileManager.default.createDirectory(
+    	atPath: path,
+	withIntermediateDirectories: true,
+	attributes: nil
+    )
+
+    return homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data/ags-siri-ai.log")
 }
 
 func resolveSocketPath() -> String {
@@ -41,30 +52,22 @@ func resolveSocketPath() -> String {
         return path
     }
 
-    return "./siri-ai.sock"
+    let homePath = NSHomeDirectory()
+    
+    return homePath.append("/Library/Group Containers/group.com.gsequencer.GSequencer/Library/Caches/siri-ai.sock")
 }
 
-func resolveChdir() -> String? {
+func resolveChdir() -> String {
     let environment = ProcessInfo.processInfo.environment
 
-    // 1. Explicit environment override
     if let path = environment["GSEQUENCER_INTENTS_CHDIR"],
        !path.isEmpty {
         return path
     }
 
-    // 2. Shared configuration
-    guard let container = FileManager.default
-        .containerURL(
-            forSecurityApplicationGroupIdentifier:
-                "8527HF78YR.com.gsequencer.GSequencer"
-        ) else {
-        return nil
-    }
-
-    let config = container
-
-    return try? String(contentsOf: config, encoding: .utf8)
+    let homePath = NSHomeDirectory()
+    
+    return homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents")    
 }
 
 @main
@@ -76,20 +79,21 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 
 	var program_name: String = "GSequencerIntents"
 	
-	var message: String = "GSequencerIntents launched"
-	
-	var working_dir: String? = resolveChdir()
+	var working_dir: String = resolveChdir()
 
-	if let working_dir {
-	   FileManager.default.changeCurrentDirectoryPath(working_dir)
-	}
-	
+	// change directory
+	FileManager.default.changeCurrentDirectoryPath(working_dir)
+
+	// setup logger
 	var log_filename_cstr: [CChar] = Array(log_filename.utf8CString)
 	var program_cstr: [CChar] = Array(program_name.utf8CString)
 	
 	ags_siri_ai_setup_logger_instance(&log_filename_cstr,
 					  &program_cstr)
 
+	// log
+	var message: String = "GSequencer's App Intents extension GSequencerIntents launched"
+	
 	var message_cstr: [CChar] = Array(message.utf8CString)
 	
 	ags_siri_ai_logger_message(&message_cstr)
