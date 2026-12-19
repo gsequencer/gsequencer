@@ -368,7 +368,7 @@ main(int argc, char **argv)
 #if !defined(AGS_W32_EXE_ENV)
   uid = getuid();
   pw = getpwuid(uid);
-#define
+#endif
   
   home_dir = NULL;
 
