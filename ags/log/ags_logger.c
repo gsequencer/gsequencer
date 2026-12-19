@@ -231,6 +231,8 @@ ags_logger_class_init(AgsLoggerClass *logger)
 void
 ags_logger_init(AgsLogger *logger)
 {
+  AgsLogger *generic_logger;
+  
   logger->flags = 0;
   logger->targets = AGS_LOGGER_CONSOLE_LOG;
 
@@ -258,18 +260,23 @@ ags_logger_init(AgsLogger *logger)
   logger->application_log = NULL;
   logger->application_log_func = NULL;
 
-  /* singleton */
+  /* generic logger singleton */
   if(ags_logger != NULL &&
      logger != ags_logger){
+    generic_logger = ags_logger_get_instance();
+  
     ags_logger_set_flags(logger,
-			 ags_logger->flags);
+			 generic_logger->flags);
     
     ags_logger_set_targets(logger,
-			   ags_logger->targets);
+			   generic_logger->targets);
 
-    logger->filename = g_strdup(ags_logger->filename);
+    g_object_set(logger,
+		 "program-name", generic_logger->program_name,
+		 NULL);
 
-    logger->program_name = g_strdup(ags_logger->program_name);
+    ags_logger_set_filename(logger,
+			    generic_logger->filename);
   }
 }
 
@@ -945,6 +952,17 @@ ags_logger_log(AgsLogger *logger,
   
   logger_mutex = AGS_LOGGER_GET_OBJ_MUTEX(logger);
 
+  /* open file if not yet opened */
+  if(ags_logger_test_targets(logger, AGS_LOGGER_FILE_LOG)){
+    if(logger->fd == -1 &&
+       logger->filename != NULL){
+      logger->fd = open(logger->filename,
+			(O_WRONLY | O_CREAT | O_APPEND),
+			0644);
+    }
+  }
+  
+  /* check message length */
   message_length = strlen(message);
 
   short_message = FALSE;

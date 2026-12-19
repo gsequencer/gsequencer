@@ -286,11 +286,12 @@ main(int argc, char **argv)
   gchar **iter;
 
   gchar *application_id;
+  gchar *app_dir;
+  gchar *home_dir;
   gchar *filename;
   gchar *log_filename;
   gchar *ipc_socket_filename;
 #if defined(AGS_W32API) || defined(AGS_OSXAPI)
-  gchar *app_dir;
   gchar *path;
 #endif
 
@@ -329,14 +330,55 @@ main(int argc, char **argv)
   putenv("LC_ALL=C.UTF-8");
 #endif
   
-  builtin_theme_disabled = FALSE;
+  application_id = NULL;
   
-  logger = ags_logger_get_instance();
+  app_dir = NULL;
+  home_dir = NULL;
+  
+  filename = NULL;
+  
+  log_filename = NULL;
+  
+  ipc_socket_filename = NULL;
+
+  wdir = NULL;
+  
+  config_filename = NULL;
+  priority_filename = NULL;
+
+  css_filename = NULL;
+  
+  builtin_theme_disabled = FALSE;
 
 #if defined(AGS_OSX_DMG_ENV)
   container_url = nil;
 #endif
 
+  /* application directory */
+#if defined(AGS_W32_EXE_ENV)
+  if(strlen(argv[0]) > strlen("\\gsequencer.exe")){
+    app_dir = g_strndup(argv[0],
+			strlen(argv[0]) - strlen("\\gsequencer.exe"));
+  }else{
+    app_dir = g_strdup("./")
+  }
+#endif
+
+  /* home directory */
+#if !defined(AGS_W32_EXE_ENV)
+  uid = getuid();
+  pw = getpwuid(uid);
+#define
+  
+  home_dir = NULL;
+
+#if !defined(AGS_W32_EXE_ENV)
+  home_dir = g_strdup(pw->pw_dir);
+#else
+  home_dir = g_strdup(app_dir);
+#endif
+  
+  /* working directory */
   env_str = getenv("GSEQUENCER_CHDIR");
   
   if(env_str != NULL){
@@ -356,28 +398,35 @@ main(int argc, char **argv)
     }
   }
 #endif
+
+  /* logger */
+  logger = ags_logger_get_instance();
+
+  ags_logger_set_targets(logger,
+			 AGS_LOGGER_FILE_LOG);
   
-  logger->program_name = g_strdup("GSequencer");
+  g_object_set(logger,
+	       "program-name", "GSequencer",
+	       NULL);    
 
   env_str = getenv("GSEQUENCER_LOG");
   
   if(env_str != NULL){
+    log_filename = g_strdup(env_str);
+    
     g_object_set(logger,
 		 "filename", env_str,
 		 NULL);
-    
-    ags_logger_set_targets(logger,
-			   AGS_LOGGER_FILE_LOG);
   }else{
-    g_object_set(logger,
-		 "filename", "./ags.log",
-		 NULL);
+    log_filename = g_strdup_printf("%s/.gsequencer/ags.log",
+				   home_dir);
     
-    ags_logger_set_targets(logger,
-			   AGS_LOGGER_FILE_LOG);
+    g_object_set(logger,
+		 "filename", log_filename,
+		 NULL);  
   }
   
-//  mtrace();
+    //  mtrace();
 
   /* env */
 #if defined(AGS_W32_EXE_ENV)
@@ -500,6 +549,7 @@ main(int argc, char **argv)
   }
 #endif
 
+  /* priority */
 #if !defined(AGS_W32_EXE_ENV) && !defined(AGS_OSX_DMG_ENV)
   uid = getuid();
   pw = getpwuid(uid);
@@ -635,13 +685,7 @@ main(int argc, char **argv)
   g_free(str);
 #endif
 
-  /* parse command line parameter */
-  filename = NULL;
-
-  ipc_socket_filename = NULL;
-  
-  log_filename = NULL;
-  
+  /* parse command line parameter */  
   has_file = FALSE;
   handles_command_line = FALSE;
   force_menu_bar = FALSE;
@@ -977,7 +1021,7 @@ main(int argc, char **argv)
       AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./siri-ai.sock");
 #else
       AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/.gsequencer/ags-ipc.sock",
-													 pw->pw_dir);
+													 home_dir);
 #endif
     }
   }
@@ -1014,13 +1058,6 @@ main(int argc, char **argv)
 #if defined(AGS_OSXAPI)
     if(window != NULL &&
        filename == NULL){
-      GFile *file;
-      
-      GFileOutputStream *output_stream;
-      GInputStream *input_stream;
-      
-      GString *str;
-
       gchar *default_path;
       gchar *default_filename;
 
