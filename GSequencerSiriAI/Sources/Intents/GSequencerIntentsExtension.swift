@@ -18,22 +18,81 @@
 //
 
 import AppIntents
+import AgsSiriAIC
+
+import Foundation
+
+func resolveLogPath() -> String {
+    let environment = ProcessInfo.processInfo.environment
+
+    if let path = environment["GSEQUENCER_INTENTS_LOG"],
+       !path.isEmpty {
+        return path
+    }
+
+    return "./ags-siri-ai.log"
+}
+
+func resolveSocketPath() -> String {
+    let environment = ProcessInfo.processInfo.environment
+
+    if let path = environment["GSEQUENCER_IPC_SOCKET"],
+       !path.isEmpty {
+        return path
+    }
+
+    return "./siri-ai.sock"
+}
+
+func resolveChdir() -> String? {
+    let environment = ProcessInfo.processInfo.environment
+
+    // 1. Explicit environment override
+    if let path = environment["GSEQUENCER_INTENTS_CHDIR"],
+       !path.isEmpty {
+        return path
+    }
+
+    // 2. Shared configuration
+    guard let container = FileManager.default
+        .containerURL(
+            forSecurityApplicationGroupIdentifier:
+                "8527HF78YR.com.gsequencer.GSequencer"
+        ) else {
+        return nil
+    }
+
+    let config = container
+
+    return try? String(contentsOf: config, encoding: .utf8)
+}
 
 @main
 struct GSequencerIntentsExtension: AppIntentsExtension {
     init() {
         print("GSequencer App Intents extension initialized")
 
-	let containerURL = FileManager.default.containerURL(
-	    	forSecurityApplicationGroupIdentifier: "8527HF78YR.com.gsequencer.shared"
-	    )
+	var log_filename: String = resolveLogPath()
 
-	FileManager.default.changeCurrentDirectoryPath(containerURL.path)
+	var program_name: String = "GSequencerIntents"
+	
+	var message: String = "GSequencerIntents launched"
+	
+	var working_dir: String? = resolveChdir()
 
-	ags_siri_ai_setup_logger_instance("./ags-siri-ai.log",
-					  "GSequencerIntents")
+	if let working_dir {
+	   FileManager.default.changeCurrentDirectoryPath(working_dir)
+	}
+	
+	var log_filename_cstr: [CChar] = Array(log_filename.utf8CString)
+	var program_cstr: [CChar] = Array(program_name.utf8CString)
+	
+	ags_siri_ai_setup_logger_instance(&log_filename_cstr,
+					  &program_cstr)
 
-	ags_siri_ai_logger_message("GSequencerIntents launched")
+	var message_cstr: [CChar] = Array(message.utf8CString)
+	
+	ags_siri_ai_logger_message(&message_cstr)
 
     }
 }

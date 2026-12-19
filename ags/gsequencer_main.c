@@ -281,6 +281,8 @@ main(int argc, char **argv)
 
   gchar *application_id;
   gchar *filename;
+  gchar *log_filename;
+  gchar *ipc_socket_filename;
 #if defined(AGS_W32API) || defined(AGS_OSXAPI)
   gchar *app_dir;
   gchar *path;
@@ -291,6 +293,7 @@ main(int argc, char **argv)
   gchar *priority_filename;
   gchar *css_filename;
   gchar *str;
+  gchar *env_str;
   
   int gst_argc;
   gboolean has_file;
@@ -325,24 +328,34 @@ main(int argc, char **argv)
   logger = ags_logger_get_instance();
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
+  if((env_str = getenv("GSEQUENCER_CHDIR")) != NULL){
+    chdir(env_str);
+  }else{
+    NSString *app_group_id = @"8527HF78YR.com.gsequencer.GSequencer";
 
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
+    NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
 
-  if(continer_url != nil){
-    gchar *container_path;
+    if(container_url != nil){
+      gchar *container_path;
     
-    container_path = [[container_url lastPathComponent] UTF8String];
-    chdir(container_path);
+      container_path = [[container_url lastPathComponent] UTF8String];
+      chdir(container_path);
 
-    logger->filename = g_strdup("./ags.log");
+      logger->filename = g_strdup("./ags.log");
 
-    ags_logger_set_targets(logger,
-			   AGS_LOGGER_FILE_LOG);
+      ags_logger_set_targets(logger,
+			     AGS_LOGGER_FILE_LOG);
+    }
   }
 #endif
   
   logger->program_name = g_strdup("GSequencer");
+
+  if((env_str = getenv("GSEQUENCER_LOG")) != NULL){
+    g_object_set(logger,
+		 "filename", env_str,
+		NULL);
+  }
   
 //  mtrace();
 
@@ -384,20 +397,16 @@ main(int argc, char **argv)
 #endif
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
-
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
-  
   app_dir = [[NSBundle mainBundle] bundlePath].UTF8String;
     
   putenv(g_strdup_printf("GIO_MODULE_DIR=%s/Contents/Resources/lib/gio/modules", app_dir));
 
   putenv(g_strdup_printf("GSETTINGS_SCHEMA_DIR=%s/Contents/Resources/share/glib-2.0/schemas", app_dir));
   
-  if(container_url != nil){
-    uid = getuid();
-    pw = getpwuid(uid);
+  uid = getuid();
+  pw = getpwuid(uid);
 
+  if(container_url != nil){
 #if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=./var/run"));
 
@@ -408,9 +417,6 @@ main(int argc, char **argv)
     putenv(g_strdup_printf("XDG_STATE_HOME=./local/state"));
 #endif
   }else{
-    uid = getuid();
-    pw = getpwuid(uid);
-  
 #if defined(AGS_MACOS_SANDBOX)
     putenv(g_strdup_printf("XDG_RUNTIME_DIR=%s/Library/Containers/%s/Data/var/run", pw->pw_dir, AGS_DEFAULT_BUNDLE_ID));
 
@@ -613,6 +619,10 @@ main(int argc, char **argv)
   /* parse command line parameter */
   filename = NULL;
 
+  ipc_socket_filename = NULL;
+  
+  log_filename = NULL;
+  
   has_file = FALSE;
   handles_command_line = FALSE;
   force_menu_bar = FALSE;
@@ -627,6 +637,8 @@ main(int argc, char **argv)
       printf("Usage:\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\t%s\n\n",
 	     "Report bugs to <jkraehemann@gmail.com>\n",
 	     "--filename file     open file",
+	     "--ipc-socket file   ags-siri-ai.sock IPC UNIX socket file",
+	     "--ags-log file      ags.log file",
 	     "--no-config         disable config from file",
 	     "--no-builtin-theme  disable built-in theme",
 	     "--non-unique        don't attach to any existing application ID",
@@ -674,6 +686,42 @@ main(int argc, char **argv)
 	handles_command_line = TRUE;
 	
 	has_file = TRUE;
+      }
+    }else if(!strncmp(argv[i], "--ipc-socket", 12)){
+      if(i + 1 < argc){
+	if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '\''){
+	  ipc_socket_filename = g_strndup(argv[i + 1] + 1,
+					  strlen(argv[i + 1]) - 2);
+	}else if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '"'){
+	  ipc_socket_filename = g_strndup(argv[i + 1] + 1,
+					  strlen(argv[i + 1]) - 2);
+	}else{
+	  ipc_socket_filename = g_strdup(argv[i + 1]);
+	}
+      
+	i++;
+      }
+
+      //NOTE:JK: missing application context
+    }else if(!strncmp(argv[i], "--ags-log", 9)){
+      if(i + 1 < argc){
+	if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '\''){
+	  log_filename = g_strndup(argv[i + 1] + 1,
+				   strlen(argv[i + 1]) - 2);
+	}else if(strlen(argv[i + 1]) > 2 && argv[i + 1][0] == '"'){
+	  log_filename = g_strndup(argv[i + 1] + 1,
+				   strlen(argv[i + 1]) - 2);
+	}else{
+	  log_filename = g_strdup(argv[i + 1]);
+	}
+      
+	i++;
+      }
+
+      if(log_filename != NULL){
+	g_object_set(logger,
+		     "filename", log_filename,
+		     NULL);
       }
     }else if(!strncmp(argv[i], "--no-config", 12)){
       no_config = TRUE;
@@ -896,6 +944,9 @@ main(int argc, char **argv)
   is_remote = FALSE;
 
   application_context = ags_application_context_get_instance();
+
+  //NOTE:JK: IPC server not yet ready
+  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(ipc_socket_filename);
   
   if(g_application_get_is_remote(G_APPLICATION(gsequencer_app))){    
     is_remote = TRUE;

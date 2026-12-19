@@ -171,16 +171,18 @@ ags_ipc_send_controller_class_init(AgsIPCSendControllerClass *ipc_send_controlle
 		 G_TYPE_OBJECT,
 		 G_TYPE_POINTER,
 		 G_TYPE_UINT);
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_IPC_SEND_CONTROLLER);
 }
 
 void
 ags_ipc_send_controller_init(AgsIPCSendController *ipc_send_controller)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_IPC_SEND_CONTROLLER);
+  }
+  
   g_object_set(ipc_send_controller,
 	       "context-path", "/send-to-message-queue",
 	       NULL);

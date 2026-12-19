@@ -474,11 +474,6 @@ ags_gsequencer_application_context_class_init(AgsGSequencerApplicationContextCla
 
   application_context->write = ags_gsequencer_application_context_write;
   application_context->read = ags_gsequencer_application_context_read;
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_GSEQUENCER_APPLICATION_CONTEXT);
 }
 
 void
@@ -642,6 +637,13 @@ ags_gsequencer_application_context_init(AgsGSequencerApplicationContext *gsequen
   if(ags_application_context == NULL){
     ags_application_context = (AgsApplicationContext *) gsequencer_application_context;
   }
+
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_GSEQUENCER_APPLICATION_CONTEXT);
+  }
   
   /* fundamental instances */
   config = ags_config_get_instance();
@@ -749,6 +751,8 @@ ags_gsequencer_application_context_init(AgsGSequencerApplicationContext *gsequen
 
   gsequencer_application_context->visible_window = NULL;
 
+  gsequencer_application_context->initial_ipc_socket_path = NULL;
+  
 #if 0 // defined(AGS_WITH_AUDIO_UNIT_PLUGINS)
   AVAudioSession *audio_session = [AVAudioSession sharedInstance];
 
@@ -3103,6 +3107,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   GList *start_list, *list;
     
   gchar *filename;
+  gchar *socket_path;
   gchar *str;
   
   gdouble gui_scale_factor;
@@ -3260,43 +3265,26 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 
   AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = NULL;
   
-#if defined(AGS_OSXAPI)
-  NSString *app_group_id = @"8527HF78YR.com.gsequencer.shared";
-
-  NSURL *container_url = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:app_group_id];
-
-  gchar *socket_path;
-
-  if(container_url != nil){
-    //NOTE:JK: because of the socket path lenght limit of 104 chars, we chdir in gsequencer_main.c
-#if 0
-    NSURL *file_url = [container_url URLByAppendingPathComponent:@"siri-ai.sock"];
-    NSError *error = nil;
-
-    NSString *filename = [file_url lastPathComponent];
-
-    socket_path = [filename UTF8String];
-#endif
-
+  //NOTE:JK: because of the socket path lenght limit of 104 chars, we chdir in gsequencer_main.c
+  socket_path = AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path;
+    
+  if(socket_path == NULL){
 #if !defined(GSEQUENCER_SIRI_AI_SOCKET_PATH)
     socket_path = "./siri-ai.sock";
 #else
     socket_path = GSEQUENCER_SIRI_AI_SOCKET_PATH;
 #endif
-    
-    ipc_server = ags_ipc_server_new(socket_path,
-				    -1);
-    g_object_ref(ipc_server);
-    
-    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
-
-    ags_ipc_server_add_default_controller(ipc_server);
-
-    ags_ipc_server_start(ipc_server);
-  }else{
-    g_warning("Failed to create siri-ai.sock - could not access the App Group container.");
   }
-#endif
+    
+  ipc_server = ags_ipc_server_new(socket_path,
+				  -1);
+  g_object_ref(ipc_server);
+    
+  AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = ipc_server;
+
+  ags_ipc_server_add_default_controller(ipc_server);
+
+  ags_ipc_server_start(ipc_server);
   
   /* start audio loop and thread pool*/
   ags_thread_start(audio_loop);

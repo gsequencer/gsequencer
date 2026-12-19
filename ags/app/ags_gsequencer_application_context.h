@@ -155,6 +155,8 @@ struct _AgsGSequencerApplicationContext
   GList *visible_window;
 
   GtkWidget *download_window;
+
+  gchar *initial_ipc_socket_path;
 };
 
 struct _AgsGSequencerApplicationContextClass

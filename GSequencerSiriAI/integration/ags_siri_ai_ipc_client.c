@@ -19,6 +19,8 @@
 
 #include <GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h>
 
+#include <ags/libags-log.h>
+
 #include <ags/lib/ags_time.h>
 
 #include <gio/gio.h>

@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gsequencer 3.7.22\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
-"POT-Creation-Date: 2026-12-18 11:18+0100\n"
+"POT-Creation-Date: 2026-12-18 22:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -238,21 +238,21 @@ msgstr "wejście"
 msgid "bulk input"
 msgstr "połącz wejście"
 
-#: ags/app/ags_gsequencer_application_context.c:4198
+#: ags/app/ags_gsequencer_application_context.c:4186
 #, c-format
 msgid "unknown soundcard backend - %s"
 msgstr "nieznany backend karty dźwiękowej - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4209
+#: ags/app/ags_gsequencer_application_context.c:4197
 msgid "unknown soundcard backend - NULL"
 msgstr "nieznany backend karty dźwiękowej - NULL"
 
-#: ags/app/ags_gsequencer_application_context.c:4407
+#: ags/app/ags_gsequencer_application_context.c:4395
 #, c-format
 msgid "unknown sequencer backend - %s"
 msgstr "nieznany backend sekwencera - %s"
 
-#: ags/app/ags_gsequencer_application_context.c:4417
+#: ags/app/ags_gsequencer_application_context.c:4405
 msgid "unknown sequencer backend - NULL"
 msgstr "nieznany backend sekwencera - NULL"
 

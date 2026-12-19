@@ -222,16 +222,18 @@ ags_ipc_front_controller_class_init(AgsIPCFrontControllerClass *ipc_front_contro
 		 G_TYPE_OBJECT,
 		 G_TYPE_POINTER,
 		 G_TYPE_INT64);
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_IPC_FRONT_CONTROLLER);
 }
 
 void
 ags_ipc_front_controller_init(AgsIPCFrontController *ipc_front_controller)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_IPC_FRONT_CONTROLLER);
+  }
+  
   g_object_set(ipc_front_controller,
 	       "context-path", "/",
 	       NULL);

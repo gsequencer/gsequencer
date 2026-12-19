@@ -28,6 +28,8 @@
 #elif defined(_WIN32)
 #include <windows.h>
 #elif defined(__APPLE__)
+#include <Foundation/Foundation.h>
+
 #include <fcntl.h>
 #endif
 
@@ -299,6 +301,10 @@ ags_logger_set_property(GObject *gobject,
 	g_rec_mutex_unlock(logger_mutex);
 	
 	return;
+      }
+
+      if(logger->fd != -1){
+	close(logger->fd);
       }
       
       g_free(logger->filename);
@@ -734,6 +740,64 @@ ags_logger_unset_targets(AgsLogger *logger, AgsLoggerTargets targets)
   logger->targets = (logger->targets) & (~targets);
   
   g_rec_mutex_unlock(logger_mutex);
+}
+
+/**
+ * ags_logger_set_filename:
+ * @logger: the #AgsLogger
+ * @filename: the filename
+ *
+ * Set @filename of #AgsLogger.
+ *
+ * Since: 9.7.1
+ */
+void
+ags_logger_set_filename(AgsLogger *logger,
+			gchar *filename)
+{
+  if(!AGS_IS_LOGGER(logger)){
+    return;
+  }
+  
+  g_object_set(logger,
+	       "filename", filename,
+	       NULL);
+}
+
+/**
+ * ags_logger_get_log:
+ * @logger: the #AgsLogger
+ * @current_length: (out): return location of current length
+ *
+ * Get log of #AgsLogger.
+ *
+ * Since: 9.7.1
+ */
+gchar*
+ags_logger_get_log(AgsLogger *logger,
+		   gint64 *current_length)
+{
+  gchar *log;
+  
+  if(!AGS_IS_LOGGER(logger)){
+    if(current_length != NULL){
+      current_length[0] = 0;
+    }
+    
+    return(NULL);
+  }
+
+  log = NULL;
+  
+  g_object_get(logger,
+	       "log", &log,
+	       NULL);
+
+  if(current_length != NULL){
+    current_length[0] = logger->offset;
+  }
+
+  return(log);
 }
     
 /**

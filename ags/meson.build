@@ -172,6 +172,23 @@ cxx_compiler_flags = [
   '-I/usr/include/vst3',
 ]
 
+libags_log_sources = files(
+  'log/ags_logger.c',
+)
+
+libags_log_dependencies = [
+  common_dependencies,
+]
+
+libags_log = library('ags_log',
+  libags_log_sources,
+  c_args: compiler_flags,
+  include_directories: [includes],
+  dependencies: libags_log_dependencies,
+  version: '9.0.0',
+  install: true,
+)
+
 libags_sources = files(
   'util/ags_destroy_util.c',
   'util/ags_id_generator.c',
@@ -231,6 +248,9 @@ libags = library('ags',
   c_args: compiler_flags,
   include_directories: [includes],
   dependencies: libags_dependencies,
+  link_with: [
+    libags_log,
+  ],
   version: '9.0.0',
   install: true,
 )
@@ -272,6 +292,7 @@ libags_thread = library('ags_thread',
   include_directories: [includes],
   dependencies: libags_thread_dependencies,
   link_with: [
+    libags_log,
     libags,
   ],
   version: '9.0.0',
@@ -315,6 +336,7 @@ libags_server = library('libags_server',
   include_directories: [includes],
   dependencies: libags_server_dependencies,
   link_with: [
+    libags_log,
     libags,
     libags_thread,
   ],
@@ -833,6 +855,7 @@ libags_audio = library('ags_audio',
   include_directories: [includes],
   dependencies: libags_audio_dependencies,
   link_with: [
+    libags_log,
     libags,
     libags_thread,
     libags_server,
@@ -1346,6 +1369,7 @@ libgsequencer = library('gsequencer',
   include_directories: [includes],
   dependencies: libgsequencer_dependencies,
   link_with: [
+    libags_log,
     libags,
     libags_thread,
     libags_server,
@@ -1405,6 +1429,7 @@ gsequencer = executable(
   include_directories: [includes],
   dependencies: [gsequencer_dependencies],
   link_with: [
+    libags_log,
     libags,
     libags_thread,
     libags_server,
@@ -1442,6 +1467,9 @@ install_data(join_paths(meson.source_root(), 'gsequencer.share/gsequencer/images
 install_data(join_paths(meson.source_root(), 'gsequencer.share/gsequencer/images/gsequencer-800x450.png'),
              install_dir: join_paths(get_option('datadir'),
                                      meson.project_name(), 'images'))
+libags_log_headers = [
+  'log/ags_logger.h',
+]
 
 libags_util_headers = [
   'util/ags_id_generator.h',
@@ -2246,6 +2274,8 @@ libags_gui_widget_headers = [
 
 libags_gui_headers = libags_gui_widget_headers
 
+install_headers(libags_log_headers, install_dir: gsequencer_includedir / 'ags/log')
+
 install_headers(libags_util_headers, install_dir: gsequencer_includedir / 'ags/util')
 install_headers(libags_lib_headers, install_dir: gsequencer_includedir / 'ags/lib')
 install_headers(libags_object_headers, install_dir: gsequencer_includedir / 'ags/object')
@@ -2293,8 +2323,9 @@ endif
 
 install_headers(libags_gui_widget_headers, install_dir: gsequencer_includedir / 'ags/widget')
 
-install_headers('libags.h', 'libags-globals.h', 'libags-audio.h', 'libags-audio-globals.h', 'libags-gui.h', install_dir: gsequencer_includedir / 'ags')
+install_headers('libags-log.h', 'libags.h', 'libags-globals.h', 'libags-audio.h', 'libags-audio-globals.h', 'libags-gui.h', install_dir: gsequencer_includedir / 'ags')
 
+libags_log_dep_sources = []
 libags_dep_sources = []
 libags_audio_dep_sources = []
 libags_gui_dep_sources = []
@@ -2307,6 +2338,23 @@ if build_gir
     '--quiet',
   
   ]
+  
+  libags_log_gir = gnome.generate_gir(
+    libags_log,
+    sources: libags_log_sources + libags_log_headers,
+    namespace: 'AgsLog',
+    nsversion: '9.0',
+    identifier_prefix: 'Ags',
+    symbol_prefix: 'ags_',
+    export_packages: 'AgsLog',
+    includes: [ 'Gtk-4.0', 'libxml2-2.0', ],
+    header: 'libags-log.h',
+    install: true,
+    extra_args: gir_args,
+  )
+  libags_log_gir_dep = declare_dependency(sources: libags_log_gir)
+  libags_log_dep_sources += libags_log_gir
+
   libags_gir = gnome.generate_gir(
     [ libags, libags_thread, libags_server ],
     sources: libags_sources + libags_headers + libags_thread_sources + libags_thread_headers + libags_server_sources + libags_server_headers,
