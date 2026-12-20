@@ -122,6 +122,10 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
   
   NSString *app_group_id;
 
+  struct passwd *pw;
+
+  uid_t uid;
+
   gchar *container_path;
   
   gchar *socket_path;
@@ -138,10 +142,11 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
   
   siri_bridge->ipc_client = NULL;
 
-  NSString *homeDirectory = NSHomeDirectory();
+  uid = getuid();
+  pw = getpwuid(uid);
   
   socket_path = g_strdup_printf("%s/Library/Group Containers/group.com.gsequencer.GSequencer/Library/Caches/siri-ai.sock",
-			       [homeDirectory UTF8String]);
+			       pw->pw_dir);
 
   if((env_str = getenv("GSEQUENCER_IPC_SOCKET")) != NULL){
     socket_path = env_str;

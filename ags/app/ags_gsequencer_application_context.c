@@ -3107,7 +3107,9 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   GList *start_list, *list;
     
   gchar *filename;
+  gchar *wdir;
   gchar *socket_path;
+  gchar *env_str;
   gchar *str;
   
   gdouble gui_scale_factor;
@@ -3266,16 +3268,41 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
   AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->ipc_server = NULL;
   
   //NOTE:JK: because of the socket path lenght limit of 104 chars, we chdir in gsequencer_main.c
+  env_str = getenv("GSEQUENCER_CHDIR");
+  
+  if(env_str != NULL){
+    chdir(env_str);
+  }
+
+#if defined(AGS_OSX_DMG_ENV)
+  if(env_str == NULL){
+    struct passwd *pw;
+
+    uid_t uid;
+
+    gchar *home_dir;
+    gchar *container_path;
+
+    uid = getuid();
+    pw = getpwuid(uid);
+    
+    home_dir = g_strdup(pw->pw_dir);
+    
+    container_path = g_strdup_printf("%s/Library/Group Containers/group.com.gsequencer.GSequencer",
+				     home_dir);
+    
+    chdir(container_path);
+
+    g_free(home_dir);
+  }
+#endif
+
   socket_path = AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path;
     
   if(socket_path == NULL){
-#if !defined(GSEQUENCER_SIRI_AI_SOCKET_PATH)
-    socket_path = "./siri-ai.sock";
-#else
-    socket_path = GSEQUENCER_SIRI_AI_SOCKET_PATH;
-#endif
+    socket_path = "./Library/Caches/siri-ai.sock";
   }
-    
+  
   ipc_server = ags_ipc_server_new(socket_path,
 				  -1);
   g_object_ref(ipc_server);
