@@ -33,6 +33,8 @@ struct OpenGSequencerIntent: AppIntent {
     var filename: String?
 
     func perform() async throws -> some IntentResult {
+        gsequencerLogMessage(str: "GSequencerIntents perform open \(filename)")
+	
         var charArray: [CChar]? = filename != nil ? Array(filename!.utf8CString): nil
 
 	var status = ags_siri_ai_open(&charArray) == AGS_SIRI_AI_OK ? "ok": "failed"
@@ -50,6 +52,8 @@ struct SaveGSequencerIntent: AppIntent {
     static var description: IntentDescription = "Save the file of GSequencer."
 
     func perform() async throws -> some IntentResult {
+        gsequencerLogMessage(str: "GSequencerIntents perform save")
+	
     	 var status = ags_siri_ai_save() == AGS_SIRI_AI_OK ? "ok": "failed"
         
         return .result(dialog: "File saved: \(status)")
@@ -68,6 +72,8 @@ struct SaveAsGSequencerIntent: AppIntent {
     var filename: String?
     
     func perform() async throws -> some IntentResult {
+        gsequencerLogMessage(str: "GSequencerIntents perform save-as \(filename)")
+	
         var charArray: [CChar]? = filename != nil ? Array(filename!.utf8CString): nil
 
 	var status = ags_siri_ai_save_as(&charArray) == AGS_SIRI_AI_OK ? "ok": "failed"
@@ -85,7 +91,9 @@ struct ExportGSequencerIntent: AppIntent {
     static var description: IntentDescription = "Export PCM audio data from GSequencer to file."
 
     func perform() async throws -> some IntentResult {
-        var status = ags_siri_ai_export() == AGS_SIRI_AI_OK ? "ok": "failed"
+       gsequencerLogMessage(str: "GSequencerIntents perform export")
+	
+       var status = ags_siri_ai_export() == AGS_SIRI_AI_OK ? "ok": "failed"
         
         return .result(dialog: "PCM audio data export: \(status)")
     }
@@ -100,6 +108,8 @@ struct AboutGSequencerIntent: AppIntent {
     static var description: IntentDescription = "About GSequencer."
 
     func perform() async throws -> some IntentResult {
+        gsequencerLogMessage(str: "GSequencerIntents perform about")
+	
         var status = ags_siri_ai_about() == AGS_SIRI_AI_OK ? "ok": "failed"
 	
         return .result(dialog: "About GSequencer: \(status)")
@@ -115,6 +125,8 @@ struct QuitGSequencerIntent: AppIntent {
     static var description: IntentDescription = "Quit GSequencer."
 
     func perform() async throws -> some IntentResult {
+        gsequencerLogMessage(str: "GSequencerIntents perform quit")
+	
         var status = ags_siri_ai_quit() == AGS_SIRI_AI_OK ? "ok": "failed"
         
         return .result(dialog: "Application quit: \(status)")

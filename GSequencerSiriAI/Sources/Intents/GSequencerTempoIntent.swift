@@ -40,6 +40,8 @@ struct SetGSequencerTempoIntent: AppIntent {
     }
     
     func perform() async throws -> some IntentResult {
+         gsequencerLogMessage(str: "GSequencerIntents perform set tempo \(bpm) BPM")
+	 
         var status = ags_siri_ai_set_tempo(bpm) == AGS_SIRI_AI_OK ? "ok": "failed"
         
         return .result(dialog: "Tempo changed to \(bpm) BPM: \(status)")

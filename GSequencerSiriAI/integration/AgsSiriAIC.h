@@ -37,8 +37,7 @@ typedef struct {
     int connected;
 } AgsSiriAIState;
 
-void ags_siri_ai_setup_logger_instance(char *filename,
-				       char *program_name);
+void ags_siri_ai_check_setup(void);
 
 void ags_siri_ai_logger_message(char *message);  
 void ags_siri_ai_logger_info(char *message);  

@@ -32,14 +32,11 @@ struct ShowNotationGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.getInstance().execute(
-            command: "show-notation-editor",
-            parameters: [:]
-        )
-
-        return .result(
-            dialog: "Editor shows notation."
-        )
+         gsequencerLogMessage(str: "GSequencerIntents perform show notation editor")
+	 
+    	 var status = ags_siri_ai_show_notation_editor() == AGS_SIRI_AI_OK ? "ok": "failed"
+        
+        return .result(dialog: "Show notation editor: \(status)")
     }
 }
 
@@ -54,14 +51,11 @@ struct ShowAutomationGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.getInstance().execute(
-            command: "show-automation-editor",
-            parameters: [:]
-        )
-
-        return .result(
-            dialog: "Editor shows automation."
-        )
+         gsequencerLogMessage(str: "GSequencerIntents perform show automation editor")
+	 
+    	 var status = ags_siri_ai_show_automation_editor() == AGS_SIRI_AI_OK ? "ok": "failed"
+        
+        return .result(dialog: "Show automation editor: \(status)")
     }
 }
 
@@ -76,14 +70,11 @@ struct ShowWaveGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.getInstance().execute(
-            command: "show-wave-editor",
-            parameters: [:]
-        )
-
-        return .result(
-            dialog: "Editor shows wave."
-        )
+         gsequencerLogMessage(str: "GSequencerIntents perform show wave editor")
+	 
+    	 var status = ags_siri_ai_show_wave_editor() == AGS_SIRI_AI_OK ? "ok": "failed"
+        
+        return .result(dialog: "Show wave editor: \(status)")
     }
 }
 
@@ -98,13 +89,10 @@ struct ShowTempoGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.getInstance().execute(
-            command: "show-tempo-editor",
-            parameters: [:]
-        )
-
-        return .result(
-            dialog: "Editor shows tempo."
-        )
+         gsequencerLogMessage(str: "GSequencerIntents perform show tempo editor")
+	 
+    	 var status = ags_siri_ai_show_tempo_editor() == AGS_SIRI_AI_OK ? "ok": "failed"
+        
+        return .result(dialog: "Show tempo editor: \(status)")
     }
 }

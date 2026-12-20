@@ -19,6 +19,8 @@
 
 #include <ags/plugin/ags_dssi_manager.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/plugin/ags_base_plugin.h>
 
 #if defined(AGS_W32API)
@@ -59,6 +61,8 @@ static gpointer ags_dssi_manager_parent_class = NULL;
 
 static AgsDssiManager *ags_dssi_manager = NULL;
 static gchar **ags_dssi_default_path = NULL;
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_dssi_manager_get_type (void)
@@ -108,6 +112,13 @@ ags_dssi_manager_class_init(AgsDssiManagerClass *dssi_manager)
 void
 ags_dssi_manager_init(AgsDssiManager *dssi_manager)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_DSSI_MANAGER);
+  }
+
   /* dssi manager mutex */
   g_rec_mutex_init(&(dssi_manager->obj_mutex));
 
@@ -646,7 +657,10 @@ ags_dssi_manager_load_file(AgsDssiManager *dssi_manager,
 			 G_DIR_SEPARATOR,
 			 filename);
   
-  g_message("ags_dssi_manager.c loading - %s", path);
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "DSSI manager loading - %s", path);
 
 #ifdef AGS_W32API
   plugin_so = LoadLibrary(path);
@@ -656,7 +670,10 @@ ags_dssi_manager_load_file(AgsDssiManager *dssi_manager,
 #endif
 	
   if(plugin_so == NULL){
-    g_warning("ags_dssi_manager.c - failed to load static object file");
+    ags_logger_log(logger,
+		   AGS_LOGGER_GENERIC_SCOPE,
+		   AGS_LOGGER_WARNING,  
+		   "DSSI manager - failed to load static object file");
       
 #ifndef AGS_W32API
     dlerror();

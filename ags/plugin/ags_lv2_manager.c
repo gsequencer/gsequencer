@@ -19,6 +19,8 @@
 
 #include <ags/plugin/ags_lv2_manager.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/plugin/ags_base_plugin.h>
 #include <ags/plugin/ags_lv2_turtle_parser.h>
 #include <ags/plugin/ags_lv2_turtle_scanner.h>
@@ -78,6 +80,8 @@ static gchar **ags_lv2_default_path = NULL;
 
 static gboolean ags_lv2_manager_global_parse_names = TRUE;
 static gboolean ags_lv2_manager_global_preserve_turtle = TRUE;
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_lv2_manager_get_type (void)
@@ -148,6 +152,13 @@ ags_lv2_manager_class_init(AgsLv2ManagerClass *lv2_manager)
 void
 ags_lv2_manager_init(AgsLv2Manager *lv2_manager)
 {  
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_LV2_MANAGER);
+  }
+  
   /* lv2 manager mutex */
   g_rec_mutex_init(&(lv2_manager->obj_mutex));
 
@@ -887,7 +898,10 @@ ags_lv2_manager_quick_scan_default_directory(AgsLv2Manager *lv2_manager)
 		     &error);
 
     if(error != NULL){
-      g_warning("%s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_WARNING,  
+		      "Lv2 manager - %s", error->message);
 
       lv2_path++;
 
@@ -930,7 +944,10 @@ ags_lv2_manager_quick_scan_default_directory(AgsLv2Manager *lv2_manager)
 	  continue;
 	}
 	
-	g_message("quick scan turtle [Manifest] - %s", manifest_filename);
+	ags_logger_flog(logger,
+			AGS_LOGGER_GENERIC_SCOPE,
+			AGS_LOGGER_MESSAGE,		      
+			"quick scan turtle [Manifest] - %s", manifest_filename);
 	
 	ags_lv2_turtle_scanner_quick_scan(lv2_turtle_scanner,
 					  manifest_filename);
@@ -1126,7 +1143,10 @@ ags_lv2_manager_load_default_directory(AgsLv2Manager *lv2_manager)
 		     &error);
 
     if(error != NULL){
-      g_warning("%s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_WARNING,  
+		      "Lv2 manager - %s", error->message);
 
       lv2_path++;
 
@@ -1173,7 +1193,10 @@ ags_lv2_manager_load_default_directory(AgsLv2Manager *lv2_manager)
 	  continue;
 	}
 	
-	g_message("new turtle [Manifest] - %s", manifest_filename);
+	ags_logger_flog(logger,
+			AGS_LOGGER_GENERIC_SCOPE,
+			AGS_LOGGER_MESSAGE,		      
+			"new turtle [Manifest] - %s", manifest_filename);
 	
 	manifest = ags_turtle_new(manifest_filename);
 	ags_turtle_load(manifest,

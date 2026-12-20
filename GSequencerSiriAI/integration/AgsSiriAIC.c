@@ -24,29 +24,66 @@
 
 #include <stddef.h>
 
-gboolean logger_initialized = FALSE;
+#include <unistd.h>
+
+#include <sys/types.h>
+#include <pwd.h>
+
+#include <stdlib.h>
+
+static AgsSiriBridge *siri_bridge = NULL;
+
+static AgsLogger *logger = NULL;
 
 void
-ags_siri_ai_setup_logger_instance(char *filename,
-				  char *program_name)
+ags_siri_ai_check_setup(void)
 {
-  AgsLogger *logger;
+  struct passwd *pw;
+  
+  uid_t uid;
+  
+  gchar *log_filename;
+  gchar *program_name;
+  gchar *socket_path;
+  gchar *env_str;
 
-  logger = ags_logger_get_instance();
+  if(logger == NULL){
+    /* setup logger */
+    program_name = g_strdup("GSequencerIntents");
+    
+    env_str = getenv("GSEQUENCER_INTENTS_LOG");
 
-  ags_logger_set_targets(logger,
-			 AGS_LOGGER_FILE_LOG);
+    if(env_str != NULL){
+      log_filename = g_strdup(env_str);
+    }else{
+      uid = getuid();
+      pw = getpwuid(uid);
 
-  g_object_set(logger,
-	       "program-name", program_name,
-	       "filename", filename,
-	      NULL);
+      log_filename = g_strdup_printf("%s/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data/ags-siri-ai.log",
+				    pw->pw_dir);
+    }
+    
+    logger = ags_logger_get_instance();
+    
+    ags_logger_set_targets(logger,
+			   AGS_LOGGER_FILE_LOG);
+
+    g_object_set(logger,
+		 "program-name", program_name,
+		 "filename", log_filename,
+		 NULL);
+
+    /* setup IPC client */
+    siri_bridge = ags_siri_bridge_get_instance();
+  }
 }
 
 void
 ags_siri_ai_logger_message(char *message)
 {
   AgsLogger *logger;
+
+  ags_siri_ai_check_setup();
 
   logger = ags_logger_get_instance();
   ags_logger_message(logger,
@@ -58,6 +95,8 @@ ags_siri_ai_logger_info(char *message)
 {
   AgsLogger *logger;
 
+  ags_siri_ai_check_setup();
+
   logger = ags_logger_get_instance();
   ags_logger_info(logger,
 		  message);
@@ -67,6 +106,8 @@ void
 ags_siri_ai_logger_warning(char *message)
 {
   AgsLogger *logger;
+
+  ags_siri_ai_check_setup();
 
   logger = ags_logger_get_instance();
   ags_logger_warning(logger,
@@ -78,6 +119,8 @@ ags_siri_ai_logger_critical(char *message)
 {
   AgsLogger *logger;
 
+  ags_siri_ai_check_setup();
+
   logger = ags_logger_get_instance();
   ags_logger_critical(logger,
 		      message);
@@ -88,6 +131,8 @@ ags_siri_ai_logger_error(char *message)
 {
   AgsLogger *logger;
 
+  ags_siri_ai_check_setup();
+
   logger = ags_logger_get_instance();
   ags_logger_error(logger,
 		   message);
@@ -96,6 +141,8 @@ ags_siri_ai_logger_error(char *message)
 AgsSiriAIStatus
 ags_siri_ai_open(char *filename)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_open(ags_siri_bridge_get_instance(),
 			  filename)){
     return(AGS_SIRI_AI_OK);
@@ -107,6 +154,8 @@ ags_siri_ai_open(char *filename)
 AgsSiriAIStatus
 ags_siri_ai_save(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_save(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -117,6 +166,8 @@ ags_siri_ai_save(void)
 AgsSiriAIStatus
 ags_siri_ai_save_as(char *filename)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_save_as(ags_siri_bridge_get_instance(),
 			     filename)){
     return(AGS_SIRI_AI_OK);
@@ -128,6 +179,8 @@ ags_siri_ai_save_as(char *filename)
 AgsSiriAIStatus
 ags_siri_ai_export(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_export(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -138,6 +191,8 @@ ags_siri_ai_export(void)
 AgsSiriAIStatus
 ags_siri_ai_preferences(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_preferences(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -148,6 +203,8 @@ ags_siri_ai_preferences(void)
 AgsSiriAIStatus
 ags_siri_ai_about(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_about(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -158,6 +215,8 @@ ags_siri_ai_about(void)
 AgsSiriAIStatus
 ags_siri_ai_quit(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_quit(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -168,6 +227,8 @@ ags_siri_ai_quit(void)
 AgsSiriAIStatus
 ags_siri_ai_add_panel(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_panel(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -178,6 +239,8 @@ ags_siri_ai_add_panel(void)
 AgsSiriAIStatus
 ags_siri_ai_add_spectrometer(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_spectrometer(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -188,6 +251,8 @@ ags_siri_ai_add_spectrometer(void)
 AgsSiriAIStatus
 ags_siri_ai_add_equalizer(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_equalizer(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -198,6 +263,8 @@ ags_siri_ai_add_equalizer(void)
 AgsSiriAIStatus
 ags_siri_ai_add_mixer(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_mixer(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -208,6 +275,8 @@ ags_siri_ai_add_mixer(void)
 AgsSiriAIStatus
 ags_siri_ai_add_drum(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_drum(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -218,6 +287,8 @@ ags_siri_ai_add_drum(void)
 AgsSiriAIStatus
 ags_siri_ai_add_hybrid_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_hybrid_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -228,6 +299,8 @@ ags_siri_ai_add_hybrid_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_hybrid_fm_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_hybrid_fm_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -238,6 +311,8 @@ ags_siri_ai_add_hybrid_fm_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_stargazer_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_stargazer_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -248,6 +323,8 @@ ags_siri_ai_add_stargazer_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_quantum_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_quantum_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -258,6 +335,8 @@ ags_siri_ai_add_quantum_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_raven_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_raven_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -268,6 +347,8 @@ ags_siri_ai_add_raven_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_modular_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_modular_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -278,6 +359,8 @@ ags_siri_ai_add_modular_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_abyss_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_abyss_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -288,6 +371,8 @@ ags_siri_ai_add_abyss_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_sf2_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_sf2_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -298,6 +383,8 @@ ags_siri_ai_add_sf2_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_sfz_synth(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_sfz_synth(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -308,6 +395,8 @@ ags_siri_ai_add_sfz_synth(void)
 AgsSiriAIStatus
 ags_siri_ai_add_audiorec(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_add_audiorec(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -318,6 +407,8 @@ ags_siri_ai_add_audiorec(void)
 AgsSiriAIStatus
 ags_siri_ai_show_notation_editor(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_show_notation_editor(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -328,6 +419,8 @@ ags_siri_ai_show_notation_editor(void)
 AgsSiriAIStatus
 ags_siri_ai_show_automation_editor(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_show_automation_editor(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -338,6 +431,8 @@ ags_siri_ai_show_automation_editor(void)
 AgsSiriAIStatus
 ags_siri_ai_show_wave_editor(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_show_wave_editor(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -348,6 +443,8 @@ ags_siri_ai_show_wave_editor(void)
 AgsSiriAIStatus
 ags_siri_ai_show_tempo_editor(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_show_tempo_editor(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -358,6 +455,8 @@ ags_siri_ai_show_tempo_editor(void)
 AgsSiriAIStatus
 ags_siri_ai_start(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_start(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -368,6 +467,8 @@ ags_siri_ai_start(void)
 AgsSiriAIStatus
 ags_siri_ai_stop(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_stop(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -378,6 +479,8 @@ ags_siri_ai_stop(void)
 AgsSiriAIStatus
 ags_siri_ai_set_tempo(double bpm)
 {
+  ags_siri_ai_check_setup();
+
   if(bpm < 1.0 || bpm > 240.0){
     return AGS_SIRI_AI_INVALID_ARGUMENT;
   }
@@ -393,6 +496,8 @@ ags_siri_ai_set_tempo(double bpm)
 AgsSiriAIStatus
 ags_siri_ai_get_state(AgsSiriAIState *state)
 {
+  ags_siri_ai_check_setup();
+
   if(state == NULL) {
     return AGS_SIRI_AI_INVALID_ARGUMENT;
   }
@@ -410,6 +515,8 @@ ags_siri_ai_get_state(AgsSiriAIState *state)
 AgsSiriAIStatus
 ags_siri_ai_connect(void)
 {
+  ags_siri_ai_check_setup();
+
   if(ags_siri_bridge_connect(ags_siri_bridge_get_instance())){
     return(AGS_SIRI_AI_OK);
   }
@@ -420,5 +527,7 @@ ags_siri_ai_connect(void)
 void
 ags_siri_ai_disconnect(void)
 {
+  ags_siri_ai_check_setup();
+
   ags_siri_bridge_disconnect(ags_siri_bridge_get_instance());
 }

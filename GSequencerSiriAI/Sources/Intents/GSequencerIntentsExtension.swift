@@ -89,26 +89,19 @@ func resolveChdir() -> String {
 struct GSequencerIntentsExtension: AppIntentsExtension {
     init() {
 	// fields
-	var log_filename: String = resolveLogPath()
-	var program_name: String = "GSequencerIntents"	
 	var working_dir: String = resolveChdir()
 	
         print("GSequencer App Intents extension initialized")
-
-	// setup logger
-	var log_filename_cstr: [CChar] = Array(log_filename.utf8CString)
-	var program_cstr: [CChar] = Array(program_name.utf8CString)
 	
-	ags_siri_ai_setup_logger_instance(&log_filename_cstr,
-					  &program_cstr)
+	ags_siri_ai_check_setup()
 
 	// log
-	gsequencerLogMessage("GSequencer App Intents extension initialized")
+	gsequencerLogMessage(str: "GSequencer App Intents extension initialized")
 
 	// change directory
 	FileManager.default.changeCurrentDirectoryPath(working_dir)
 
-	gsequencerLogMessage("GSequencer's App Intents extension GSequencerIntents launched")
+	gsequencerLogMessage(str: "GSequencer's App Intents extension GSequencerIntents launched")
 
     }
 }

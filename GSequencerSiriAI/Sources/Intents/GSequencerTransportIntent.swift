@@ -30,7 +30,9 @@ struct StartGSequencerIntent: AppIntent {
     static var description: IntentDescription = "Start the playback of GSequencer."
 
     func perform() async throws -> some IntentResult {
-    	 var status = ags_siri_ai_start() == AGS_SIRI_AI_OK ? "ok": "failed"
+          gsequencerLogMessage(str: "GSequencerIntents perform start playback")
+	 
+   	 var status = ags_siri_ai_start() == AGS_SIRI_AI_OK ? "ok": "failed"
 
 	 return .result(dialog: "Playback started: \(status)")
     }
@@ -45,7 +47,9 @@ struct StopGSequencerIntent: AppIntent {
     static var description: IntentDescription = "Stop the playback of GSequencer."
 
     func perform() async throws -> some IntentResult {
-    	 var status = ags_siri_ai_stop() == AGS_SIRI_AI_OK ? "ok": "failed"
+          gsequencerLogMessage(str: "GSequencerIntents perform stop playback")
+	 
+   	 var status = ags_siri_ai_stop() == AGS_SIRI_AI_OK ? "ok": "failed"
 
 	 return .result(dialog: "Playback stopped: \(status)")
     }
