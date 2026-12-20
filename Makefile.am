@@ -3852,6 +3852,7 @@ EXTRA_DIST += \
 	GSequencerSiriAI/integration/module.modulemap
 
 EXTRA_DIST += \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerLog.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerCommand.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerShortcuts.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIError.swift \
@@ -3892,6 +3893,7 @@ libAgsSiriAI_a_SOURCES = \
 	GSequencerSiriAI/integration/module.modulemap
 
 SWIFT_GSEQUENCER_SIRI_AI_SOURCES = \
+	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerLog.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerCommand.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerShortcuts.swift \
 	GSequencerSiriAI/Sources/GSequencerSiriAI/GSequencerSiriAIError.swift \

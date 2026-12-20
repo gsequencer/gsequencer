@@ -22,8 +22,6 @@ import AppIntents
 import AgsSiriAIC
 import Darwin
 
-import Foundation
-
 func effectiveHomeDirectory() -> String {
      guard let pw = getpwuid(geteuid()) else {
      	   return "~/"
@@ -95,9 +93,6 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 	var program_name: String = "GSequencerIntents"	
 	var working_dir: String = resolveChdir()
 	
-    	var message: String
-	var message_cstr: [CChar]
-	
         print("GSequencer App Intents extension initialized")
 
 	// setup logger
@@ -108,19 +103,12 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 					  &program_cstr)
 
 	// log
-	message = "GSequencer App Intents extension initialized"
-	message_cstr = Array(message.utf8CString)
-	
-	ags_siri_ai_logger_message(&message_cstr)
+	gsequencerLogMessage("GSequencer App Intents extension initialized")
 
 	// change directory
 	FileManager.default.changeCurrentDirectoryPath(working_dir)
 
-	// log
-	message = "GSequencer's App Intents extension GSequencerIntents launched"
-	message_cstr = Array(message.utf8CString)
-	
-	ags_siri_ai_logger_message(&message_cstr)
+	gsequencerLogMessage("GSequencer's App Intents extension GSequencerIntents launched")
 
     }
 }
