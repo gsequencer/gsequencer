@@ -34,6 +34,9 @@
 
 #include <unistd.h>
 
+#include <sys/types.h>
+#include <pwd.h>
+
 static void ags_siri_bridge_class_init(AgsSiriBridgeClass *siri_bridge);
 static void ags_siri_bridge_init(AgsSiriBridge *siri_bridge);
 static void ags_siri_bridge_dispose(GObject *gobject);
