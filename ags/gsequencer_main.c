@@ -421,7 +421,7 @@ main(int argc, char **argv)
     log_filename = g_strdup(env_str);
     
     g_object_set(logger,
-		 "filename", env_str,
+		 "filename", log_filename,
 		 NULL);
   }else{
 #if defined(AGS_OSX_DMG_ENV)

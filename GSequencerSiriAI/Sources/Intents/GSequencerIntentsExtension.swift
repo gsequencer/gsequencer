@@ -109,7 +109,6 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 
 	// log
 	message = "GSequencer App Intents extension initialized"
-	
 	message_cstr = Array(message.utf8CString)
 	
 	ags_siri_ai_logger_message(&message_cstr)
@@ -119,7 +118,6 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 
 	// log
 	message = "GSequencer's App Intents extension GSequencerIntents launched"
-	
 	message_cstr = Array(message.utf8CString)
 	
 	ags_siri_ai_logger_message(&message_cstr)

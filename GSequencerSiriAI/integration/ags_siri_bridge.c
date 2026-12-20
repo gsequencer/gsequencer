@@ -140,6 +140,11 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 			    NULL,
 			    AGS_TYPE_SIRI_BRIDGE);
   }
+
+  ags_logger_log(logger,
+		 AGS_LOGGER_GENERIC_SCOPE,
+		 AGS_LOGGER_MESSAGE,
+		 "Instantiate Siri Bridge");
   
   siri_bridge->flags = 0;
   
@@ -584,6 +589,11 @@ ags_siri_bridge_about(AgsSiriBridge *siri_bridge)
   xmlChar *buffer;
   
   int buffer_length;
+  
+  ags_logger_log(logger,
+		 AGS_LOGGER_GENERIC_SCOPE,
+		 AGS_LOGGER_MESSAGE,
+		 "Siri Bridge - About GSequencer");  
 
   g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
   g_return_val_if_fail(siri_bridge->ipc_client != NULL, FALSE);
@@ -2298,13 +2308,12 @@ ags_siri_bridge_get_project_context(AgsSiriBridge *siri_bridge)
 AgsSiriBridge*
 ags_siri_bridge_get_instance()
 {
-  static GMutex mutex;
+  static GMutex mutex = {0,};
 
   g_mutex_lock(&mutex);
   
   if(ags_siri_bridge == NULL){
-    ags_siri_bridge = ags_siri_bridge_new(NULL,
-					  NULL);
+    ags_siri_bridge = ags_siri_bridge_new();
   }
 
   g_mutex_unlock(&mutex);
