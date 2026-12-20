@@ -78,7 +78,18 @@ enum{
 };
 
 static gpointer ags_logger_parent_class = NULL;
-static AgsLogger *ags_logger = NULL;
+
+#if defined(__has_attribute)
+#if __has_attribute(visibility)
+#define AGS_HAVE_ATTRIBUTE_VISIBILITY 1
+#endif
+#endif
+
+#if defined(AGS_HAVE_ATTRIBUTE_VISIBILITY)
+__attribute__((visibility("default"))) AgsLogger *ags_logger = NULL;
+#else
+AgsLogger *ags_logger = NULL;
+#endif
 
 GType
 ags_logger_get_type(void)
@@ -261,8 +272,7 @@ ags_logger_init(AgsLogger *logger)
   logger->application_log_func = NULL;
 
   /* generic logger singleton */
-  if(ags_logger != NULL &&
-     logger != ags_logger){
+  if(ags_logger != NULL){
     generic_logger = ags_logger_get_instance();
   
     ags_logger_set_flags(logger,
@@ -313,7 +323,7 @@ ags_logger_set_property(GObject *gobject,
       if(logger->fd != -1){
 	close(logger->fd);
       }
-      
+
       g_free(logger->filename);
 
       logger->filename = g_strdup(filename);
@@ -1155,7 +1165,7 @@ ags_logger_get_instance()
 {
   gchar *program_name;
   
-  static GMutex mutex;
+  static GMutex mutex = {0,};
 
   g_mutex_lock(&mutex);
   

@@ -24,6 +24,8 @@
 
 #include <stddef.h>
 
+gboolean logger_initialized = FALSE;
+
 void
 ags_siri_ai_setup_logger_instance(char *filename,
 				  char *program_name)

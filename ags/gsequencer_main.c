@@ -376,9 +376,7 @@ main(int argc, char **argv)
   home_dir = NULL;
 
 #if defined(AGS_OSX_DMG_ENV)
-  NSString *homeDirectory = NSHomeDirectory();
-  
-  home_dir = [homeDirectory UTF8String];
+  home_dir = g_strdup(pw->pw_dir);
 #elif !defined(AGS_W32_EXE_ENV)
   home_dir = g_strdup(pw->pw_dir);
 #else
@@ -423,7 +421,7 @@ main(int argc, char **argv)
     log_filename = g_strdup(env_str);
     
     g_object_set(logger,
-		 "filename", env_str,
+		 "filename", log_filename,
 		 NULL);
   }else{
 #if defined(AGS_OSX_DMG_ENV)

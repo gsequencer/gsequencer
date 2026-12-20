@@ -20,8 +20,19 @@
 import Foundation
 import AppIntents
 import AgsSiriAIC
+import Darwin
 
-import Foundation
+func effectiveHomeDirectory() -> String {
+     guard let pw = getpwuid(geteuid()) else {
+     	   return "~/"
+    }
+
+    guard let dir = pw.pointee.pw_dir else {
+     	   return "~/"
+    }
+
+    return String(cString: dir)
+}
 
 func resolveLogPath() -> String {
     let environment = ProcessInfo.processInfo.environment
@@ -31,17 +42,21 @@ func resolveLogPath() -> String {
         return path
     }
 
-    let homePath = NSHomeDirectory()
+    var homePath: String = effectiveHomeDirectory()
 
-    let path = homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data
+    var path: String = homePath + "/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data"
 
-    try FileManager.default.createDirectory(
-    	atPath: path,
-	withIntermediateDirectories: true,
-	attributes: nil
-    )
+    do{
+	try FileManager.default.createDirectory(
+    	    atPath: path,
+	    withIntermediateDirectories: true,
+	    attributes: nil
+    	)
+    } catch {
+      NSLog("Failed to create directory: %@", error.localizedDescription)
+    }
 
-    return homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents/Data/ags-siri-ai.log")
+    return path + "/ags-siri-ai.log"
 }
 
 func resolveSocketPath() -> String {
@@ -52,9 +67,9 @@ func resolveSocketPath() -> String {
         return path
     }
 
-    let homePath = NSHomeDirectory()
+    var homePath: String = effectiveHomeDirectory()
     
-    return homePath.append("/Library/Group Containers/group.com.gsequencer.GSequencer/Library/Caches/siri-ai.sock")
+    return homePath + "/Library/Group Containers/group.com.gsequencer.GSequencer/Library/Caches/siri-ai.sock"
 }
 
 func resolveChdir() -> String {
@@ -65,24 +80,20 @@ func resolveChdir() -> String {
         return path
     }
 
-    let homePath = NSHomeDirectory()
+    var homePath: String = effectiveHomeDirectory()
     
-    return homePath.append("/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents")    
+    return homePath + "/Library/Containers/com.gsequencer.GSequencer.GSequencerIntents"
 }
 
 @main
 struct GSequencerIntentsExtension: AppIntentsExtension {
     init() {
-        print("GSequencer App Intents extension initialized")
-
+	// fields
 	var log_filename: String = resolveLogPath()
-
-	var program_name: String = "GSequencerIntents"
-	
+	var program_name: String = "GSequencerIntents"	
 	var working_dir: String = resolveChdir()
-
-	// change directory
-	FileManager.default.changeCurrentDirectoryPath(working_dir)
+	
+        print("GSequencer App Intents extension initialized")
 
 	// setup logger
 	var log_filename_cstr: [CChar] = Array(log_filename.utf8CString)
@@ -92,11 +103,12 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 					  &program_cstr)
 
 	// log
-	var message: String = "GSequencer's App Intents extension GSequencerIntents launched"
-	
-	var message_cstr: [CChar] = Array(message.utf8CString)
-	
-	ags_siri_ai_logger_message(&message_cstr)
+	gsequencerLogMessage("GSequencer App Intents extension initialized")
+
+	// change directory
+	FileManager.default.changeCurrentDirectoryPath(working_dir)
+
+	gsequencerLogMessage("GSequencer's App Intents extension GSequencerIntents launched")
 
     }
 }

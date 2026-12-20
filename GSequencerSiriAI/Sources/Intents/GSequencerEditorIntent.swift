@@ -19,6 +19,7 @@
 
 import AppIntents
 import Foundation
+import AgsSiriAIC
 
 @available(macOS 27.3, *)
 @AppIntent(.tool)
@@ -31,7 +32,7 @@ struct ShowNotationGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.shared.execute(
+        let result = try await GSequencerSiriAIBridge.getInstance().execute(
             command: "show-notation-editor",
             parameters: [:]
         )
@@ -53,7 +54,7 @@ struct ShowAutomationGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.shared.execute(
+        let result = try await GSequencerSiriAIBridge.getInstance().execute(
             command: "show-automation-editor",
             parameters: [:]
         )
@@ -75,7 +76,7 @@ struct ShowWaveGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.shared.execute(
+        let result = try await GSequencerSiriAIBridge.getInstance().execute(
             command: "show-wave-editor",
             parameters: [:]
         )
@@ -97,7 +98,7 @@ struct ShowTempoGSequencerEditorIntent: AppIntent {
     init() {}
     
     func perform() async throws -> some IntentResult {
-        let result = try await GSequencerSiriAIBridge.shared.execute(
+        let result = try await GSequencerSiriAIBridge.getInstance().execute(
             command: "show-tempo-editor",
             parameters: [:]
         )

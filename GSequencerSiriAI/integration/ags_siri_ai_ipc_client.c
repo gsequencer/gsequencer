@@ -163,16 +163,18 @@ ags_siri_ai_ipc_client_class_init(AgsSiriAIIPCClientClass *siri_ai_ipc_client)
 				  param_spec);
 
   /* AgsSiriAIIPCClientClass */
-
-  logger = ags_logger_new(NULL,
-			  AGS_LOGGER_GENERIC_SCOPE,
-			  NULL,
-			  AGS_TYPE_SIRI_AI_IPC_CLIENT);
 }
 
 void
 ags_siri_ai_ipc_client_init(AgsSiriAIIPCClient *siri_ai_ipc_client)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_SIRI_AI_IPC_CLIENT);
+  }
+  
   siri_ai_ipc_client->flags = 0;
   
   g_rec_mutex_init(&(siri_ai_ipc_client->obj_mutex));
@@ -438,7 +440,10 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
 
     siri_ai_ipc_client->unix_socket = NULL;
     
-    g_critical("AgsSiriAIIPCClient - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,		      
+		    "GSequencerIntents Siri AI IPC Client - %s", error->message);
 
     g_error_free(error);
 
@@ -475,7 +480,10 @@ ags_siri_ai_ipc_client_open(AgsSiriAIIPCClient *siri_ai_ipc_client)
 
     siri_ai_ipc_client->socket_address = NULL;
     
-    g_critical("AgsSiriAIIPCClient - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,		      
+		    "GSequencerIntents Siri AI IPC Client - %s", error->message);
 
     g_error_free(error);
 
@@ -517,7 +525,10 @@ ags_siri_ai_ipc_client_close(AgsSiriAIIPCClient *siri_ai_ipc_client)
 		 &error);
     
   if(error != NULL){    
-    g_critical("AgsSiriAIIPCClient - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,		      
+		    "GSequencerIntents Siri AI IPC Client - %s", error->message);
 
     g_error_free(error);
   }
@@ -667,7 +678,10 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
 			       &error);
     
     if(error != NULL){
-      g_critical("AgsSiriAIIPCClient - %s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_CRITICAL,		      
+		      "GSequencerIntents Siri AI IPC Client - %s", error->message);
       
       g_error_free(error);
     }
@@ -684,7 +698,10 @@ ags_siri_ai_ipc_client_write(AgsSiriAIIPCClient *siri_ai_ipc_client,
   }
   
   if(bytes_sent != slip_buffer_length){
-    g_warning("bytes sent doesn't match buffer length");
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_WARNING,		      
+		    "GSequencerIntents Siri AI IPC Client - bytes sent doesn't match buffer length");
   }
 
   g_free(header);

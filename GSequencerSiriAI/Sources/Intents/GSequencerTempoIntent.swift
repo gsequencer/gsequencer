@@ -19,6 +19,7 @@
 
 import AppIntents
 import Foundation
+import AgsSiriAIC
 
 @available(macOS 27.3, *)
 @AppIntent(.tool)
@@ -39,21 +40,8 @@ struct SetGSequencerTempoIntent: AppIntent {
     }
     
     func perform() async throws -> some IntentResult {
-        guard bpm >= 20 && bpm <= 240 else {
-            throw GSequencerSiriAIBridgeError.executionFailed(
-                code: 1001
-            )
-        }
-
-        let result = try await GSequencerSiriAIBridge.shared.execute(
-            command: "set-tempo",
-            parameters: [
-                "bpm": String(bpm)
-            ]
-        )
-
-        return .result(
-            dialog: "Tempo changed to \(bpm) BPM."
-        )
+        var status = ags_siri_ai_set_tempo(bpm) == AGS_SIRI_AI_OK ? "ok": "failed"
+        
+        return .result(dialog: "Tempo changed to \(bpm) BPM: \(status)")
     }
 }
