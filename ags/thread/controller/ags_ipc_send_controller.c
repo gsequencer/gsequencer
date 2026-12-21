@@ -443,8 +443,11 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 	      parameter = xmlGetProp(message_node,
 				     BAD_CAST "parameter");
 
-
-	      parameter_length = strlen(parameter);
+	      parameter_length = 0;
+	      
+	      if(parameter != NULL){
+		parameter_length = strlen(parameter);
+	      }
 	      
 	      if(message_queue != NULL && action != NULL){
 		AgsMessageEnvelope *message;
