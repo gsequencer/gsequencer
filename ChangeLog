@@ -1,7 +1,7 @@
 ags (9.7.9)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
-	* implemented more App Intents loop, loop-left, loop-right and position
+	* implemented more App Intents position, loop, loop-left and loop-right
 	* implemented shortcuts provider
 
 ags (9.7.8)
