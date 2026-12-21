@@ -30,10 +30,53 @@
 #include <pwd.h>
 
 #include <stdlib.h>
+#include <stdatomic.h>
+
+static GMainContext *main_context;
+static GMainLoop *main_loop;
+static GThread *main_loop_thread;
 
 static AgsSiriBridge *siri_bridge = NULL;
 
 static AgsLogger *logger = NULL;
+
+_Atomic int main_loop_running = 0;
+
+void*
+ags_siri_ai_main_loop_thread(void *ptr)
+{
+  gboolean running;
+
+  g_main_context_push_thread_default(main_context);
+
+  main_loop = g_main_loop_new(main_context,
+			      FALSE);
+
+  atomic_store_explicit(&main_loop_running, 1, memory_order_release);
+  
+  g_main_loop_run(main_loop);
+
+  g_main_loop_unref(main_loop);
+  g_main_context_pop_thread_default(main_context);
+
+  return(NULL);
+}
+
+void
+ags_siri_ai_app_init(void)
+{
+  main_context = g_main_context_new();
+
+  main_loop_thread = g_thread_new("ags-gio-worker", ags_siri_ai_main_loop_thread, NULL);
+}
+
+void
+ags_siri_ai_app_close(void)
+{
+  g_main_loop_quit(main_loop);
+
+  g_main_context_unref(main_context);
+}
 
 void
 ags_siri_ai_check_setup(void)
@@ -46,6 +89,17 @@ ags_siri_ai_check_setup(void)
   gchar *program_name;
   gchar *socket_path;
   gchar *env_str;
+
+  gint timeout;
+
+  /* timeout after 3 seconds */
+  timeout = 0;
+  
+  while(!atomic_load(&main_loop_running) && timeout < 240){
+    g_usleep(12500);
+
+    timeout++;
+  }
 
   if(logger == NULL){
     /* setup logger */
@@ -74,7 +128,11 @@ ags_siri_ai_check_setup(void)
 		 NULL);
 
     /* setup IPC client */
-    siri_bridge = ags_siri_bridge_get_instance();
+    if(atomic_load(&main_loop_running)){
+      siri_bridge = ags_siri_bridge_get_instance();
+    }else{
+      ags_siri_ai_logger_error("glib main context not initialized");
+    }
   }
 }
 
