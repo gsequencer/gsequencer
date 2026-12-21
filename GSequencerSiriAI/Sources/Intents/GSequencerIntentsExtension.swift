@@ -92,7 +92,8 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 	var working_dir: String = resolveChdir()
 	
         print("GSequencer App Intents extension initialized")
-	
+
+	ags_siri_ai_app_init()
 	ags_siri_ai_check_setup()
 
 	// log
