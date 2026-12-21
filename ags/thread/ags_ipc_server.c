@@ -1043,13 +1043,16 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
     
     if(ipc_server->unix_socket != NULL){
       g_object_unref(ipc_server->unix_socket);
-      
-      ipc_server->unix_socket = NULL;
     }
 
+    ipc_server->unix_socket = NULL;
+    
     ipc_server->unix_fd = -1;
     
-    g_critical("AgsIPCServer - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,
+		    "AgsIPCServer - %s", error->message);
 
     g_error_free(error);
 
@@ -1090,7 +1093,10 @@ ags_ipc_server_real_start(AgsIPCServer *ipc_server)
       ipc_server->socket_address = NULL;
     }
     
-    g_critical("AgsIPCServer - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,
+		    "AgsIPCServer - %s", error->message);
 
     g_error_free(error);
 
@@ -1196,7 +1202,10 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
 		   &error);
 
     if(error != NULL){
-      g_critical("AgsIPCServer - %s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_CRITICAL,
+		      "AgsIPCServer - %s", error->message);
 
       g_error_free(error);
     }
@@ -1217,9 +1226,10 @@ ags_ipc_server_real_stop(AgsIPCServer *ipc_server)
   }
 
   if(g_unlink(ipc_server->socket_path) != 0){
-    g_warning("AgsIPCServer: failed to unlink %s: %s",
-              ipc_server->socket_path,
-              g_strerror(errno));
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_WARNING,
+		    "AgsIPCServer - failed to unlink %s - %s", ipc_server->socket_path, g_strerror(errno));
   }
 
   //  g_rec_mutex_unlock(ipc_server_mutex);
@@ -1273,7 +1283,10 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
     //    g_rec_mutex_unlock(ipc_server_mutex);
 
     if(error != NULL){
-      g_critical("AgsIPCServer - %s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_CRITICAL,
+		      "AgsIPCServer - %s", error->message);
 
       g_error_free(error);
     }
@@ -1295,7 +1308,10 @@ ags_ipc_server_real_listen(AgsIPCServer *ipc_server)
 
     if(error != NULL){
       if(!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
-	g_critical("AgsIPCServer - %s", error->message);
+	ags_logger_flog(logger,
+			AGS_LOGGER_GENERIC_SCOPE,
+			AGS_LOGGER_CRITICAL,
+			"AgsIPCServer - %s", error->message);
       }
 
       g_error_free(error);
@@ -1434,15 +1450,26 @@ ags_ipc_server_real_dispatch(AgsIPCServer *ipc_server)
 	ipc_response = ipc_response->next;
       }
 
-      //      g_list_free_full(start_ipc_response,
-      //	       g_object_unref);
+      g_list_free_full(start_ipc_response,
+		       g_object_unref);
 
+      //NOTE:JK: packet changes owner AgsIPCMessage:message is a guchar pointer
+#if 0
       /* free packet */      
       if(packet != NULL){
-	free(packet);
+	g_free(packet);
       }
+#endif
     }
 
+    //NOTE:JK: slip_buffer is owned by AgsIPCConnection
+#if 0
+    /* free slip buffer */      
+    if(slip_buffer != NULL){
+      g_free(slip_buffer);
+    }
+#endif
+    
     g_object_unref(list->data);
 
     list = list->next;

@@ -19,6 +19,8 @@
 
 #include <ags/thread/ags_ipc_connection.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/lib/ags_time.h>
 
 #include <ags/object/ags_marshal.h>
@@ -84,6 +86,8 @@ enum{
 
 static gpointer ags_ipc_connection_parent_class = NULL;
 static guint ipc_connection_signals[LAST_SIGNAL];
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_ipc_connection_get_type(void)
@@ -243,6 +247,13 @@ ags_ipc_connection_init(AgsIPCConnection *ipc_connection)
   clock_serv_t cclock;
   mach_timespec_t mts;
 #endif
+
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_IPC_CONNECTION);
+  }
 
   ipc_connection->flags = 0;
   
@@ -678,7 +689,10 @@ ags_ipc_connection_real_read_bytes(AgsIPCConnection *ipc_connection,
     
     if(error != NULL){
       if(!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
-	g_critical("AgsIPCConnection - %s", error->message);
+	ags_logger_flog(logger,
+			AGS_LOGGER_GENERIC_SCOPE,
+			AGS_LOGGER_CRITICAL,
+			"AgsIPCConnection - %s", error->message);
       }
 
       if(g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
@@ -978,7 +992,10 @@ ags_ipc_connection_real_write_response(AgsIPCConnection *ipc_connection,
   
   if(error != NULL){
     if(!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK)){
-      g_critical("AgsIPCConnection - %s", error->message);
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_CRITICAL,
+		      "AgsIPCConnection - %s", error->message);
     }
     
     g_error_free(error);
@@ -1052,7 +1069,10 @@ ags_ipc_connection_real_close(AgsIPCConnection *ipc_connection)
   g_rec_mutex_unlock(ipc_connection_mutex);
 
   if(error != NULL){
-    g_critical("AgsIPCConnection - %s", error->message);
+    ags_logger_flog(logger,
+		    AGS_LOGGER_GENERIC_SCOPE,
+		    AGS_LOGGER_CRITICAL,
+		    "AgsIPCConnection - %s", error->message);
 
     g_error_free(error);
   }

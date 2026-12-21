@@ -210,10 +210,10 @@ ags_siri_ai_ipc_client_set_property(GObject *gobject,
 
       socket_path = g_value_get_string(value);
 
-      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+      //      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
       
       if(socket_path == siri_ai_ipc_client->socket_path){
-	g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+	//	g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
 	
 	return;
       }
@@ -222,7 +222,7 @@ ags_siri_ai_ipc_client_set_property(GObject *gobject,
 
       siri_ai_ipc_client->socket_path = g_strdup(socket_path);
 
-      g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+      //      g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
     }
     break;
   default:
@@ -249,11 +249,11 @@ ags_siri_ai_ipc_client_get_property(GObject *gobject,
   switch(prop_id){
   case PROP_SOCKET_PATH:
     {
-      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+      //      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
       g_value_set_string(value, siri_ai_ipc_client->socket_path);
   
-      g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+      //      g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
     }
     break;
   default:
@@ -313,11 +313,11 @@ ags_siri_ai_ipc_client_test_flags(AgsSiriAIIPCClient *siri_ai_ipc_client, AgsSir
   siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
 
   /* test */
-  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
   retval = ((flags & (siri_ai_ipc_client->flags)) != 0) ? TRUE: FALSE;
   
-  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
 
   return(retval);
 }
@@ -344,11 +344,11 @@ ags_siri_ai_ipc_client_set_flags(AgsSiriAIIPCClient *siri_ai_ipc_client, AgsSiri
   siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
 
   /* set flags */
-  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
   siri_ai_ipc_client->flags = (flags | (siri_ai_ipc_client->flags));
 
-  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
 }
 
 /**
@@ -373,11 +373,11 @@ ags_siri_ai_ipc_client_unset_flags(AgsSiriAIIPCClient *siri_ai_ipc_client, AgsSi
   siri_ai_ipc_client_mutex = AGS_SIRI_AI_IPC_CLIENT_GET_OBJ_MUTEX(siri_ai_ipc_client);
 
   /* set flags */
-  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_lock(siri_ai_ipc_client_mutex);
 
   siri_ai_ipc_client->flags = ((~flags) & (siri_ai_ipc_client->flags));
 
-  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+  //  g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
 }
 
 gchar*
