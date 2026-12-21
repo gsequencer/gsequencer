@@ -1223,7 +1223,7 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
   
   message_envelope =
     start_message_envelope = ags_message_delivery_find_sender(message_delivery,
-							      "libags",
+							      NULL,
 							      (GObject *) ipc_send_controller);
   
   while(message_envelope != NULL){
