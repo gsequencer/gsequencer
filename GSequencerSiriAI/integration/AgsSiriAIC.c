@@ -40,7 +40,7 @@ static AgsSiriBridge *siri_bridge = NULL;
 
 static AgsLogger *logger = NULL;
 
-static _Atomic int main_loop_running = 0;
+static int main_loop_running = 0;
 
 void*
 ags_siri_ai_main_loop_thread(void *ptr)
@@ -76,6 +76,8 @@ ags_siri_ai_app_init(void)
 void
 ags_siri_ai_app_main_context_iteration(void)
 {
+  main_loop_running = 1;
+  
   g_main_context_iteration(main_context,
 			   FALSE);
 }
@@ -102,17 +104,17 @@ ags_siri_ai_check_setup(void)
 
   gint timeout;
 
-  /* timeout after 3 seconds */
+  /* timeout after 1 seconds */
   timeout = 0;
   
-  while(!atomic_load(&main_loop_running) && timeout < 240){
-    g_usleep(12500);
+  while(main_loop_running == 0 && timeout < 2000){
+    g_usleep(500);
 
     timeout++;
   }
 
+  /* setup logger */
   if(logger == NULL){
-    /* setup logger */
     program_name = g_strdup("GSequencerIntents");
     
     env_str = getenv("GSEQUENCER_INTENTS_LOG");
@@ -136,9 +138,11 @@ ags_siri_ai_check_setup(void)
 		 "program-name", program_name,
 		 "filename", log_filename,
 		 NULL);
+  }
 
-    /* setup IPC client */
-    if(atomic_load(&main_loop_running)){
+  /* setup IPC client */
+  if(siri_bridge == NULL){
+    if(main_loop_running != 0){
       siri_bridge = ags_siri_bridge_get_instance();
     }else{
       ags_siri_ai_logger_error("glib main context not initialized");
