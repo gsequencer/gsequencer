@@ -170,13 +170,6 @@ ags_siri_bridge_init(AgsSiriBridge *siri_bridge)
 
   /* IPC client */
   siri_bridge->ipc_client = ags_siri_ai_ipc_client_new(socket_path);
-
-  ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
-
-  ags_logger_flog(logger,
-		  AGS_LOGGER_GENERIC_SCOPE,
-		  AGS_LOGGER_MESSAGE,
-		  "Open IPC client with socket path %s", socket_path);
 }
 
 void
@@ -2613,7 +2606,14 @@ ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
 gboolean
 ags_siri_bridge_connect(AgsSiriBridge *siri_bridge)
 {
+  g_return_val_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge), FALSE);
+  
   ags_siri_ai_ipc_client_open(siri_bridge->ipc_client);
+
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,
+		  "Open IPC client with socket path %s", socket_path);
   
   return(TRUE);
 }
@@ -2621,6 +2621,8 @@ ags_siri_bridge_connect(AgsSiriBridge *siri_bridge)
 void
 ags_siri_bridge_disconnect(AgsSiriBridge *siri_bridge)
 {
+  g_return_if_fail(AGS_IS_SIRI_BRIDGE(siri_bridge));
+
   ags_siri_ai_ipc_client_close(siri_bridge->ipc_client);
 }
 
@@ -2646,13 +2648,11 @@ ags_siri_bridge_get_instance()
 {
   static GMutex mutex = {0,};
 
-  g_mutex_lock(&mutex);
-  
   if(ags_siri_bridge == NULL){
     ags_siri_bridge = ags_siri_bridge_new();
-  }
 
-  g_mutex_unlock(&mutex);
+    ags_siri_bridge_connect(ags_siri_bridge)
+  }
   
   return(ags_siri_bridge);
 }

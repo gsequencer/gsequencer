@@ -64,7 +64,7 @@ struct _AgsSiriAIIPCClient
 
 struct _AgsSiriAIIPCClientClass
 {
-  GObject gobject;
+  GObjectClass gobject;
 };
 
 GType ags_siri_ai_ipc_client_get_type();
