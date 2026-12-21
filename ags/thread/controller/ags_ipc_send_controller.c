@@ -718,7 +718,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		      
 			do_loop = g_ascii_strtoull(parameter + match_arr[i].start_match_offset + 5,
 						   NULL,
-						  10);
+						   10);
 		      
 			break;
 		      }

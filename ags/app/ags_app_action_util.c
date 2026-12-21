@@ -2366,6 +2366,72 @@ ags_app_action_util_set_bpm(gdouble bpm)
 }
 
 void
+ags_app_action_util_set_position(gdouble position_tact, gdouble position_beat)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_spin_button_set_value(window->navigation->position_tact,
+			    position_tact);
+  gtk_spin_button_set_value(window->navigation->position_16th_pulse,
+			    position_beat);
+}
+
+void
+ags_app_action_util_set_loop(gboolean do_loop)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_check_button_set_active(window->navigation->loop,
+			     TRUE);
+}
+
+void
+ags_app_action_util_set_loop_left(gdouble loop_left_tact, gdouble loop_left_beat)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_spin_button_set_value(window->navigation->loop_left_tact,
+			    loop_left_tact);
+  gtk_spin_button_set_value(window->navigation->loop_left_16th_pulse,
+			    loop_left_beat);
+}
+
+void
+ags_app_action_util_set_loop_right(gdouble loop_right_tact, gdouble loop_right_beat)
+{
+  AgsWindow *window;
+
+  AgsApplicationContext *application_context;
+
+  application_context = ags_application_context_get_instance();
+  
+  window = (AgsWindow *) ags_ui_provider_get_window(AGS_UI_PROVIDER(application_context));
+
+  gtk_spin_button_set_value(window->navigation->loop_right_tact,
+			    loop_right_tact);
+  gtk_spin_button_set_value(window->navigation->loop_right_16th_pulse,
+			    loop_right_beat);
+}
+
+void
 ags_app_action_util_edit_notation()
 {
   AgsApplicationContext *application_context;
