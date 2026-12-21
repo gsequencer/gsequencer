@@ -42,24 +42,6 @@ static AgsLogger *logger = NULL;
 
 static int main_loop_running = 0;
 
-void*
-ags_siri_ai_main_loop_thread(void *ptr)
-{
-  g_main_context_push_thread_default(main_context);
-
-  main_loop = g_main_loop_new(main_context,
-			      FALSE);
-
-  atomic_store_explicit(&main_loop_running, 1, memory_order_release);
-  
-  g_main_loop_run(main_loop);
-
-  g_main_loop_unref(main_loop);
-  g_main_context_pop_thread_default(main_context);
-
-  return(NULL);
-}
-
 void
 ags_siri_ai_app_init(void)
 {
