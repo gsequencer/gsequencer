@@ -1,3 +1,8 @@
+ags (9.7.15)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed strlen() usage with NULL
+
 ags (9.7.14)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
