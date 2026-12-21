@@ -9,9 +9,9 @@
 
 LT_CURRENT=9
 LT_REVISION=7
-LT_AGE=12
+LT_AGE=13
 
-m4_define([ags_version], [9.7.12])
+m4_define([ags_version], [9.7.13])
 
 AC_PREREQ([2.69])
 AC_INIT([gsequencer],m4_defn([ags_version]),[jkraehemann@gmail.com])
