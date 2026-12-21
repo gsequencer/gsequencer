@@ -365,7 +365,10 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 			   &error);
 
     if(error != NULL){
-      g_warning("failed to compile regex");
+      ags_logger_flog(logger,
+		      AGS_LOGGER_GENERIC_SCOPE,
+		      AGS_LOGGER_WARNING,		      
+		      "AgsIPCSendController: failed to compile regex");
 
       g_error_free(error);
     }
@@ -462,7 +465,10 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 						 &error);
   
 		if(error != NULL){
-		  g_warning("failed to execute regex");
+		  ags_logger_flog(logger,
+				  AGS_LOGGER_GENERIC_SCOPE,
+				  AGS_LOGGER_WARNING,		      
+				  "AgsIPCSendController: failed to execute regex");
 
 		  g_error_free(error);
 		}

@@ -19,6 +19,8 @@
 
 #include <ags/plugin/ags_audio_unit_manager.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/plugin/ags_base_plugin.h>
 
 #include <stdio.h>
@@ -55,6 +57,8 @@ static gpointer ags_audio_unit_manager_parent_class = NULL;
 
 static AgsAudioUnitManager *ags_audio_unit_manager = NULL;
 static gchar **ags_audio_unit_default_path = NULL;
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_audio_unit_manager_get_type (void)
@@ -104,6 +108,13 @@ ags_audio_unit_manager_class_init(AgsAudioUnitManagerClass *audio_unit_manager)
 void
 ags_audio_unit_manager_init(AgsAudioUnitManager *audio_unit_manager)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_AUDIO_UNIT_MANAGER);
+  }
+
   /* audio_unit manager mutex */
   g_rec_mutex_init(&(audio_unit_manager->obj_mutex));
 
@@ -538,7 +549,10 @@ ags_audio_unit_manager_load_component(AgsAudioUnitManager *audio_unit_manager,
   
   plugin_name = g_strdup(tmp_str);
   
-  g_message("ags_audio_unit_manager.c loading - %s", plugin_name);
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "Audio Unit manager loading - %s", plugin_name);
 
   audio_unit_plugin = ags_audio_unit_plugin_new(NULL, plugin_name, 0);
 

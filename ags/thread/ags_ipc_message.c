@@ -321,7 +321,7 @@ ags_ipc_message_finalize(GObject *gobject)
   }
   
   if(ipc_message->message != NULL){
-    free(ipc_message->message);
+    g_free(ipc_message->message);
   }
   
   /* call parent */
