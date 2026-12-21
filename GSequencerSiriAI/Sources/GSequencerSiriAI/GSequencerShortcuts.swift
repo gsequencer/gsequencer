@@ -24,6 +24,62 @@ struct GSequencerShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] = [
 	    AppShortcut(
+		intent: OpenGSequencerIntent(),
+            	phrases: [
+                	 "Open file in \(.applicationName)",
+                	 "Open project file of \(.applicationName)"
+                ],
+            	shortTitle: "Open",
+            	systemImageName: "document.fill"
+            ),
+	    AppShortcut(
+		intent: SaveGSequencerIntent(),
+            	phrases: [
+                	 "Save \(.applicationName)",
+                	 "Save file in \(.applicationName)",
+                	 "Save project file of \(.applicationName)"
+                ],
+            	shortTitle: "Save",
+            	systemImageName: "document.fill"
+            ),
+	    AppShortcut(
+		intent: SaveAsGSequencerIntent(),
+            	phrases: [
+                	 "Save as \(.applicationName)",
+                	 "Save as file in \(.applicationName)",
+                	 "Save as project file of \(.applicationName)"
+                ],
+            	shortTitle: "Save-as",
+            	systemImageName: "document.fill"
+            ),
+	    AppShortcut(
+		intent: ExportGSequencerIntent(),
+            	phrases: [
+                	 "Export \(.applicationName)",
+                	 "Show export of \(.applicationName)"
+                ],
+            	shortTitle: "Export",
+            	systemImageName: "square.and.arrow.up"
+            ),
+	    AppShortcut(
+		intent: AboutGSequencerIntent(),
+            	phrases: [
+                	 "About \(.applicationName)",
+                	 "Show about dialog of \(.applicationName)"
+                ],
+            	shortTitle: "About",
+            	systemImageName: "info.square"
+            ),
+	    AppShortcut(
+		intent: QuitGSequencerIntent(),
+            	phrases: [
+                	 "Quit \(.applicationName)",
+                	 "Quit application \(.applicationName)"
+                ],
+            	shortTitle: "Quit",
+            	systemImageName: "xmark.circle.fill"
+            ),
+	    AppShortcut(
 		intent: SetGSequencerTempoIntent(),
             	phrases: [
                 	 "Set tempo in \(.applicationName)",

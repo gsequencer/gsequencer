@@ -99,11 +99,18 @@ AgsSiriAIStatus ags_siri_ai_show_wave_editor(void);
   
 AgsSiriAIStatus ags_siri_ai_show_tempo_editor(void);
   
-/* playback control */
+/* transport control */
 AgsSiriAIStatus ags_siri_ai_start(void);
 AgsSiriAIStatus ags_siri_ai_stop(void);
 
-/* tempo control */
+AgsSiriAIStatus ags_siri_ai_position(double position_tact, double position_beat);
+
+AgsSiriAIStatus ags_siri_ai_set_loop(int do_loop);
+
+AgsSiriAIStatus ags_siri_ai_loop_left(double position_tact, double position_beat);
+AgsSiriAIStatus ags_siri_ai_loop_right(double position_tact, double position_beat);
+
+  /* tempo control */
 AgsSiriAIStatus ags_siri_ai_set_tempo(double bpm);
 
 /* Application state */

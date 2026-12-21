@@ -113,6 +113,18 @@ gboolean ags_siri_bridge_start(AgsSiriBridge *siri_bridge);
 
 gboolean ags_siri_bridge_stop(AgsSiriBridge *siri_bridge);
 
+gboolean ags_siri_bridge_position(AgsSiriBridge *siri_bridge,
+				  gdouble position_tact, gdouble position_beat);
+
+gboolean ags_siri_bridge_set_loop(AgsSiriBridge *siri_bridge,
+				  gboolean do_loop);
+
+gboolean ags_siri_bridge_loop_left(AgsSiriBridge *siri_bridge,
+				   gdouble position_tact, gdouble position_beat);
+
+gboolean ags_siri_bridge_loop_right(AgsSiriBridge *siri_bridge,
+				    gdouble position_tact, gdouble position_beat);
+
 gboolean ags_siri_bridge_set_bpm(AgsSiriBridge *siri_bridge,
 				 gdouble bpm);
 

@@ -210,12 +210,14 @@ ags_siri_ai_ipc_client_set_property(GObject *gobject,
 
       socket_path = g_value_get_string(value);
 
+      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
+      
       if(socket_path == siri_ai_ipc_client->socket_path){
+	g_rec_mutex_unlock(siri_ai_ipc_client_mutex);
+	
 	return;
       }
       
-      g_rec_mutex_lock(siri_ai_ipc_client_mutex);
-
       g_free(siri_ai_ipc_client->socket_path);
 
       siri_ai_ipc_client->socket_path = g_strdup(socket_path);

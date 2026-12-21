@@ -477,6 +477,55 @@ ags_siri_ai_stop(void)
 }
 
 AgsSiriAIStatus
+ags_siri_ai_position(double position_tact, double position_beat)
+{
+  ags_siri_ai_check_setup();
+
+  if(ags_siri_bridge_position(ags_siri_bridge_get_instance(), position_tact, position_beat)){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_set_loop(int do_loop)
+{
+  ags_siri_ai_check_setup();
+
+  if(ags_siri_bridge_set_loop(ags_siri_bridge_get_instance(), do_loop)){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_loop_left(double position_tact, double position_beat)
+{
+  ags_siri_ai_check_setup();
+
+  if(ags_siri_bridge_loop_left(ags_siri_bridge_get_instance(), position_tact, position_beat)){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+AgsSiriAIStatus
+ags_siri_ai_loop_right(double position_tact, double position_beat)
+{
+  ags_siri_ai_check_setup();
+
+  if(ags_siri_bridge_stop(ags_siri_bridge_get_instance(), position_tact, position_beat)){
+    return(AGS_SIRI_AI_OK);
+  }
+  
+  return AGS_SIRI_AI_NOT_CONNECTED;
+}
+
+
+AgsSiriAIStatus
 ags_siri_ai_set_tempo(double bpm)
 {
   ags_siri_ai_check_setup();
