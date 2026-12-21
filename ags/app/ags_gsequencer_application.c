@@ -1235,13 +1235,13 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
       
     if(!xmlStrncmp(root_node->name,
 		   BAD_CAST "ags-command",
-		   11)){
+		   10)){
       method = xmlGetProp(root_node,
 			  BAD_CAST "method");
       
       if(!xmlStrncmp(method,
 		     BAD_CAST "AgsIPCSendController::open",
-		     26)){
+		     25)){
 	gchar *filename;
 	
 	gint position;
@@ -1255,11 +1255,11 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	g_free(filename);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::save",
-			   26)){
+			   25)){
 	ags_app_action_util_save();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::save-as",
-			   29)){
+			   28)){
 	gchar *filename;
 	
 	gint position;
@@ -1273,75 +1273,75 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	g_free(filename);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::export",
-			   28)){
+			   27)){
 	ags_app_action_util_export();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::preferences",
-			   33)){
+			   32)){
 	ags_app_action_util_preferences();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::about",
-			   27)){
+			   26)){
 	ags_app_action_util_about();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::quit",
-			   26)){
+			   25)){
 	ags_app_action_util_quit();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-panel",
-			   31)){
+			   30)){
 	ags_app_action_util_add_panel();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-spectrometer",
-			   38)){
+			   37)){
 	ags_app_action_util_add_spectrometer();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-equalizer",
-			   35)){
+			   34)){
 	ags_app_action_util_add_equalizer();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-mixer",
-			   30)){
+			   29)){
 	ags_app_action_util_add_mixer();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-drum",
-			   29)){
+			   28)){
 	ags_app_action_util_add_drum();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-hybrid-synth",
-			   38)){
+			   37)){
 	ags_app_action_util_add_hybrid_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-hybrid-fm-synth",
-			   40)){
+			   39)){
 	ags_app_action_util_add_hybrid_fm_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-stargazer-synth",
-			   40)){
+			   39)){
 	ags_app_action_util_add_stargazer_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-quantum-synth",
-			   39)){
+			   38)){
 	ags_app_action_util_add_quantum_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-raven-synth",
-			   37)){
+			   36)){
 	ags_app_action_util_add_raven_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-modular-synth",
-			   39)){
+			   38)){
 	ags_app_action_util_add_modular_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-abyss-synth",
-			   37)){
+			   36)){
 	ags_app_action_util_add_abyss_synth();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::add-audiorec",
-			   34)){
+			   33)){
 	ags_app_action_util_add_audiorec();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::set-bpm",
-			   32)){
+			   31)){
 	gdouble bpm;
 	gint position;
 
@@ -1352,31 +1352,31 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	ags_app_action_util_set_bpm(bpm);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::show-notation-editor",
-			   42)){
+			   41)){
 	ags_app_action_util_edit_notation();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::show-wave-editor",
-			   38)){
+			   37)){
 	ags_app_action_util_edit_wave();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::show-automation-editor",
-			   44)){
+			   43)){
 	ags_app_action_util_edit_automation();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::show-tempo-editor",
-			   39)){
+			   38)){
 	ags_app_action_util_edit_tempo();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::start",
-			   27)){
+			   26)){
 	ags_app_action_util_start();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::stop",
-			   26)){
+			   25)){
 	ags_app_action_util_stop();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::position",
-			   29)){
+			   28)){
 	gdouble position_tact;
 	gdouble position_beat;
 	gint position;
@@ -1392,7 +1392,7 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	ags_app_action_util_set_position(position_tact, position_beat);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::loop",
-			   26)){
+			   25)){
 	gboolean do_loop;
 	gint position;
 	
@@ -1403,7 +1403,7 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	ags_app_action_util_set_loop(do_loop);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::loop-right",
-			   32)){
+			   31)){
 	gdouble loop_right_tact;
 	gdouble loop_right_beat;
 	gint position;
@@ -1419,7 +1419,7 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	ags_app_action_util_set_loop_right(loop_right_tact, loop_right_beat);
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::loop-left",
-			   31)){
+			   30)){
 	gdouble loop_left_tact;
 	gdouble loop_left_beat;
 	gint position;
