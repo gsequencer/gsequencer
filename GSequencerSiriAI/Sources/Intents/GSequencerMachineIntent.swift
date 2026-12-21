@@ -30,7 +30,9 @@ struct AddGSequencerPanelIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Panel to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_panel() == AGS_SIRI_AI_OK ? "ok": "failed"
+        gsequencerLogMessage(str: "GSequencerIntents perform add panel")
+	 
+   	var status = ags_siri_ai_add_panel() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Panel added to GSequencer: \(status)")
     }
@@ -45,7 +47,9 @@ struct AddGSequencerSpectrometerIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Spectrometer to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_spectrometer() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add spectrometer")
+	 
+   	var status = ags_siri_ai_add_spectrometer() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Spectrometer added to GSequencer: \(status)")
     }
@@ -60,7 +64,9 @@ struct AddGSequencerEqualizerIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Equalizer to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_equalizer() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add equalizer")
+	 
+   	var status = ags_siri_ai_add_equalizer() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Equalizer added to GSequencer: \(status)")
     }
@@ -75,7 +81,9 @@ struct AddGSequencerMixerIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Mixer to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_mixer() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add mixer")
+	 
+   	var status = ags_siri_ai_add_mixer() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Mixer added to GSequencer: \(status)")
     }
@@ -90,7 +98,9 @@ struct AddGSequencerDrumIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Drum to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_drum() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add drum")
+	 
+   	var status = ags_siri_ai_add_drum() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Drum added to GSequencer: \(status)")
     }
@@ -105,7 +115,9 @@ struct AddGSequencerHybridSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Hybrid Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_hybrid_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add hybrid synth")
+	 
+   	var status = ags_siri_ai_add_hybrid_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Hybrid Synth added to GSequencer: \(status)")
     }
@@ -120,7 +132,9 @@ struct AddGSequencerHybridFMSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Hybrid FM Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_hybrid_fm_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add hybrid fm synth")
+	 
+   	var status = ags_siri_ai_add_hybrid_fm_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Hybrid FM Synth added to GSequencer: \(status)")
     }
@@ -135,7 +149,9 @@ struct AddGSequencerStargazerSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Stargazer Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_stargazer_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add stargazer synth")
+	 
+   	var status = ags_siri_ai_add_stargazer_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Stargazer Synth added to GSequencer: \(status)")
     }
@@ -150,7 +166,9 @@ struct AddGSequencerQuantumSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Quantum Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_quantum_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add quantum synth")
+	 
+   	var status = ags_siri_ai_add_quantum_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Quantum Synth added to GSequencer: \(status)")
     }
@@ -165,7 +183,9 @@ struct AddGSequencerRavenSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Raven Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_raven_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add raven synth")
+	 
+   	var status = ags_siri_ai_add_raven_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Raven Synth added to GSequencer: \(status)")
     }
@@ -180,7 +200,9 @@ struct AddGSequencerModularSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Modular Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_modular_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add modular synth")
+	 
+   	var status = ags_siri_ai_add_modular_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Modular Synth added to GSequencer: \(status)")
     }
@@ -195,7 +217,9 @@ struct AddGSequencerAbyssSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Abyss Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_abyss_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add abyss synth")
+	 
+   	var status = ags_siri_ai_add_abyss_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Abyss Synth added to GSequencer: \(status)")
     }
@@ -210,7 +234,9 @@ struct AddGSequencerSF2SynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new SF2 Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_sf2_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add SF2 synth")
+	 
+   	var status = ags_siri_ai_add_sf2_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "SF2 Synth added to GSequencer: \(status)")
     }
@@ -225,7 +251,9 @@ struct AddGSequencerSFZSynthIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new SFZ Synth to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_sfz_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add SFZ synth")
+	 
+   	var status = ags_siri_ai_add_sfz_synth() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "SFZ Synth added to GSequencer: \(status)")
     }
@@ -240,7 +268,9 @@ struct AddGSequencerAudiorecIntent: AppIntent {
     static let description: IntentDescription = IntentDescription("Adds a new Audiorec to GSequencer.")
 
     func perform() async throws -> some IntentResult {
-    	var status = ags_siri_ai_add_audiorec() == AGS_SIRI_AI_OK ? "ok": "failed"
+    	gsequencerLogMessage(str: "GSequencerIntents perform add audiorec")
+	 
+   	var status = ags_siri_ai_add_audiorec() == AGS_SIRI_AI_OK ? "ok": "failed"
         
 	return .result(dialog: "Audiorec added to GSequencer: \(status)")
     }

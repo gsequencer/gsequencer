@@ -24,6 +24,34 @@ struct GSequencerShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] = [
 	    AppShortcut(
+		intent: SaveGSequencerIntent(),
+            	phrases: [
+                	 "Save \(.applicationName)",
+                	 "Save file in \(.applicationName)",
+                	 "Save project file of \(.applicationName)"
+                ],
+            	shortTitle: "Save",
+            	systemImageName: "document.fill"
+            ),
+	    AppShortcut(
+		intent: ExportGSequencerIntent(),
+            	phrases: [
+                	 "Export \(.applicationName)",
+                	 "Show export of \(.applicationName)"
+                ],
+            	shortTitle: "Export",
+            	systemImageName: "square.and.arrow.up"
+            ),
+	    AppShortcut(
+		intent: AboutGSequencerIntent(),
+            	phrases: [
+                	 "About \(.applicationName)",
+                	 "Show about dialog of \(.applicationName)"
+                ],
+            	shortTitle: "About",
+            	systemImageName: "info.square"
+            ),
+	    AppShortcut(
 		intent: SetGSequencerTempoIntent(),
             	phrases: [
                 	 "Set tempo in \(.applicationName)",
@@ -49,6 +77,15 @@ struct GSequencerShortcuts: AppShortcutsProvider {
                 ],
             	shortTitle: "Stop Playback",
             	systemImageName: "stop.fill"
+            ),
+	    AppShortcut(
+		intent: SetPositionGSequencerIntent(),
+            	phrases: [
+                	 "Position \(.applicationName)",
+                	 "Position playback in \(.applicationName)"
+                ],
+            	shortTitle: "Position Playback",
+            	systemImageName: "arrow.down.forward"
             )
 	]
 }

@@ -443,8 +443,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 
 	      parameter_length = strlen(parameter);
 	      
-	      if(message_queue != NULL &&
-		 action != NULL){
+	      if(message_queue != NULL && action != NULL){
 		AgsMessageEnvelope *message;
 
 		xmlDoc *message_doc;
@@ -636,6 +635,218 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		  
 		  /* terminate string vector */
 		  message->parameter_name[1] = NULL;
+		}else if(!xmlStrncmp(action, "position", 9)){
+		  gdouble position_tact;
+		  gdouble position_beat;
+		  guint i;
+		  gboolean position_tact_matched;
+		  gboolean position_beat_matched;
+		  
+		  /* set parameter */
+		  message->n_params = 2;
+
+		  message->parameter_name = (gchar **) malloc(3 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  2);
+
+		  /* position */
+		  position_tact = 0.0;
+		  position_beat = 0.0;
+
+		  position_tact_matched = FALSE;
+		  position_beat_matched = FALSE;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(!position_tact_matched &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "position-tact=", 14)){
+			position_tact_matched = TRUE;
+		      
+			position_tact = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						 NULL);
+		      
+			break;
+		      }else if(!position_beat_matched &&
+			       !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "position-beat=", 14)){
+			position_beat_matched = TRUE;
+		      
+			position_beat = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						 NULL);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "position-tact";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[0]),
+				     position_tact);
+		  		  
+		  message->parameter_name[1] = "position-beat";
+		  g_value_init(&(message->value[1]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[1]),
+				     position_beat);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[2] = NULL;
+
+		}else if(!xmlStrncmp(action, "set-loop", 9)){
+		  gboolean do_loop;
+		  guint i;
+		  gboolean do_loop_matched;
+		  
+		  /* set parameter */
+		  message->n_params = 1;
+
+		  message->parameter_name = (gchar **) malloc(2 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  1);
+
+		  /* loop */
+		  do_loop = FALSE;
+
+		  do_loop_matched = FALSE;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(!do_loop_matched &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "loop=", 5)){
+			do_loop_matched = TRUE;
+		      
+			do_loop = g_ascii_strtoull(parameter + match_arr[i].start_match_offset + 5,
+						   NULL,
+						   10);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "loop";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_BOOLEAN);
+		  g_value_set_boolean(&(message->value[0]),
+				      do_loop);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[1] = NULL;
+		}else if(!xmlStrncmp(action, "loop-left", 9)){
+		  gdouble loop_left_tact;
+		  gdouble loop_left_beat;
+		  guint i;
+		  gboolean loop_left_tact_matched;
+		  gboolean loop_left_beat_matched;
+		  
+		  /* set parameter */
+		  message->n_params = 2;
+
+		  message->parameter_name = (gchar **) malloc(3 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  2);
+
+		  /* loop left */
+		  loop_left_tact = 0.0;
+		  loop_left_beat = 0.0;
+
+		  loop_left_tact_matched = FALSE;
+		  loop_left_beat_matched = FALSE;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(!loop_left_tact_matched &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "loop-left-tact=", 15)){
+			loop_left_tact_matched = TRUE;
+		      
+			loop_left_tact = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						  NULL);
+		      
+			break;
+		      }else if(!loop_left_beat_matched &&
+			       !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "loop-left-beat=", 15)){
+			loop_left_beat_matched = TRUE;
+		      
+			loop_left_beat = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						  NULL);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "loop-left-tact";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[0]),
+				     loop_left_tact);
+		  		  
+		  message->parameter_name[1] = "loop-left-beat";
+		  g_value_init(&(message->value[1]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[1]),
+				     loop_left_beat);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[2] = NULL;
+		}else if(!xmlStrncmp(action, "loop-right", 9)){
+		  gdouble loop_right_tact;
+		  gdouble loop_right_beat;
+		  guint i;
+		  gboolean loop_right_tact_matched;
+		  gboolean loop_right_beat_matched;
+		  
+		  /* set parameter */
+		  message->n_params = 2;
+
+		  message->parameter_name = (gchar **) malloc(3 * sizeof(gchar *));
+		  message->value = g_new0(GValue,
+					  2);
+
+		  /* loop right */
+		  loop_right_tact = 0.0;
+		  loop_right_beat = 0.0;
+
+		  loop_right_tact_matched = FALSE;
+		  loop_right_beat_matched = FALSE;
+
+		  if(parameter != NULL){
+		    for(i = 0; i < 16; i++){
+		      if(!loop_right_tact_matched &&
+			 !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "loop-right-tact=", 15)){
+			loop_right_tact_matched = TRUE;
+		      
+			loop_right_tact = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						   NULL);
+		      
+			break;
+		      }else if(!loop_right_beat_matched &&
+			       !g_ascii_strncasecmp(parameter + match_arr[i].start_match_offset, "loop-right-beat=", 15)){
+			loop_right_beat_matched = TRUE;
+		      
+			loop_right_beat = g_strtod(parameter + match_arr[i].start_match_offset + 14,
+						   NULL);
+		      
+			break;
+		      }
+		    }
+		  }
+		  
+		  message->parameter_name[0] = "loop-right-tact";
+		  g_value_init(&(message->value[0]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[0]),
+				     loop_right_tact);
+		  		  
+		  message->parameter_name[1] = "loop-right-beat";
+		  g_value_init(&(message->value[1]),
+			       G_TYPE_DOUBLE);
+		  g_value_set_double(&(message->value[1]),
+				     loop_right_beat);
+		  
+		  /* terminate string vector */
+		  message->parameter_name[2] = NULL;
 		}
     
 		/* add message */

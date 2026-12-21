@@ -88,6 +88,13 @@ void ags_app_action_util_add_live_vst3_bridge(gchar *filename, gchar *effect);
 
 void ags_app_action_util_set_bpm(gdouble bpm);
 
+void ags_app_action_util_set_position(gdouble position_tact, gdouble position_beat);
+
+void ags_app_action_util_set_loop(gboolean do_loop);
+
+void ags_app_action_util_set_loop_left(gdouble loop_left_tact, gdouble loop_left_beat);
+void ags_app_action_util_set_loop_right(gdouble loop_right_tact, gdouble loop_right_beat);
+
 void ags_app_action_util_edit_notation();
 void ags_app_action_util_edit_automation();
 void ags_app_action_util_edit_wave();

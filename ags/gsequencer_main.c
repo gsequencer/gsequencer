@@ -402,6 +402,8 @@ main(int argc, char **argv)
 				     home_dir);
     
     chdir(container_path);
+
+    g_free(container_path);
   }
 #endif
 

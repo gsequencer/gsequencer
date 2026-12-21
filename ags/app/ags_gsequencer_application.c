@@ -1346,7 +1346,7 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	gint position;
 
 	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
-				  "filename");
+				  "bpm");
 	bpm = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
 
 	ags_app_action_util_set_bpm(bpm);
@@ -1372,8 +1372,67 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 	ags_app_action_util_start();
       }else if(!xmlStrncmp(method,
 			   BAD_CAST "AgsIPCSendController::stop",
-			   28)){
+			   27)){
 	ags_app_action_util_stop();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::position",
+			   31)){
+	gdouble position_tact;
+	gdouble position_beat;
+	gint position;
+	
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "position-tact");
+	position_tact = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "position-beat");
+	position_beat = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	ags_app_action_util_set_position(position_tact, position_beat);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop",
+			   27)){
+	gboolean do_loop;
+	gint position;
+	
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "loop");
+	do_loop = g_value_get_boolean(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	ags_app_action_util_set_loop(do_loop);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop-right",
+			   33)){
+	gdouble loop_right_tact;
+	gdouble loop_right_beat;
+	gint position;
+	
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "loop-right-tact");
+	loop_right_tact = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "loop-right-beat");
+	loop_right_beat = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+	
+	ags_app_action_util_set_loop_right(loop_right_tact, loop_right_beat);
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop-left",
+			   32)){
+	gdouble loop_left_tact;
+	gdouble loop_left_beat;
+	gint position;
+	
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "loop-left-tact");
+	loop_left_tact = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+
+	position = ags_strv_index(AGS_MESSAGE_ENVELOPE(message_envelope->data)->parameter_name,
+				  "loop-left-beat");
+	loop_left_beat = g_value_get_double(&(AGS_MESSAGE_ENVELOPE(message_envelope->data)->value[position]));
+	
+	ags_app_action_util_set_loop_left(loop_left_tact, loop_left_beat);
       }
     }
     

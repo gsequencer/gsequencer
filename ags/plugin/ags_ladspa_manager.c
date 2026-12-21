@@ -19,6 +19,8 @@
 
 #include <ags/plugin/ags_ladspa_manager.h>
 
+#include <ags/log/ags_logger.h>
+
 #include <ags/plugin/ags_base_plugin.h>
 
 #if defined(AGS_W32API)
@@ -65,6 +67,8 @@ static gpointer ags_ladspa_manager_parent_class = NULL;
 
 static AgsLadspaManager *ags_ladspa_manager = NULL;
 static gchar **ags_ladspa_default_path = NULL;
+
+static AgsLogger *logger = NULL;
 
 GType
 ags_ladspa_manager_get_type (void)
@@ -114,6 +118,13 @@ ags_ladspa_manager_class_init(AgsLadspaManagerClass *ladspa_manager)
 void
 ags_ladspa_manager_init(AgsLadspaManager *ladspa_manager)
 {
+  if(logger == NULL){
+    logger = ags_logger_new(NULL,
+			    AGS_LOGGER_GENERIC_SCOPE,
+			    NULL,
+			    AGS_TYPE_LADSPA_MANAGER);
+  }
+
   /* ladspa manager mutex */
   g_rec_mutex_init(&(ladspa_manager->obj_mutex));
 
@@ -651,7 +662,10 @@ ags_ladspa_manager_load_file(AgsLadspaManager *ladspa_manager,
 			 G_DIR_SEPARATOR,
 			 filename);
   
-  g_message("ags_ladspa_manager.c loading - %s", path);
+  ags_logger_flog(logger,
+		  AGS_LOGGER_GENERIC_SCOPE,
+		  AGS_LOGGER_MESSAGE,		      
+		  "LADSPA manager loading - %s", path);
 
 #ifdef AGS_W32API
   plugin_so = LoadLibrary(path);
@@ -661,7 +675,10 @@ ags_ladspa_manager_load_file(AgsLadspaManager *ladspa_manager,
 #endif
 	
   if(plugin_so == NULL){
-    g_warning("ags_ladspa_manager.c - failed to load static object file");
+    ags_logger_log(logger,
+		   AGS_LOGGER_GENERIC_SCOPE,
+		   AGS_LOGGER_WARNING,  
+		   "LADSPA manager - failed to load static object file");
       
 #ifndef AGS_W32API
     dlerror();

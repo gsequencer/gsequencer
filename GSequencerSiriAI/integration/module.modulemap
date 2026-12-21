@@ -1,5 +1,4 @@
 module AgsSiriAIC {
-    umbrella header "AgsSiriAIC.h"
+    header "AgsSiriAIC.h"
     export *
-    module * { export * }
 }
