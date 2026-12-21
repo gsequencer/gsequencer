@@ -105,7 +105,7 @@ struct SetLoopGSequencerIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
     	gsequencerLogMessage(str: "GSequencerIntents perform set loop")
 
-    	var status = ags_siri_ai_set_loop(loop);
+    	var status = ags_siri_ai_set_loop(loop ? 1 : 0);
 	
         if loop {
             return .result(dialog: "Loop enabled.")
@@ -141,7 +141,7 @@ struct SetLoopLeftGSequencerIntent: AppIntent {
     func perform() async throws -> some IntentResult {
           gsequencerLogMessage(str: "GSequencerIntents perform set loop left")
 	 
-   	 var status = ags_siri_ai_loopLeft(loopLeftTact, loopLeftBeat) == AGS_SIRI_AI_OK ? "ok": "failed"
+   	 var status = ags_siri_ai_loop_left(loopLeftTact, loopLeftBeat) == AGS_SIRI_AI_OK ? "ok": "failed"
 
 	 return .result(dialog: "Loop left set: \(status)")
     }

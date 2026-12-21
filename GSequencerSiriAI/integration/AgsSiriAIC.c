@@ -517,7 +517,7 @@ ags_siri_ai_loop_right(double position_tact, double position_beat)
 {
   ags_siri_ai_check_setup();
 
-  if(ags_siri_bridge_stop(ags_siri_bridge_get_instance(), position_tact, position_beat)){
+  if(ags_siri_bridge_loop_right(ags_siri_bridge_get_instance(), position_tact, position_beat)){
     return(AGS_SIRI_AI_OK);
   }
   

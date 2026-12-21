@@ -1374,6 +1374,22 @@ ags_gsequencer_application_check_message_callback(GObject *application_context, 
 			   BAD_CAST "AgsIPCSendController::stop",
 			   28)){
 	ags_app_action_util_stop();
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::position",
+			   28)){
+	//TODO:JK: implement me
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop",
+			   28)){
+	//TODO:JK: implement me
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop-right",
+			   28)){
+	//TODO:JK: implement me
+      }else if(!xmlStrncmp(method,
+			   BAD_CAST "AgsIPCSendController::loop-left",
+			   28)){
+	//TODO:JK: implement me
       }
     }
     

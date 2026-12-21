@@ -24,15 +24,6 @@ struct GSequencerShortcuts: AppShortcutsProvider {
 
     static var appShortcuts: [AppShortcut] = [
 	    AppShortcut(
-		intent: OpenGSequencerIntent(),
-            	phrases: [
-                	 "Open file in \(.applicationName)",
-                	 "Open project file of \(.applicationName)"
-                ],
-            	shortTitle: "Open",
-            	systemImageName: "document.fill"
-            ),
-	    AppShortcut(
 		intent: SaveGSequencerIntent(),
             	phrases: [
                 	 "Save \(.applicationName)",
@@ -40,16 +31,6 @@ struct GSequencerShortcuts: AppShortcutsProvider {
                 	 "Save project file of \(.applicationName)"
                 ],
             	shortTitle: "Save",
-            	systemImageName: "document.fill"
-            ),
-	    AppShortcut(
-		intent: SaveAsGSequencerIntent(),
-            	phrases: [
-                	 "Save as \(.applicationName)",
-                	 "Save as file in \(.applicationName)",
-                	 "Save as project file of \(.applicationName)"
-                ],
-            	shortTitle: "Save-as",
             	systemImageName: "document.fill"
             ),
 	    AppShortcut(
@@ -69,15 +50,6 @@ struct GSequencerShortcuts: AppShortcutsProvider {
                 ],
             	shortTitle: "About",
             	systemImageName: "info.square"
-            ),
-	    AppShortcut(
-		intent: QuitGSequencerIntent(),
-            	phrases: [
-                	 "Quit \(.applicationName)",
-                	 "Quit application \(.applicationName)"
-                ],
-            	shortTitle: "Quit",
-            	systemImageName: "xmark.circle.fill"
             ),
 	    AppShortcut(
 		intent: SetGSequencerTempoIntent(),
@@ -105,6 +77,15 @@ struct GSequencerShortcuts: AppShortcutsProvider {
                 ],
             	shortTitle: "Stop Playback",
             	systemImageName: "stop.fill"
+            ),
+	    AppShortcut(
+		intent: SetPositionGSequencerIntent(),
+            	phrases: [
+                	 "Position \(.applicationName)",
+                	 "Position playback in \(.applicationName)"
+                ],
+            	shortTitle: "Position Playback",
+            	systemImageName: "arrow.down.forward"
             )
 	]
 }
