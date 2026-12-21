@@ -96,6 +96,11 @@ struct GSequencerIntentsExtension: AppIntentsExtension {
 	ags_siri_ai_app_init()
 	ags_siri_ai_check_setup()
 
+	let dispatcher = GSequencerMainWorker()
+
+	// Register repeating callback
+	dispatcher.start()
+
 	// log
 	gsequencerLogMessage(str: "GSequencer App Intents extension initialized")
 

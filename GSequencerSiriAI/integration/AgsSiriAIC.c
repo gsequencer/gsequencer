@@ -40,13 +40,11 @@ static AgsSiriBridge *siri_bridge = NULL;
 
 static AgsLogger *logger = NULL;
 
-_Atomic int main_loop_running = 0;
+static _Atomic int main_loop_running = 0;
 
 void*
 ags_siri_ai_main_loop_thread(void *ptr)
 {
-  gboolean running;
-
   g_main_context_push_thread_default(main_context);
 
   main_loop = g_main_loop_new(main_context,
@@ -67,13 +65,25 @@ ags_siri_ai_app_init(void)
 {
   main_context = g_main_context_new();
 
-  main_loop_thread = g_thread_new("ags-gio-worker", ags_siri_ai_main_loop_thread, NULL);
+  g_main_context_push_thread_default(main_context);
+
+  main_loop = g_main_loop_new(main_context,
+			      FALSE);
+
+  g_main_loop_ref(main_loop);
+}
+
+void
+ags_siri_ai_app_main_context_iteration(void)
+{
+  g_main_context_iteration(main_context,
+			   FALSE);
 }
 
 void
 ags_siri_ai_app_close(void)
 {
-  g_main_loop_quit(main_loop);
+  g_main_loop_unref(main_loop);
 
   g_main_context_unref(main_context);
 }
