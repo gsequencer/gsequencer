@@ -1,3 +1,8 @@
+ags (9.7.16)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed string length
+
 ags (9.7.15)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
