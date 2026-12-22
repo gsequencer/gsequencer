@@ -506,7 +506,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 						 NULL,
 						 message_doc);
 
-	      if(!xmlStrncmp(action, "open", 5)){
+	      if(!xmlStrncmp(action, "open", 4)){
 		gchar *filename;
 
 		guint i;
@@ -612,7 +612,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		  
 		/* terminate string vector */
 		message->parameter_name[1] = NULL;
-	      }else if(!xmlStrncmp(action, "set-bpm", 8)){
+	      }else if(!xmlStrncmp(action, "set-bpm", 7)){
 		gdouble bpm;
 		guint i;
 		gboolean bpm_matched;
@@ -709,7 +709,7 @@ ags_ipc_send_controller_real_send_data(AgsIPCSendController *ipc_send_controller
 		/* terminate string vector */
 		message->parameter_name[2] = NULL;
 
-	      }else if(!xmlStrncmp(action, "set-loop", 9)){
+	      }else if(!xmlStrncmp(action, "set-loop", 8)){
 		gboolean do_loop;
 		guint i;
 		gboolean do_loop_matched;

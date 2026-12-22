@@ -1,3 +1,8 @@
+ags (9.7.17)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed recipient namespace NULL with IPC server
+
 ags (9.7.16)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
