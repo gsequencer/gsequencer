@@ -1023,23 +1023,47 @@ main(int argc, char **argv)
   //NOTE:JK: IPC server not yet ready
   if(ipc_socket_filename != NULL){
     AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(ipc_socket_filename);
-  }else{
-    env_str = getenv("GSEQUENCER_IPC_SOCKET");
-
-    if(env_str != NULL){
-      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(env_str);
-    }else{
+  }
+  
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path == NULL &&
+     (env_str = getenv("GSEQUENCER_IPC_SOCKET")) != NULL){
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup(env_str);
+  }
+  
 #if defined(AGS_OSX_DMG_ENV)
-      if(!g_file_test("./Library/Caches", G_FILE_TEST_IS_DIR)){
-	g_mkdir_with_parents("./Library/Caches", 0755);
-      }
-      
-      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./Library/Caches/siri-ai.sock");
-#else
-      AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/.gsequencer/ags-ipc.sock",
-													 home_dir);
-#endif
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path == NULL){
+    if(!g_file_test("./Library/Caches", G_FILE_TEST_IS_DIR)){
+      g_mkdir_with_parents("./Library/Caches", 0755);
     }
+    
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup("./Library/Caches/siri-ai.sock");
+  }
+#endif
+  
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path == NULL &&
+     (env_str = getenv("XDG_RUNTIME_DIR")) != NULL){
+    if(!g_file_test(env_str, G_FILE_TEST_IS_DIR)){
+      g_mkdir_with_parents(env_str, 0755);
+    }
+    
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/ags-ipc.sock",
+												       env_str);
+  }
+
+  if(AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path == NULL){
+    gchar *gsequencer_dir;
+
+    gsequencer_dir = g_strdup_printf("%s/.gsequencer",
+				     home_dir);
+    
+    if(!g_file_test(gsequencer_dir, G_FILE_TEST_IS_DIR)){
+      g_mkdir_with_parents(gsequencer_dir, 0755);
+    }
+
+    AGS_GSEQUENCER_APPLICATION_CONTEXT(application_context)->initial_ipc_socket_path = g_strdup_printf("%s/ags-ipc.sock",
+												       gsequencer_dir);
+
+    g_free(gsequencer_dir);
   }
   
   if(g_application_get_is_remote(G_APPLICATION(gsequencer_app))){    
