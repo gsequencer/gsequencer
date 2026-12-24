@@ -1306,15 +1306,27 @@ ags_app_action_util_about()
   texture = gdk_texture_new_from_filename(logo_filename,
 					  NULL);
   
+#if defined(AGS_OSX_DMG_ENV)
   gtk_show_about_dialog((GtkWindow *) window,
 			"program-name", "gsequencer",
 			"authors", authors,
 			"license", license,
 			"version", AGS_VERSION,
-			"website", "http://nongnu.org/gsequencer",
+			"website", "https://gsequencer.com",
 			"title", "Advanced Gtk+ Sequencer",
 			"logo", texture,
 			NULL);
+#else
+  gtk_show_about_dialog((GtkWindow *) window,
+			"program-name", "gsequencer",
+			"authors", authors,
+			"license", license,
+			"version", AGS_VERSION,
+			"website", "https://nongnu.org/gsequencer",
+			"title", "Advanced Gtk+ Sequencer",
+			"logo", texture,
+			NULL);
+#endif
 
   g_free(license_filename);
 

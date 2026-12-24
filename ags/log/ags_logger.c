@@ -23,13 +23,14 @@
 
 #include <stdlib.h>
 
-#if defined(__linux__)
-#include <fcntl.h>
-#elif defined(_WIN32)
-#include <windows.h>
-#elif defined(__APPLE__)
+/* open include fcntl.h */
+#if defined(__APPLE__)
 #include <Foundation/Foundation.h>
+#endif
 
+#if defined(_WIN32)
+#include <windows.h>
+#else
 #include <fcntl.h>
 #endif
 

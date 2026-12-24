@@ -3303,7 +3303,7 @@ ags_gsequencer_application_context_prepare(AgsApplicationContext *application_co
 #if defined(AGS_OSX_DMG_ENV)
     socket_path = "./Library/Caches/siri-ai.sock";
 #else
-    socket_path = "~/.gsequencer/siri-ai.sock";
+    socket_path = "~/.gsequencer/ags-ipc.sock";
 #endif
   }
   

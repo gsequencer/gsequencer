@@ -1,3 +1,19 @@
+ags (9.7.18)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed ags_logger.c fcntl.h include for open on FreeBSD
+	* fixed gsequencer_main.c respect XDG_RUNTIME_DIR for IPC socket filename
+
+ags (9.7.17)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed recipient namespace NULL with IPC server
+
+ags (9.7.16)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed string length
+
 ags (9.7.15)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

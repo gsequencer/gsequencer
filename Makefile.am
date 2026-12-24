@@ -3842,7 +3842,10 @@ EXTRA_DIST += \
 	protocols.json \
 	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/info.json \
 	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/AgsSiriAIC.h \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/module.modulemap
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/module.modulemap \
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/ags_siri_bridge.h \
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/module.modulemap \
+	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/ags_siri_controller.h
 
 EXTRA_DIST += \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
