@@ -18,7 +18,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gsequencer 9.7.18\n"
+"Project-Id-Version: gsequencer 9.7.19\n"
 "Report-Msgid-Bugs-To: jkraehemann@gmail.com\n"
 "POT-Creation-Date: 2026-12-24 03:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"

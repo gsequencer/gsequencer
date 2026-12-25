@@ -1,3 +1,10 @@
+ags (9.7.19)
+
+	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]
+	* fixed ags_channel_dispose()
+	* removed GSequencerSiriAI/Artifacts
+	* removed GSequencerSiriAI/Package.swift
+
 ags (9.7.18)
 
 	[ Joël Krähemann (Maintainer of Advanced Gtk+ Sequencer) ]

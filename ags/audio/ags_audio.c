@@ -5034,7 +5034,6 @@ ags_audio_unset_flags(AgsAudio *audio, AgsAudioFlags flags)
 	/* remove recycling */
 	if(first_recycling != NULL){
 	  g_object_run_dispose((GObject *) first_recycling);
-	  g_object_unref(first_recycling);
 	}
       
 	ags_channel_reset_recycling(channel,
@@ -5094,7 +5093,6 @@ ags_audio_unset_flags(AgsAudio *audio, AgsAudioFlags flags)
 	  /* remove recycling */
 	  if(first_recycling != NULL){
 	    g_object_run_dispose((GObject *) first_recycling);
-	    g_object_unref(first_recycling);
 	  }
 	
 	  ags_channel_reset_recycling(channel,
