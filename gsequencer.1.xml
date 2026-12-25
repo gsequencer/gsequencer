@@ -221,7 +221,7 @@
       <varlistentry>
         <term>GSEQUENCER_LOG</term>
         <listitem>
-          <para>The config to read from environment instead of $HOME/.gsequencer/ags.conf</para>
+          <para>The log file for file logger.</para>
         </listitem>
       </varlistentry>
     </variablelist>
@@ -242,7 +242,7 @@
   <refsect1 id="oss-conf">
     <title>OSSv4 example configuration file</title>
     <para>
-      This example configuration file is using ALSA backend to play to &quot;/dev/dsp&quot; device.
+      This example configuration file is using OSSv4 backend to play to &quot;/dev/dsp&quot; device.
     </para>
 
     <programlisting>
