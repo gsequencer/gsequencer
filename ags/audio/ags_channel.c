@@ -2085,7 +2085,15 @@ ags_channel_dispose(GObject *gobject)
   }
   
   /* recall container */
-  //NOTE:JK: usually empty
+  if(channel->recall_container != NULL){
+    list =
+      start_list = channel->recall_container;
+
+    channel->recall_container = NULL;
+
+    g_list_free_full(start_list,
+		     g_object_unref);
+  }
   
   /* play */
   if(channel->play != NULL){
@@ -2239,7 +2247,6 @@ ags_channel_finalize(GObject *gobject)
 
       if(dispose_recycling){
 	g_object_run_dispose((GObject *) recycling);
-	g_object_unref((GObject *) recycling);
       }
       
       recycling = recycling_next;
@@ -2293,33 +2300,6 @@ ags_channel_finalize(GObject *gobject)
       start_list = channel->recall_container;
 
     channel->recall_container = NULL;
-
-    while(list != NULL){
-      AgsRecall *recall_audio;
-      
-      GList *recall_audio_run;
-      
-      list_next = list->next;
-
-      g_object_get(list->data,
-		   "recall-audio", &recall_audio,
-		   "recall-audio-run", &recall_audio_run,
-		   NULL);
-      
-      if(recall_audio == NULL &&
-	 recall_audio_run == NULL){
-	g_object_run_dispose((GObject *) list->data);
-      }
-
-      if(recall_audio != NULL){
-	g_object_unref(recall_audio);
-      }
-      
-      g_list_free_full(recall_audio_run,
-		       g_object_unref);
-      
-      list = list_next;
-    }
 
     g_list_free_full(start_list,
 		     g_object_unref);

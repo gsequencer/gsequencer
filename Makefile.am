@@ -3832,20 +3832,13 @@ gsequencer_audio_unit_test_c_sources = \
 	ags/gsequencer_audio_unit_test.c
 
 EXTRA_DIST += \
-	GSequencerSiriAI/Package.swift \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.h \
 	GSequencerSiriAI/integration/ags_siri_bridge.h \
 	GSequencerSiriAI/integration/ags_siri_controller.h \
 	GSequencerSiriAI/integration/AgsSiriAIC.h
 
 EXTRA_DIST += \
-	protocols.json \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/info.json \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/AgsSiriAIC.h \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle/include/module.modulemap \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/ags_siri_bridge.h \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/module.modulemap \
-	GSequencerSiriAI/Artifacts/GSequencerSiriAI.xcframework/macos-arm64/Headers/ags_siri_controller.h
+	protocols.json
 
 EXTRA_DIST += \
 	GSequencerSiriAI/integration/ags_siri_ai_ipc_client.c \
@@ -3874,8 +3867,6 @@ EXTRA_DIST += \
 if BUILD_SWIFT
 SWIFT_PACKAGE_DIR = $(srcdir)/GSequencerSiriAI
 SWIFT_BUILD_DIR = $(abs_builddir)/swift-build
-
-SIRI_ARTIFACT_BUNDLE = $(srcdir)/GSequencerSiriAI/Artifacts/GSequencerSiriAI.artifactbundle
 
 SIRI_STATIC_LIBRARY = $(top_builddir)/libGSequencerSiriAI.dylib
 
@@ -3948,7 +3939,6 @@ output-file-map.json: $(SWIFT_SOURCES)
 
 # all-local: $(SWIFT_LIBRARY)
 
-# GSequencerSiriAI/Package.swift
 # -sanitize=address
 # -Xcc -fsanitize=address
 $(SWIFT_STAMP): $(SWIFT_SOURCES) libAgsSiriAI.a output-file-map.json
